@@ -1568,7 +1568,7 @@ svg .plate:not(.sel) { filter:drop-shadow(0 1px 1px #0008); }
 .campaign-title { margin-top:7px; color:#fff0cf; font:700 29px/1.12 Georgia,serif; text-shadow:0 2px 4px #160603; }
 .campaign-head p { max-width:480px; margin:9px 0 15px; color:#ddc7a0; font-size:13px; line-height:1.5; }
 .campaign-banner { display:flex; align-items:center; gap:12px; padding:10px 12px; border:1px solid #c09a5d; border-radius:10px; background:linear-gradient(110deg,#f1dfb8,#d8bd87); color:#3a2114; box-shadow:0 5px 14px #10050366,inset 0 1px #fff9; }
-.campaign-seal { display:grid; place-items:center; flex:none; width:42px; height:42px; border-radius:50%; border:2px solid #8c291b; background:radial-gradient(circle,#f6e7c7,#d6b77b); color:#8c291b; font:700 24px Georgia,serif; box-shadow:inset 0 0 0 2px #f9edcf; }
+.campaign-seal { display:grid; place-items:center; flex:none; width:42px; height:42px; border-radius:50%; border:2px solid #8c291b; background:radial-gradient(circle,#f6e7c7,#d6b77b); color:#8c291b; font:700 14px 'Noto Serif',Cambria,'Times New Roman',serif; box-shadow:inset 0 0 0 2px #f9edcf; }
 .campaign-banner b,.campaign-banner small { display:block; }
 .campaign-banner b { font:700 16px Georgia,serif; }
 .campaign-banner small { margin-top:3px; color:#6d5130; font-size:11px; }
@@ -1645,6 +1645,14 @@ svg .city.mark-picked .glow { stroke:#46d36a; stroke-width:7; stroke-dasharray:n
 .dgmap { width:100%; min-height:44px; margin:4px 0 8px; }
 .dgchips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
 .dgchip { border:1px solid #b8893a; background:#fff6df; color:#5a1308; border-radius:14px; padding:4px 10px; font-weight:700; font-size:13px; }
+/* v0.41: new-version bar + version label */
+#updbar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 9999;
+  display: flex; gap: 8px; align-items: center; padding: 8px 10px 8px 14px; border-radius: 10px; max-width: calc(100vw - 16px);
+  background: #3a1a0e; color: #f6e7c1; border: 1px solid #c9a24a; box-shadow: 0 4px 18px rgba(0,0,0,.45); font-size: 14px; }
+#updbar span { white-space: nowrap; font-weight: 600; }
+#updbar button { font: inherit; border-radius: 7px; padding: 6px 10px; border: 1px solid #c9a24a; background: #7a2412; color: #fff3d6; cursor: pointer; white-space: nowrap; }
+#updbar button[data-u="later"] { background: transparent; color: #e8d6a8; }
+.tver { margin: 10px 0 0; text-align: center; font-size: 12px; opacity: .6; }
 /* v0.39: strategy-board map style (parchment, solid faction provinces, cream roads) */
 svg .terr { opacity:.86; mix-blend-mode:normal; }
 svg .road-bg { stroke:#4a2f16; stroke-width:7.5; stroke-linecap:round; opacity:1; }
@@ -4879,7 +4887,7 @@ function showTitle() {
     if (cloudOn()) menu += '<p class="tcloud">☁️ Bản lưu giữ trên tài khoản Claude</p>';
   }
   t.innerHTML = `${TITLE_ART}<div class="tin"><div class="tlogo"><span class="t1">Tam Quốc</span><span class="t2">Tranh Hùng</span></div>
-    <div class="tmenu">${menu}</div></div>`;
+    <div class="tmenu">${menu}</div><p class="tver">Phiên bản ${GAME_VER}</p></div>`;
   t.hidden = false; t.classList.remove('out');
   document.body.classList.add('attitle');
 }
@@ -4936,7 +4944,7 @@ function showNewGame() {
     <div class="campaign-kicker">THIÊN HẠ · NĂM 190</div>
     <div class="campaign-title">Chọn chiến dịch</div>
     <p>Loạn thế cuối nhà Hán. Chọn độ khó và thế lực để bắt đầu hành trình thống nhất thiên hạ.</p>
-    <div class="campaign-banner"><span class="campaign-seal">漢</span><div><b>${esc(S.name.vi)}</b><small>Khởi đầu · Tháng ${S.start.month}, năm ${S.start.year}</small></div><span class="campaign-count">${rows.length} thế lực</span></div>
+    <div class="campaign-banner"><span class="campaign-seal">Hán</span><div><b>${esc(S.name.vi)}</b><small>Khởi đầu · Tháng ${S.start.month}, năm ${S.start.year}</small></div><span class="campaign-count">${rows.length} thế lực</span></div>
   </div>
   <section class="campaign-section"><div class="campaign-label"><span>01</span><b>Độ khó</b><small>Điều chỉnh sức mạnh đối thủ</small></div>
     <div class="campaign-diffs">${Object.entries(L).map(([k, l]) => `<button class="campaign-diff${k === cur ? ' on' : ''}" data-a="diff" data-v="${k}"><b>${esc(l.name)}</b><small>${k === cur ? 'Đang chọn' : 'Chọn mức này'}</small></button>`).join('')}</div>
@@ -5184,8 +5192,36 @@ function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; $
 let toastT;
 function toast(s) { const t = $('#toast'); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 2200); }
 
+const GAME_VER = '0.41';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+// v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  let hadCtrl = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  const applyUpdate = () => {
+    if (reloading) return; reloading = true;
+    try { if (A.st) saveGame(A.st, 'auto'); } catch (e) { /* reload anyway */ }
+    location.reload();
+  };
+  const showUpdateBar = () => {
+    if ($('#updbar')) return;
+    const b = document.createElement('div'); b.id = 'updbar';
+    b.innerHTML = '<span>Có bản mới</span><button data-u="go">Cập nhật ngay</button><button data-u="later">Để sau</button>';
+    b.addEventListener('click', e => { const u = e.target.closest('button')?.dataset.u; if (u === 'go') applyUpdate(); else if (u === 'later') b.remove(); });
+    document.body.appendChild(b);
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadCtrl) { hadCtrl = true; return; }   // first install took control: nothing to refresh
+    if (reloading) return;
+    if (!A.st) applyUpdate(); else showUpdateBar();   // on the title screen reload at once, in a game ask first
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    const check = () => { if (navigator.onLine !== false) reg.update().catch(() => {}); };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+    window.addEventListener('online', check);
+    setInterval(check, 20 * 60 * 1000);
+  }).catch(() => {});
+}
 
 })();
 </script>
