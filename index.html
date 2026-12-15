@@ -1740,6 +1740,23 @@ svg.far .plate .pl2 { display:none; }
 .ribbon .asgnav { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
 .ribbon .asgnav button { width: 30px; height: 28px; border-radius: 7px; border: 1px solid #e0bd72; background: #fff3d6; color: #5a1308; font-size: 18px; font-weight: 800; line-height: 1; padding: 0; }
 .ribbon .asgnav em { font-style: normal; font-size: 12px; color: #fff3d6; min-width: 30px; text-align: center; }
+
+/* v0.57: city level badge under the fortress */
+svg .lvbadge rect { fill: #5e170d; stroke: #d8b46a; stroke-width: .8; }
+svg .city.mine .lvbadge rect { fill: #8f2414; }
+svg .lvbadge text { font-size: 8.6px; font-weight: 800; fill: #ffe9b0; text-anchor: middle; pointer-events: none; }
+/* v0.57: call officers */
+.orow.crow, .atkhead.crow { grid-template-columns: 20px 30px minmax(0, 1fr) repeat(5, 24px); gap: 3px; padding-left: 6px; padding-right: 6px; }
+.orow.crow b { display: flex; flex-direction: column; line-height: 1.15; }
+.orow.crow b small { font-weight: 500; font-size: 10.5px; color: #7a5f3a; white-space: normal; line-height: 1.2; }
+.orow.crow b small.warn { color: #a3261b; }
+.orow.crow i { font-size: 12.5px; }
+.orow.crow .pt { width: 30px; height: 30px; }
+.atkhead.crow i.srt { cursor: pointer; border-radius: 5px; padding: 3px 0; background: #efe0bf; font-size: 9.5px; letter-spacing: -.4px; white-space: nowrap; overflow: visible; color: #6c5434; }
+.atkhead.crow i.srt.on { background: #7a2412; color: #fff3d6; }
+.cllist { max-height: min(56vh, 480px); }
+.cityacts { flex-wrap: wrap; }
+.cityacts .actbtn { flex: 1 1 30%; }
 </style>
 </head>
 <body>
@@ -4209,13 +4226,17 @@ function createMap(host, { onSelect }) {
       }
       if (f && f.capital === k) h += `<g class="capital-rosette" transform="translate(${fx + R * 0.38},${fy + R * 0.36})"><circle r="5.2"/><path d="M0 -3.8 L1.2 -1.2 L3.8 0 L1.2 1.2 L0 3.8 L-1.2 1.2 L-3.8 0 L-1.2 -1.2Z"/></g>`;
       if (c.build > 0) h += `<text class="build" x="${-R * 1.05}" y="${-R * 0.35}">⚒</text>`;
+      const lvT = `Cấp ${Math.round(Number(c.level) || 1)}/${maxLevel(D.balance, D, k)}`, lvW = lvT.length * 5 + 8, lvY = artY + artH - 4;
+      h += `<g class="lvbadge"><rect x="${-lvW / 2}" y="${lvY}" width="${lvW}" height="11" rx="5.5"/><text y="${lvY + 8.4}">${lvT}</text></g>`;
       h += '</g>';
       // name + troops, drawn above every icon
       const tr = c.troops > 0 ? (c.troops >= 10000 ? Math.round(c.troops / 1000) : (c.troops / 1000).toFixed(1)) + 'k' : '';
       const sub = layer ? (layer[k]?.txt || '') : tr ? '⚔ ' + tr : '';
       const nm = d.name.vi, w = nm.length * 6.6 + 12;
-      plateItems.push({ k, x, y, ly: y + R * 0.95 + 9, w, sub: !!sub, sig: cityLevel + ':' + sub, box: artBox, cells: cityArtCells(CITY_ART_MASK[cityRegion][cityLevel - 1], x + artX, y + artY, artW, artH) });
-      labels += `<g data-city="${k}" class="plate${isSel ? ' sel' : ''}${mine ? ' mine' : ''}" transform="translate(${x},${y + R * 0.95 + 9})">`
+      const lvBox = [x - lvW / 2, y + lvY, x + lvW / 2, y + lvY + 11], plY = Math.max(y + R * 0.95 + 9, lvBox[3] + 11.5);
+      artBox[0] = Math.min(artBox[0], lvBox[0]); artBox[2] = Math.max(artBox[2], lvBox[2]); artBox[3] = Math.max(artBox[3], lvBox[3]);
+      plateItems.push({ k, x, y, ly: plY, w, sub: !!sub, sig: cityLevel + ':' + sub + ':' + lvT, box: artBox, cells: [...cityArtCells(CITY_ART_MASK[cityRegion][cityLevel - 1], x + artX, y + artY, artW, artH), lvBox] });
+      labels += `<g data-city="${k}" class="plate${isSel ? ' sel' : ''}${mine ? ' mine' : ''}" transform="translate(${x},${plY})">`
         + `<rect class="pl" x="${-w / 2}" y="-10" width="${w}" height="14" rx="3"/><text class="nm" y="1">${nm}</text>`
         + `${sub ? `<rect class="pl2" x="${-subW(sub) / 2}" y="6.5" width="${subW(sub)}" height="11.5" rx="3"/><text class="tr${layer ? ' ly' : ''}" y="15">${sub}</text>` : ''}</g>`;
     }
@@ -4795,6 +4816,7 @@ function citySheet(key) {
     h += `<div class="sec">Tướng trong thành (${offs.length}) · rảnh ${idle}</div>${WIDE() ? officerTable(key) : officerStrip(key, st.player, true)}`;
     const first = offs.find(o => !o.task);
     h += `<div class="cityacts"><button class="actbtn red" data-a="assign" data-v="${first?.id || ''}" ${first ? '' : 'disabled'}>Giao việc</button>
+      <button class="actbtn" data-a="call-open" data-v="${key}">Gọi tướng</button>
       <button class="actbtn" data-a="move-open" data-v="${key}" ${first ? '' : 'disabled'}>Di chuyển</button>
       <button class="actbtn" data-a="pick" data-v="${key}" data-t="transport" ${first ? '' : 'disabled'}>Vận chuyển</button>
       <button class="actbtn" data-a="atk-open" data-v="${key}" ${first ? '' : 'disabled'}>Tấn công</button></div>`;
@@ -5545,6 +5567,35 @@ function openMove(from) {
   modal(h);
 }
 
+// v0.57 (Nam): call officers from our other cities
+function openCall(to) {
+  const { D, st } = A;
+  const g = A.cl && A.cl.to === to ? A.cl : (A.cl = { to, ids: [], sort: 'CMD', q: '', scroll: 0 });
+  const cities = factionCities(st, st.player).filter(c => c.key !== to);
+  const cnt = new Map(cities.map(c => [c.key, officersIn(st, c.key, st.player).length]));
+  const pool = cities.flatMap(c => officersIn(st, c.key, st.player)).filter(o => !o.task && checkTask(D, st, o.id, { type: 'move', target: to }).ok);
+  g.ids = g.ids.filter(id => pool.some(o => o.id === id));
+  const SK = ['CMD', 'STR', 'INT', 'GOV', 'CHA'], sk = g.sort;
+  const list = pool.slice().sort((a, b) => sk === 'city' ? a.city.localeCompare(b.city) || stat(D, b.id, 'CMD') - stat(D, a.id, 'CMD') : stat(D, b.id, sk) - stat(D, a.id, sk));
+  const here = officersIn(st, to, st.player).length;
+  let h = `<div class="ribbon"><b>📯 Gọi tướng</b><span>về ${esc(D.cities[to].name.vi)} (đang có ${here} tướng) · đến khi hết lượt</span></div>`;
+  h += `<div class="atkpicked">${g.ids.map(id => `<button class="dgchip" data-a="cl-unoff" data-v="${id}">${esc(D.officers[id].n)} ✕</button>`).join('') || `<span class="muted small">${pool.length} tướng rảnh ở các thành khác có thể gọi về</span>`}</div>`;
+  h += `<div class="atktools"><input id="clq" type="search" placeholder="Tìm tên tướng…" value="${esc(g.q || '')}" autocomplete="off"><button class="mini${sk === 'city' ? ' on' : ''}" data-a="cl-sort" data-v="city">Thành ▾</button></div>`;
+  h += `<div class="atkhead crow"><span></span><span></span><span></span>${SK.map((k, i) => `<i class="srt${sk === k ? ' on' : ''}" data-a="cl-sort" data-v="${k}">${STATS_VI[i]}${sk === k ? '▾' : ''}</i>`).join('')}</div><div class="atklist cllist">`;
+  for (const o of list) {
+    const d = D.officers[o.id], on = g.ids.includes(o.id), n = cnt.get(o.city);
+    h += `<label class="orow crow${on ? ' on' : ''}" data-n="${esc(fold(d.n))}"><input type="checkbox" data-a="cl-off" value="${o.id}" ${on ? 'checked' : ''}>${portrait(o.id)}<b>${esc(d.n)}${d.k ? ' <span class="skdot">✦</span>' : ''}<small class="${n <= 1 ? 'warn' : ''}">📍${esc(D.cities[o.city].name.vi)} · ${n} tướng</small></b>${SK.map(k => `<i class="${sk === k ? 'hl' : ''}">${stat(D, o.id, k)}</i>`).join('')}</label>`;
+  }
+  if (!list.length) h += '<p class="muted" style="padding:10px">Không còn tướng rảnh ở thành khác.</p>';
+  h += `</div><div class="actions"><button class="parch-btn" data-a="close">Huỷ</button><button class="endturn" data-a="cl-go" ${g.ids.length ? '' : 'disabled'}>Gọi ${g.ids.length || ''} tướng</button></div>`;
+  modal(h);
+  const al = document.querySelector('.cllist');
+  if (al) { al.scrollTop = g.scroll || 0; al.addEventListener('scroll', () => { g.scroll = al.scrollTop; }); }
+  const q = document.getElementById('clq');
+  const filt = () => { g.q = q.value; const f = fold(q.value.trim()); for (const r of document.querySelectorAll('.cllist .orow')) r.hidden = !!f && !r.dataset.n.includes(f); };
+  if (q) { q.addEventListener('input', filt); filt(); }
+}
+
 // ---------- v0.10 (Nam): top-bar lists ----------
 function showCityList() {
   const { D, st } = A;
@@ -5963,6 +6014,14 @@ function onClick(e) {
     case 'atk-pick-cancel': A.atkPick = false; draw(); if (A.atk) openAttack(A.atk.from); break;
     case 'atk-now': doAttackNow(); break;
     case 'move-open': A.mv = null; openMove(v); break;
+    case 'call-open': A.cl = null; openCall(v); break;
+    case 'cl-sort': A.cl.sort = v; A.cl.scroll = 0; openCall(A.cl.to); break;
+    case 'cl-unoff': A.cl.ids = A.cl.ids.filter(x => x !== v); openCall(A.cl.to); break;
+    case 'cl-go': {
+      let n = 0; const to = A.cl.to;
+      for (const id of A.cl.ids) if (assignTask(D, st, id, { type: 'move', target: to }).ok) n++;
+      toast(`${n} tướng sẽ đến ${D.cities[to].name.vi} khi hết lượt`); A.cl = null; closeModal(); draw(); break;
+    }
     case 'mv-to': A.mv.to = v; openMove(A.mv.from); break;
     case 'mv-all': A.mv.ids = officersIn(st, A.mv.from, st.player).filter(o => !o.task).map(o => o.id); openMove(A.mv.from); break;
     case 'mv-go': {
@@ -6053,6 +6112,7 @@ function onChange(e) {
     g.ids.sort((a, b) => stat(A.D, b, 'CMD') - stat(A.D, a, 'CMD'));
     openAttack(g.from);
   }
+  if (A.cl && e.target.dataset.a === 'cl-off') { const id = e.target.value; A.cl.ids = e.target.checked ? [...A.cl.ids, id] : A.cl.ids.filter(x => x !== id); openCall(A.cl.to); }
   if (A.mv && e.target.dataset.a === 'mv-off') { const id = e.target.value; A.mv.ids = e.target.checked ? [...A.mv.ids, id] : A.mv.ids.filter(x => x !== id); openMove(A.mv.from); }
   if (e.target.id === 'phfile' && e.target.files.length) importPhotos([...e.target.files]);
   if (e.target.id === 'imp' && e.target.files[0]) {
@@ -6070,7 +6130,7 @@ function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; $
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '0.56';
+const GAME_VER = '0.57';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
