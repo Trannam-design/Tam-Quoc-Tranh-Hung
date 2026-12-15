@@ -2246,6 +2246,7 @@ function cancelTask(D, st, oid) {
   o.task = null;
 }
 function refund(st, o) {
+  o._ref = true;
   const f = st.factions[o.fac];
   if (f) f.gold += o.task.cost || 0;
   if (o.task.troops) { const c = st.cities[o.task.from]; c.troops += o.task.troops; }
@@ -2470,6 +2471,22 @@ function resolveTask(D, st, oid) {
 
 // v0.10 (Nam): the player's attack is fought as soon as it is ordered. Up to combat.maxOfficers officers from one
 // city; ids[0] leads and carries the troops. The officers then count as having worked this turn.
+// v0.43 (Nam): a task given by the player is carried out at once. The officer stays busy until the turn ends
+// (one task per officer per month); if the task could not be done (gold refunded) the officer is free again.
+function doTaskNow(D, st, oid) {
+  const o = st.officers[oid], t = o?.task;
+  if (!t || t.done) return null;
+  const keep = { ...t };
+  delete o._ref;
+  const line = resolveTask(D, st, oid);
+  const refunded = !!o._ref; delete o._ref;
+  if (!refunded && o.st === 'active' && !o.task) o.task = { ...keep, done: true };
+  const text = typeof line === 'string' ? line : line?.text || null;
+  st.nowLog = st.nowLog || [];
+  if (text) st.nowLog.push({ fac: o.fac || st.player, text, oid });
+  if (line && typeof line === 'object' && line.other) st.nowLog.push({ fac: line.other.fac, text: line.other.text });
+  return { text, refunded };
+}
 function attackNow(D, st, ids, target, troops) {
   const B = D.balance;
   if (!ids.length || ids.length > B.combat.maxOfficers) return fail(`Chọn 1 đến ${B.combat.maxOfficers} tướng`);
@@ -2763,6 +2780,9 @@ function endTurn(D, st, opts = {}) {
   const before = {};
   for (const c of Object.values(st.cities)) if (c.owner === st.player) before[c.key] = Object.fromEntries(KEYS.map(k => [k, c[k]]));
   st.lastDone = {};
+  // v0.43: what the player's officers already did during the month goes into this month's report
+  for (const l of st.nowLog || []) { rep.lines.push({ fac: l.fac, text: l.text }); if (l.oid) st.lastDone[l.oid] = l.text; }
+  st.nowLog = [];
   // 1-2. tasks: development first, then movement (spec order)
   const order = shuffle(st, alive.map(f => f.id));
   for (const phase of [false, true]) {
@@ -3905,7 +3925,7 @@ const A = { D: null, st: null, sheet: null, selOff: null, pick: null, map: null 
 async function boot() {
   showTitle();
   A.D = indexData(await loadData());
-  A.map = createMap($('#map'), { onSelect: key => (A.dgPick ? dgPickToggle(key) : openCity(key)) });
+  A.map = createMap($('#map'), { onSelect: key => (A.atkPick ? atkPickCity(key) : A.dgPick ? dgPickToggle(key) : openCity(key)) });
   document.body.addEventListener('click', onClick);
   document.body.addEventListener('change', onChange);
   window.addEventListener('resize', () => { if (A.st && WIDE() !== document.body.classList.contains('wide')) draw(); });
@@ -3995,6 +4015,7 @@ function draw() {
     const others = (st.delegations || []).filter(x => x !== A.dg.ref);
     for (const c of factionCities(st, st.player)) if (!others.some(x => x.cities.includes(c.key))) marks[c.key] = A.dg.cities.has(c.key) ? 'picked' : 'pick';
   }
+  if (A.atkPick && A.atk) { marks[A.atk.from] = 'picked'; for (const k of atkTargets(A.atk.from)) marks[k] = 'pick'; }
   drawPickBar();
   const arrows = [...new Set(factionOfficers(st, st.player).filter(o => o.task?.type === 'attack').map(o => o.task.from + '>' + o.task.target))].map(x => x.split('>'));
   A.map.render(D, st, A.sheet?.kind === 'city' ? A.sheet.key : null, marks, arrows, layerData());
@@ -4353,8 +4374,24 @@ function dgPickEnd(keep) {
   draw();
   openDelegEditor();
 }
+function atkTargets(from) {
+  const { D, st } = A;
+  return D.adj[from].filter(k => st.cities[k].owner !== st.player && !(st.cities[k].owner && atPeace(st, st.player, st.cities[k].owner)));
+}
+function atkPickCity(key) {
+  const { D } = A, g = A.atk;
+  if (!g) { A.atkPick = false; draw(); return; }
+  if (!atkTargets(g.from).includes(key)) { toast(`Chọn thành địch kề ${D.cities[g.from].name.vi} (đang nhấp nháy)`); return; }
+  A.atkPick = false; draw(); openAttack(g.from, key);
+}
 function drawPickBar() {
   let bar = document.getElementById('pickbar');
+  if (A.atkPick && A.atk) {
+    if (!bar) { bar = document.createElement('div'); bar.id = 'pickbar'; document.getElementById('mapwrap').appendChild(bar); }
+    bar.innerHTML = `<div class="pb-t">⚔️ Chạm vào thành muốn đánh, kề <b>${esc(A.D.cities[A.atk.from].name.vi)}</b></div>
+      <div class="pb-r"><span>${atkTargets(A.atk.from).length} thành có thể đánh</span><button class="parch-btn" data-a="atk-pick-cancel">Quay lại</button></div>`;
+    return;
+  }
   if (!A.dgPick || !A.dg) { if (bar) bar.remove(); return; }
   if (!bar) { bar = document.createElement('div'); bar.id = 'pickbar'; document.getElementById('mapwrap').appendChild(bar); }
   const who = A.dg.officer ? esc(A.D.officers[A.dg.officer].n) : 'Đô đốc';
@@ -4475,6 +4512,7 @@ function logSheet() {
 function taskText(o) {
   const t = o.task, D = A.D;
   let s = TASK[t.type][1];
+  if (t.done && t.type !== 'fought') s = 'Đã xong: ' + s;
   if (t.type === 'build') s += ' → ' + D.balance.buildings[t.target].name;
   else if (t.type === 'diplo') { const { fac, kind } = parseDiplo(t.target); s = D.balance.diplomacy[kind].name + ' → ' + A.st.factions[fac].name; }
   else if (t.target) s += ' → ' + (D.cities[t.target]?.name.vi || D.officers[t.target]?.n);
@@ -4671,7 +4709,7 @@ function openAttack(from, target) {
   if (g.troops == null) g.troops = Math.min(here.troops, Math.max(min, Math.round(here.troops * 0.6 / 100) * 100));
   g.troops = Math.min(g.troops, here.troops);
   let h = `<div class="ribbon"><b>⚔️ Xuất chinh</b><span>từ ${esc(D.cities[from].name.vi)} · quân ${fmt(here.troops)}</span></div>`;
-  h += `<div class="sec">1. Thành mục tiêu</div><div class="chips">${targets.map(k => {
+  h += `<div class="sec">1. Thành mục tiêu${targets.length ? ' <button class="mini" data-a="atk-map">🗺️ Chọn trên bản đồ</button>' : ''}</div><div class="chips">${targets.map(k => {
     const c = st.cities[k], f = c.owner && st.factions[c.owner];
     const peace = c.owner && checkTask(D, st, g.ids[0] || idle[0]?.id, { type: 'attack', target: k, troops: g.troops }).reason === 'Đang đình chiến hoặc đồng minh';
     return `<button class="chip${g.target === k ? ' on' : ''}" data-a="atk-tgt" data-v="${k}" ${peace ? 'disabled' : ''}><i class="fdot" style="background:${f ? f.color : '#8d8676'}"></i><b>${esc(D.cities[k].name.vi)}</b><small>${f ? esc(f.name) : 'Thành trống'} · ⚔ ${short(c.troops)}${peace ? ' · hoà hoãn' : ''}</small></button>`;
@@ -4780,7 +4818,9 @@ function doAssign(oid, t) {
   A.pick = null; A.atkSel = null; A.asg = null;
   closeModal();
   const o = A.st.officers[oid];
-  toast(`${A.D.officers[oid].n}: ${TASK[t.type][1]}`);
+  const res = doTaskNow(A.D, A.st, oid);   // v0.43: done at once
+  toast(res?.text || `${A.D.officers[oid].n}: ${TASK[t.type][1]}`, 4200);
+  checkEnd(A.D, A.st);
   // select the next idle officer in the same city
   const next = officersIn(A.st, o.task?.from || o.city, A.st.player).find(x => !x.task);
   A.selOff = next ? next.id : oid;
@@ -5135,6 +5175,8 @@ function onClick(e) {
     case 'pick-off': pickOfficer(v, b.dataset.t); break;
     case 'atk-open': A.atk = null; openAttack(v); break;
     case 'atk-tgt': openAttack(A.atk.from, v); break;
+    case 'atk-map': A.atkPick = true; closeModal(); if (!WIDE()) A.sheet = null; draw(); break;
+    case 'atk-pick-cancel': A.atkPick = false; draw(); if (A.atk) openAttack(A.atk.from); break;
     case 'atk-now': doAttackNow(); break;
     case 'move-open': A.mv = null; openMove(v); break;
     case 'mv-to': A.mv.to = v; openMove(A.mv.from); break;
@@ -5236,9 +5278,9 @@ function modal(html) {
 }
 function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; $('#modal').classList.remove('campaign-mode'); }
 let toastT;
-function toast(s) { const t = $('#toast'); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 2200); }
+function toast(s, ms = 2200) { const t = $('#toast'); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '0.42';
+const GAME_VER = '0.43';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
