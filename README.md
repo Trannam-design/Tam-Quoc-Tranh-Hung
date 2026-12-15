@@ -8,4 +8,4 @@ Bản dùng cá nhân. Kho này chỉ chứa mã game; không chứa ảnh tư�
 - Dữ liệu lưu: trong trình duyệt (localStorage / IndexedDB) trên từng thiết bị.
 - Ảnh tướng: tải bằng mục "Ảnh tướng" trong game (tệp .zip trên máy của bạn), không đưa lên mạng.
 
-Phiên bản hiện tại: v0.54.
+Phiên bản hiện tại: v0.55.

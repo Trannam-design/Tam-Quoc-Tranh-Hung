@@ -1697,6 +1697,15 @@ svg .plate.mine:not(.sel) .nm { fill:#ffe7b0; }
 .tech.lock{opacity:.6}.tech.side{margin-left:18px}.tech.side .tl{background:#5e3b16}
 .tech.ult{border-width:2px;border-color:#a0521e}.tech.ult .tl{background:#c8281c}
 .sel{width:100%;min-height:36px;border-radius:7px;border:1px solid #9c7c45;background:#fbf1dc;font:inherit;padding:4px 6px}
+
+/* v0.55 (Nam): readable second line under city names on every layer */
+svg .plate .pl2 { fill:#21140dd9; stroke:#c9a560; stroke-width:.7; }
+svg .plate .tr, svg .plate .tr.ly { fill:#ffe3a3; stroke:#1d110a; stroke-width:2.4px; paint-order:stroke fill; font-size:10px; font-weight:800; font-family:system-ui,-apple-system,sans-serif; }
+svg.far .plate .pl2 { display:none; }
+@media (max-width: 899px) {
+  .zoom { gap:6px !important; }
+  .zoom button { width:36px !important; height:36px !important; font-size:18px !important; border-radius:9px !important; opacity:.78; }
+}
 </style>
 </head>
 <body>
@@ -4169,7 +4178,7 @@ function createMap(host, { onSelect }) {
       plateItems.push({ k, x, y, ly: y + R * 0.95 + 9, w, sub: !!sub, sig: cityLevel + ':' + sub, box: artBox, cells: cityArtCells(CITY_ART_MASK[cityRegion][cityLevel - 1], x + artX, y + artY, artW, artH) });
       labels += `<g data-city="${k}" class="plate${isSel ? ' sel' : ''}${mine ? ' mine' : ''}" transform="translate(${x},${y + R * 0.95 + 9})">`
         + `<rect class="pl" x="${-w / 2}" y="-10" width="${w}" height="14" rx="3"/><text class="nm" y="1">${nm}</text>`
-        + `${sub ? `<text class="tr${layer ? ' ly' : ''}" y="15">${sub}</text>` : ''}</g>`;
+        + `${sub ? `<rect class="pl2" x="${-subW(sub) / 2}" y="6.5" width="${subW(sub)}" height="11.5" rx="3"/><text class="tr${layer ? ' ly' : ''}" y="15">${sub}</text>` : ''}</g>`;
     }
     svg.innerHTML = h + labels + '</g>';
     for (const it of plateItems) it.el = svg.querySelector(`.plate[data-city="${it.k}"]`);
@@ -4498,6 +4507,10 @@ const $ = s => document.querySelector(s);
 const fold = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = n => Math.round(n).toLocaleString('vi-VN');
+// v0.55: width of the backing behind a plate's second line (emoji count as two characters)
+const subW = t => [...t].reduce((w, ch) => w + (ch.codePointAt(0) > 0x2000 ? 11 : 6), 10);
+// v0.55: top bar keeps big numbers short: 10.416.290 -> 10,4 tr
+const big = n => Math.abs(n) >= 1e6 ? (n / 1e6).toFixed(Math.abs(n) >= 1e7 ? 1 : 2).replace('.', ',') + ' tr' : fmt(n);
 const short = n => n >= 10000 ? Math.round(n / 1000) + 'k' : n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n);
 
 const A = { D: null, st: null, sheet: null, selOff: null, pick: null, map: null };
@@ -4630,8 +4643,8 @@ function drawTop() {
       <span class="date"><b>${st.year} · Tháng ${st.month} (${SEASON(st.month)})</b><span>Lượt ${st.turn}</span></span>
     </div>
     <div class="row2">
-      <button class="res" data-a="panel" data-v="faction" title="Vàng: thu chợ trừ nuôi quân mỗi tháng"><i>🪙</i><span><small>Vàng</small><b>${fmt(f.gold)}</b><em class="${net < 0 ? 'neg' : 'pos'}">${net >= 0 ? '+' : ''}${fmt(net)}/th</em></span></button>
-      <button class="res" data-a="panel" data-v="faction" title="Lương: nuôi quân mỗi tháng; thu hoạch tháng 6 và 12"><i>🌾</i><span><small>Lương</small><b>${fmt(f.food)}</b><em class="neg">−${fmt(F.upkeepFood)}/th</em></span></button>
+      <button class="res" data-a="panel" data-v="faction" title="Vàng: thu chợ trừ nuôi quân mỗi tháng"><i>🪙</i><span><small>Vàng</small><b>${big(f.gold)}</b><em class="${net < 0 ? 'neg' : 'pos'}">${net >= 0 ? '+' : ''}${big(net)}/th</em></span></button>
+      <button class="res" data-a="panel" data-v="faction" title="Lương: nuôi quân mỗi tháng; thu hoạch tháng 6 và 12"><i>🌾</i><span><small>Lương</small><b>${big(f.food)}</b><em class="neg">−${big(F.upkeepFood)}/th</em></span></button>
       <button class="cnt" data-a="citylist" title="Thành của ta"><i>🏯</i><b>${cs.length}</b><small>/${Object.keys(D.cities).length}</small></button>
       <button class="cnt" data-a="idlelist" title="Tướng chưa nhận lệnh"><i>👤</i><b>${nOff}</b><small>${idleN ? ` · ${idleN} rảnh` : ''}</small></button>
     </div>`;
@@ -6011,7 +6024,7 @@ function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; $
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '0.54';
+const GAME_VER = '0.55';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
