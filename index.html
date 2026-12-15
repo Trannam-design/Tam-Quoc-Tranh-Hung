@@ -1771,6 +1771,9 @@ svg .lvbadge text { font-size: 8.6px; font-weight: 800; fill: #ffe9b0; text-anch
 .row.dip .grow { flex: 1 1 60%; min-width: 0; }
 .row.dip .dbtns { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
 .row.dip .dbtns .mini { padding: 3px 6px; font-size: 12px; }
+
+/* v0.63: city list picture */
+.opt .clpic { width: 52px; height: 45px; object-fit: contain; flex: none; }
 </style>
 </head>
 <body>
@@ -5757,7 +5760,7 @@ function showCityList() {
   const cs = factionCities(st, st.player).sort((a, b) => b.pop - a.pop);
   modal(`<div class="ribbon"><b>🏯 Thành của ta</b><span>${cs.length} thành · bấm để tới thành</span></div><div class="opts">${cs.map(c => {
     const offs = officersIn(st, c.key, st.player), idle = offs.filter(o => !o.task).length;
-    return `<button class="opt" data-a="city-go" data-v="${c.key}">${cityPic(D.cities[c.key].class)}<div><b>${esc(D.cities[c.key].name.vi)}</b> <small>${CLASS_VI[D.cities[c.key].class]} cấp ${c.level}</small><span>👥 ${short(c.pop)} · ⚔ ${short(c.troops)} · 🌾 ${c.farm} · 💰 ${c.commerce} · 👤 ${offs.length}${idle ? ` (${idle} rảnh)` : ''}</span></div></button>`;
+    return `<button class="opt" data-a="city-go" data-v="${c.key}"><img class="clpic" src="${CITY_ART[cityArtRegion(D.cities[c.key].pos)][Math.max(1, Math.min(5, Math.round(c.level || 1))) - 1]}" alt=""><div><b>${esc(D.cities[c.key].name.vi)}</b> <small>${CLASS_VI[D.cities[c.key].class]} cấp ${c.level}</small><span>👥 ${short(c.pop)} · ⚔ ${short(c.troops)} · 🌾 ${c.farm} · 💰 ${c.commerce} · 👤 ${offs.length}${idle ? ` (${idle} rảnh)` : ''}</span></div></button>`;
   }).join('')}</div><div class="actions"><button class="parch-btn" data-a="close">Đóng</button></div>`);
 }
 function showIdleList() {
@@ -6352,7 +6355,7 @@ function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; $
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '0.62';
+const GAME_VER = '0.63';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
