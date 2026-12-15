@@ -1757,6 +1757,14 @@ svg .lvbadge text { font-size: 8.6px; font-weight: 800; fill: #ffe9b0; text-anch
 .cllist { max-height: min(56vh, 480px); }
 .cityacts { flex-wrap: wrap; }
 .cityacts .actbtn { flex: 1 1 30%; }
+
+/* v0.58: auto play */
+.apbtn.on { background: linear-gradient(#a8321f, #6e1a0f) !important; color: #fff3d6 !important; border-color: #f0c66a !important; }
+#autobar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 6px); z-index: 60;
+  display: flex; gap: 10px; align-items: center; padding: 6px 8px 6px 14px; border-radius: 22px; max-width: calc(100vw - 16px);
+  background: #3a1a0eee; color: #f6e7c1; border: 1.5px solid #c9a24a; box-shadow: 0 4px 16px #0008; font-size: 13.5px; font-weight: 600; }
+#autobar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#autobar button { flex: none; font: inherit; font-weight: 800; border-radius: 16px; padding: 6px 12px; border: 1px solid #f0c66a; background: #a8321f; color: #fff3d6; }
 </style>
 </head>
 <body>
@@ -4655,10 +4663,11 @@ function draw() {
   if (A.sheet?.kind === 'city') A.lastCity = A.sheet.key;
   drawTop();
   $('#bottom').innerHTML = wide
-    ? `<nav class="menubar">${MENU_WIDE.map(([k, ic, l]) => `<button class="mbtn" data-a="${k}"><i>${ic}</i>${l}</button>`).join('')}</nav>`
+    ? `<nav class="menubar">${MENU_WIDE.map(([k, ic, l]) => `<button class="mbtn" data-a="${k}"><i>${ic}</i>${l}</button>`).join('')}<button class="mbtn apbtn${A.ap ? ' on' : ''}" data-a="autoplay"><i>${A.ap ? '⏹' : '⏩'}</i>${A.ap ? 'Dừng' : 'Tự chơi'}</button></nav>`
     : [['faction', '🚩', 'Thế lực'], ['tech', '📚', 'Công nghệ'], ['deleg', '🎖️', 'Ủy quyền'], ['officers', '👤', 'Tướng'], ['log', '📜', 'Nhật ký']]
     .map(([k, ic, l]) => `<button class="navbtn${A.sheet?.kind === k ? ' on' : ''}" data-a="panel" data-v="${k}"><i>${ic}</i>${l}</button>`).join('')
-    + `<button class="endturn" data-a="end">Kết thúc lượt ▶</button>`;
+    + `<button class="navbtn apbtn${A.ap ? ' on' : ''}" data-a="autoplay"><i>${A.ap ? '⏹' : '⏩'}</i>${A.ap ? 'Dừng' : 'Tự chơi'}</button>`
+    + `<button class="endturn" data-a="end">${A.ap ? '⏹ Dừng' : 'Kết thúc lượt ▶'}</button>`;
   $('#layers').innerHTML = wide
     ? `<div class="lyrbox"><b>Lớp bản đồ</b>${LAYERS.map(([k, ic, l]) => `<button class="lrow${(A.layer || 'terr') === k ? ' on' : ''}" data-a="layer" data-v="${k}"><span class="ck">${(A.layer || 'terr') === k ? '✓' : ''}</span><i>${ic}</i>${l}</button>`).join('')}</div>`
     : LAYERS.map(([k, ic, l]) => `<button class="lyr${(A.layer || 'terr') === k ? ' on' : ''}" data-a="layer" data-v="${k}"><i>${ic}</i>${l}</button>`).join('');
@@ -5635,9 +5644,71 @@ function doAssign(oid, t) {
   draw();
 }
 
+// ---------- v0.58 (Nam): auto play until stopped ----------
+function apStart() {
+  const { st } = A;
+  if (A.ap || !st || st.over) return;
+  A.ap = { prev: !!st.auto?.on, n: 0 };
+  st.auto.on = true;
+  A.pick = null; A.atkPick = false; A.dgPick = false; A.dgTgtPick = false;
+  closeModal();
+  toast('Bắt đầu tự chơi: máy giao việc, nghiên cứu, trả lời sứ giả và qua lượt. Bấm Dừng để chơi tiếp.', 4000);
+  draw(); apBar();
+  A.ap.t = setTimeout(apTick, 700);
+}
+function apStop(why) {
+  if (!A.ap) return;
+  clearTimeout(A.ap.t);
+  const { prev, n } = A.ap;
+  A.ap = null;
+  if (A.st && !prev) A.st.auto.on = false;
+  document.getElementById('autobar')?.remove();
+  draw();
+  toast(`${why || 'Đã dừng tự chơi'} (đã chơi ${n} lượt)`, 3500);
+}
+// envoys: take peace offers unless they come from the auto target; take ransom money; buy our officers back when rich
+function apOffers() {
+  const { D, st } = A, me = st.factions[st.player];
+  for (let i = (st.offers || []).length - 1; i >= 0; i--) {
+    const o = st.offers[i];
+    if (!st.factions[o.from]?.alive) continue;
+    const yes = o.kind === 'ransom' ? true : o.kind === 'ransomPay' ? me.gold >= 3 * o.gold : o.from !== st.auto.target;
+    const x = answerOffer(D, st, i, yes);
+    if (x && x.msg && /Thiếu/.test(x.msg)) answerOffer(D, st, i, false);
+  }
+}
+function apBar() {
+  if (!A.ap || !A.st) return;
+  const { st } = A;
+  let el = document.getElementById('autobar');
+  if (!el) { el = document.createElement('div'); el.id = 'autobar'; document.body.appendChild(el); }
+  el.innerHTML = `<span>🤖 Tự chơi · T${st.month}/${st.year} · ${A.ap.n} lượt</span><button data-a="autoplay">⏹ Dừng</button>`;
+}
+function apTick() {
+  const { D, st } = A;
+  if (!A.ap || !st) return;
+  if (A.busy) { A.ap.t = setTimeout(apTick, 400); return; }
+  if (st.over) { apStop('Ván đã kết thúc'); return; }
+  try {
+    if (D.balance.tech) { const ts = techState(st, st.player); if (!ts.cur) techAutoPick(D, st, st.player, 0); }
+    apOffers();
+    st.auto.askTarget = false;
+    if (document.querySelector('#modal .ribbon')) closeModal();
+    const rep = endTurn(D, st);
+    A.lastRep = rep; A.ap.n++;
+    apOffers();
+    st.auto.askTarget = false;
+    saveGame(st, 'auto');
+    draw(); showDispatch(rep); apBar();
+    if (st.over) { apStop('Ván đã kết thúc'); showReport(rep); return; }
+  } catch (e) { apStop('Tự chơi dừng vì lỗi: ' + e.message); return; }
+  A.ap.t = setTimeout(apTick, 1600);
+}
+
 // ---------- end turn ----------
 function doEndTurn() {
   const { st } = A;
+  if (A.ap) { apStop(); return; }
   // officers in delegated or auto-managed cities get their jobs when the turn ends
   const managed = k => st.auto?.on || (st.delegations || []).some(d => d.cities.includes(k));
   const idle = factionOfficers(st, st.player).filter(o => !o.task && st.cities[o.city]?.owner === st.player && !managed(o.city)).length;
@@ -6047,6 +6118,7 @@ function onClick(e) {
     case 'offer': { const [i, y] = v.split(':'); const x = answerOffer(D, st, +i, y === '1'); if (x) toast(x.msg || `${y === '1' ? 'Đã nhận' : 'Đã từ chối'}: ${st.factions[x.from].name}`); if (document.querySelector('#modal .ribbon')) closeModal(); draw(); showOffers(); break; }
     case 'target': { const trp = document.getElementById('trp'); doAssign(v, { type: b.dataset.t, target: b.dataset.g, troops: trp ? +trp.value : 0 }); break; }
     case 'close': { const wasReport = !!document.querySelector('#modal .report'); A.pick = null; A.atkSel = null; A.dg = null; closeModal(); draw(); if (wasReport) askTargets(); break; }
+    case 'autoplay': if (A.ap) apStop(); else apStart(); break;
     case 'auto-toggle': st.auto.on = !st.auto.on; toast(st.auto.on ? 'Bật tự động: các thành chưa giao sẽ tự giao việc khi Hết lượt' : 'Tắt tự động'); draw(); break;
     case 'auto-edit': A.dg = { mode: 'auto', focus: st.auto.focus, target: st.auto.target }; openDelegEditor(); break;
     case 'dg-new': A.dg = { mode: 'deleg', officer: null, cities: new Set(), focus: 'develop', target: null, ref: null }; openDelegEditor(); break;
@@ -6066,7 +6138,7 @@ function onClick(e) {
     case 'reportpref': prefSet('report', prefGet('report') === 'full' ? 'short' : 'full'); A.sheet.keepScroll = true; draw(); break;
     case 'dispatch': $('#dispatch').hidden = true; A.sheet = { kind: 'log' }; draw(); $('#sheetbody').scrollTop = 0; break;
     case 'photos-clear': photosClear().then(() => { showPhotos('Đã xoá ảnh.'); draw(); }); break;
-    case 'totitle': saveGame(st, 'auto'); A.st = null; A.sheet = null; closeModal(); showTitle(); break;
+    case 'totitle': apStop(); saveGame(st, 'auto'); A.st = null; A.sheet = null; closeModal(); showTitle(); break;
     case 'diff': A.newDiff = v; showNewGame(); break;
     case 'new': startGame(newGame(D, 'S190', v, (Date.now() & 0x7fffffff), A.newDiff || D.balance.ai.default)); toast('Chọn tướng, bấm lệnh, rồi Hết lượt'); break;
     case 'load': try { startGame(loadGame(v)); toast('Đã tải'); } catch (err) { toast(err.message); } break;
@@ -6130,7 +6202,7 @@ function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; $
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '0.57';
+const GAME_VER = '0.58';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
