@@ -1,6 +1,6 @@
 // Offline cache for Tam Quốc Tranh Hùng. Bump VERSION with every release so phones pick up the new game.
 // v0.41: the game page is fetched network-first (new version as soon as there is signal), cached copy when offline.
-const VERSION = 'tq-v0.50';
+const VERSION = 'tq-v0.51';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const PAGE_TIMEOUT = 4000; // weak signal: fall back to the cached game after 4 s
 self.addEventListener('install', e => {
