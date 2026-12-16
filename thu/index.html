@@ -2706,6 +2706,37 @@ img.gi.rd { border-radius: 50%; filter: drop-shadow(0 1px 1.5px #3a1f06aa); }
   .nt-btn.red:disabled b, .nt-btn.lq:disabled b { color: #f3ead6; }
   .nt-btn:not(.red):not(.lq) { border: 1.5px solid #b48a3e; background: linear-gradient(#fdf4dc, #ead4a2); box-shadow: inset 0 0 0 2px #fffaf0aa, inset 0 0 0 2.5px #d6b46e88, 0 1.5px 2px #6b4a2055; }
 }
+
+/* ===== v0.80 (Nam 18:11): Nhiệm vụ in the Tuyển quân style ===== */
+@media (max-width: 899px) {
+  .nt-tiles.tl2 { gap: 7px; }
+  .nt-tiles.tl2 .nt-tile { position: relative; overflow: hidden; gap: 2px; border-radius: 9px; border: 1.5px solid #b98f45; color: #3a1a0a;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 60 L0 38 L22 22 L34 30 L58 10 L78 28 L92 20 L118 40 L140 18 L162 32 L180 24 L200 36 L200 60Z' fill='%23a88a5c' opacity='.22'/%3E%3Cpath d='M0 60 L0 48 L30 36 L52 46 L84 34 L110 50 L146 38 L176 48 L200 42 L200 60Z' fill='%238a6a40' opacity='.2'/%3E%3C/svg%3E") no-repeat center bottom / 100% 58%,
+      radial-gradient(ellipse at 50% 30%, #fdf6e2, #efdcb2 75%, #e4cb95);
+    box-shadow: inset 0 0 0 2px #fff6dc, inset 0 0 0 3px #d4b06c, inset 0 0 14px #b58a4a44, 0 2px 3px #6b4a2055; }
+  .nt-tiles.tl2 .nt-tile::before, .nt-tiles.tl2 .nt-tile::after { content: ''; position: absolute; width: 12px; height: 12px; border: 2px solid #b98f45; pointer-events: none; }
+  .nt-tiles.tl2 .nt-tile::before { left: 5px; top: 5px; border-right: 0; border-bottom: 0; }
+  .nt-tiles.tl2 .nt-tile::after { right: 5px; bottom: 5px; border-left: 0; border-top: 0; }
+  .nt-tiles.tl2 .nt-tile .gi.tl { width: 40px !important; height: 40px !important; filter: drop-shadow(0 2px 2px #5a300866); }
+  .nt-tiles.tl2 .nt-tile b { font: 700 17px var(--serif); color: #3a1a0a; text-shadow: 0 1px 0 #fff8e4; }
+  .nt-tiles.tl2 .nt-tile small { color: #6b4a2a; }
+  .nt-tiles.tl2 .nt-tile:disabled { opacity: 1; filter: grayscale(.75); }
+  .nt-tiles.tl2 .nt-tile:disabled b { color: #6d6252; }
+  /* officer rows as small framed cards */
+  .nt-body:has(> .nt-tiles.tl2) .nt-offs { gap: 5px; }
+  .nt-body:has(> .nt-tiles.tl2) .or2 { position: relative; height: 64px; padding: 0 7px 0 5px; border: 1.5px solid #c9a24f; border-radius: 8px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 34'%3E%3Cpath d='M0 34 L18 16 L26 22 L44 4 L58 18 L66 12 L84 26 L96 14 L120 34Z' fill='%236b4a2a' opacity='.08'/%3E%3C/svg%3E") no-repeat right 70px top 4px / 120px 30px, linear-gradient(#fcf4de, #f1e0ba);
+    box-shadow: inset 0 0 0 2px #fff6dc, inset 0 0 0 2.5px #dcbd7c88, 0 1px 2px #6b4a2040; }
+  .nt-body:has(> .nt-tiles.tl2) .or2:last-child { border-bottom: 1.5px solid #c9a24f; }
+  .nt-body:has(> .nt-tiles.tl2) .or2 .p { border: 2px solid #c79a42; box-shadow: 0 0 0 1px #6b3a12, inset 0 0 0 1px #fff3; }
+  .nt-body:has(> .nt-tiles.tl2) .tag2 { min-width: 64px; height: 34px; border-radius: 7px; font: 700 15px var(--serif); border: 2px solid #e9c26a;
+    background: linear-gradient(#5fae3a, #2f7a1a 60%, #1f5a10); color: #fff6d6; text-shadow: 0 1px 0 #0a2a04;
+    box-shadow: inset 0 0 0 1.5px #174a0a, inset 0 0 0 2.5px #f0cf7a88, inset 0 2px 0 #ffffff40, 0 2px 3px #0005; }
+  .nt-body:has(> .nt-tiles.tl2) .tag2.busy { background: linear-gradient(#ffe48a, #d9a42a 60%, #b07e10); color: #4a2c00; text-shadow: 0 1px 0 #fff4; font-size: 13px;
+    box-shadow: inset 0 0 0 1.5px #8a5a08, inset 0 0 0 2.5px #fff3c088, 0 2px 3px #0004; }
+  .nt-body:has(> .nt-tiles.tl2) .tag2.cap { background: linear-gradient(#b3a891, #6f6656); border-color: #cbb48a; }
+}
 </style>
 </head>
 <body>
@@ -6299,10 +6330,11 @@ function cityFull(key) {
     const pris = captivesOf(st, st.player, key);
     const known = Object.values(st.officers).filter(o => o.st === 'free' && o.city === key && o.known.includes(st.player));
     const per = ntBest(key, 'persuade');
-    h += `<div class="nt-tiles"><button class="nt-tile" data-a="assign" data-v="${first?.id || ''}" ${first ? '' : 'disabled'}>${ni('assign', 'big')}<b>Giao việc</b></button>
-      <button class="nt-tile" data-a="idlelist">${ni('pop', 'big')}<b>Tướng rảnh (${factionOfficers(st, st.player).filter(o => !o.task).length})</b></button>
-      <button class="nt-tile" data-a="pick" data-v="${key}" data-t="search" ${ntBest(key, 'search').ok ? '' : 'disabled'}>${ni('search', 'big')}<b>Tìm kiếm</b></button>
-      <button class="nt-tile" data-a="pick" data-v="${key}" data-t="persuade" ${per.ok ? '' : 'disabled'}>${ni('talent', 'big')}<b>Chiêu hiền</b><small>${pris.length} tù binh · ${known.length} nhân tài</small></button></div>`;
+    const tic = (g, n) => PHONE() ? (gi(g, 'tl') || ni(n, 'big')) : ni(n, 'big');
+    h += `<div class="nt-tiles${PHONE() ? ' tl2' : ''}"><button class="nt-tile" data-a="assign" data-v="${first?.id || ''}" ${first ? '' : 'disabled'}>${tic('flag', 'assign')}<b>Giao việc</b></button>
+      <button class="nt-tile" data-a="idlelist">${tic('troops', 'pop')}<b>Tướng rảnh (${factionOfficers(st, st.player).filter(o => !o.task).length})</b></button>
+      <button class="nt-tile" data-a="pick" data-v="${key}" data-t="search" ${ntBest(key, 'search').ok ? '' : 'disabled'}>${tic('v2_search', 'search')}<b>Tìm kiếm</b></button>
+      <button class="nt-tile" data-a="pick" data-v="${key}" data-t="persuade" ${per.ok ? '' : 'disabled'}>${tic('call', 'talent')}<b>Chiêu hiền</b><small>${pris.length} tù binh · ${known.length} nhân tài</small></button></div>`;
     h += ntSec(`Danh sách tướng (${offs.length}) · rảnh ${idle.length}`, `<div class="nt-offs">${offs.map(o => ntOffRow(o, key)).join('') || '<p class="nt-hint">Không có tướng.</p>'}</div>`);
     const names = (list, sub) => list.map(o => `<div class="nt-mini">${portrait(o.id)}<span><b>${esc(D.officers[o.id].n)}</b><small>${sub(o)}</small></span></div>`).join('');
     if (pris.length) h += ntSec(`${ni('prison')} Tù binh (${pris.length})`, `<div class="nt-minis">${names(pris, o => `TT ${Math.round(o.loy ?? 0)} · ${esc(o.fac ? st.factions[o.fac].name : 'vô chủ')}`)}</div><p class="nt-hint">Giao "Chiêu hiền" để thuyết phục quy hàng. Trung thành giảm dần theo tháng.</p>`);
@@ -8433,7 +8465,7 @@ function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; $
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.classList.toggle('pg', PHONE() && !$('#sheet').hidden); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '0.79';
+const GAME_VER = '0.80';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
