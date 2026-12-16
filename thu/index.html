@@ -1884,6 +1884,166 @@ svg .tbord .frt { stroke:#3a2414; stroke-width:2; stroke-opacity:.6; }
   body:not(.wide) #top .mres { max-height: 60px; }
   body:not(.wide) #qcity { bottom: 6px; min-height: 56px; } body:not(.wide) #qcity img { height: 46px; width: 56px; }
 }
+/* ===== v0.69-thu2 (Nam): full-screen city on phones (Nội thành) ===== */
+#mapwrap #sheet.nt { position: fixed; inset: 0; height: auto; max-height: none; z-index: 7; border: 0; border-radius: 0; padding: 0; box-shadow: none;
+  background: #3a120b; animation: ntIn .22s ease-out; }
+@keyframes ntIn { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+#mapwrap #sheet.nt .grab { display: none; }
+#mapwrap #sheet.nt #sheetbody { flex: 1; padding: 0 0 max(14px, env(safe-area-inset-bottom)); overflow-y: auto; color: #3a2414;
+  background: radial-gradient(120% 80% at 50% 30%, #f7ebcf 0%, #ecd8ad 60%, #d9bd86 100%);
+  border-left: 3px solid #6e140b; border-right: 3px solid #6e140b; box-shadow: inset 4px 0 0 #c9a45e, inset -4px 0 0 #c9a45e; }
+.nt-top { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; padding: max(6px, env(safe-area-inset-top)) 8px 6px;
+  background: linear-gradient(#9c2216, #6a100a 70%, #4e0b06); border-bottom: 2px solid #e0b25a; box-shadow: 0 3px 8px #0007; }
+.nt-top h2 { flex: 1; margin: 0; text-align: center; font-family: var(--serif); font-size: 21px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase;
+  color: #ffe7a8; text-shadow: 0 1px 0 #5a2a06, 0 2px 4px #000a; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.nt-top h2::before, .nt-top h2::after { content: ""; width: 34px; height: 8px; background:
+  radial-gradient(circle at 50% 50%, #ffe7a8 2.5px, transparent 3px), linear-gradient(90deg, transparent, #e0b25a 30%, #e0b25a 70%, transparent) center/100% 1.5px no-repeat; }
+.nt-ib { width: 38px; height: 38px; border-radius: 9px; border: 1.5px solid #e0b25a; color: #ffe7a8; font-size: 22px; font-weight: 700; line-height: 1;
+  background: linear-gradient(#b3301f, #6e140b); box-shadow: inset 0 1px 0 #ffffff40, 0 2px 3px #0006; display: grid; place-items: center; }
+.nt-hero { position: relative; height: 132px; overflow: hidden; border-bottom: 2px solid #b08a4c; box-shadow: inset 0 -10px 14px -8px #0005; }
+.nt-land { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nt-fort { position: absolute; left: 4px; bottom: 2px; height: 122px; width: auto; max-width: 52%; object-fit: contain; filter: drop-shadow(0 4px 4px #0006); }
+.nt-name { position: absolute; right: 12px; top: 12px; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; max-width: 56%; }
+.nt-name b { font-family: var(--serif); font-size: 27px; font-weight: 900; line-height: 1.05; color: #8a1a0e; text-shadow: 0 1px 0 #fff8, 0 0 8px #fff6; }
+.nt-name small { font-size: 12px; color: #5a3a1e; font-weight: 600; background: #f7ebcfcc; padding: 1px 6px; border-radius: 6px; }
+.nt-badges { display: flex; gap: 6px; }
+.nt-badges i, .nt-adjrow .fb { font-style: normal; font-weight: 700; font-size: 12.5px; padding: 2px 9px; border-radius: 6px; }
+.nt-badges .fb, .nt-adjrow .fb { color: #fff; background: var(--fc, #8d8676); border: 1.5px solid #f3d58a; box-shadow: 0 1px 2px #0005; text-shadow: 0 1px 1px #0008; }
+.nt-badges .lv { color: #5a2a06; background: linear-gradient(#fff3cf, #e8cf92); border: 1.5px solid #a77a34; }
+.nt-nav { position: absolute; bottom: 8px; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #e0b25a; color: #ffe7a8; font-size: 19px; line-height: 1;
+  background: #6e140bcc; display: grid; place-items: center; }
+.nt-nav.l { right: 52px; } .nt-nav.r { right: 12px; }
+.nt-tabs { position: sticky; top: calc(max(6px, env(safe-area-inset-top)) + 46px); z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 6px 6px 0;
+  background: linear-gradient(#5a1209, #3d0c06); border-bottom: 3px solid #c9a45e; }
+.nt-tabs button { font-family: var(--serif); font-size: 14.5px; font-weight: 700; color: #f3dfb4; padding: 8px 2px 7px; border-radius: 8px 8px 0 0;
+  border: 1.5px solid #8a6a3a; border-bottom: 0; background: linear-gradient(#6a2a18, #4a1a0e); }
+.nt-tabs button.on { color: #fff3cf; background: linear-gradient(#c2321f, #7c140b); border-color: #f3d58a; box-shadow: inset 0 1px 0 #fff5; }
+.nt-body { padding: 4px 8px 10px; }
+.nt-sec { position: relative; margin: 14px 0 4px; padding: 20px 10px 9px; border-radius: 10px;
+  background: linear-gradient(#fbf2dc, #f0dfb8); border: 1.5px solid #b08a4c; box-shadow: inset 0 0 0 3px #fbf2dc, inset 0 0 0 4px #d9bc80, 0 2px 4px #6b4a2040; }
+.nt-rib { position: absolute; left: -4px; top: -11px; margin: 0; height: 26px; display: flex; align-items: center; padding: 0 22px 0 12px; max-width: 92%;
+  font-family: var(--serif); font-size: 15px; font-weight: 700; color: #fff3cf; text-shadow: 0 1px 1px #000a; white-space: nowrap;
+  background: linear-gradient(#c2321f, #7c140b); border: 1.5px solid #e0b25a; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%); }
+.nt-rib span { display: inline-flex; align-items: center; gap: 5px; overflow: hidden; text-overflow: ellipsis; }
+.nt-rib .ni { width: 18px; height: 18px; }
+.ni { width: 26px; height: 26px; flex: none; filter: drop-shadow(0 1px 0 #fff8); }
+.ni.big { width: 40px; height: 40px; }
+.nt-rows { display: flex; flex-direction: column; }
+.nt-row { display: flex; align-items: center; gap: 9px; padding: 5px 2px; border-bottom: 1px dashed #c9ad78; font-size: 15px; }
+.nt-row:last-child { border-bottom: 0; }
+.nt-row .k { flex: 1; font-weight: 600; }
+.nt-row b { font-size: 16px; text-align: right; }
+.nt-row b small, .nt-bar .bt small { font-size: 12px; color: #7a6248; font-weight: 600; }
+.nt-bar { display: flex; align-items: center; gap: 9px; padding: 6px 2px; }
+.nt-bar .bb { flex: 1; min-width: 0; }
+.nt-bar .bt { display: flex; justify-content: space-between; gap: 6px; font-size: 14px; font-weight: 600; }
+.nt-bar .bt b { font-size: 15px; }
+.nt-meter { height: 10px; margin-top: 3px; border-radius: 6px; background: #4a3020; border: 1px solid #2a180c; box-shadow: inset 0 2px 3px #0008; overflow: hidden; }
+.nt-meter i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(#9be06a, #3f8a1c); box-shadow: inset 0 1px 0 #fff6; }
+.nt-meter.gold i { background: linear-gradient(#ffe08a, #c58a1c); } .nt-meter.red i { background: linear-gradient(#f0866a, #a8261a); } .nt-meter.blue i { background: linear-gradient(#8fd0ff, #2a6fb0); }
+.nt-do { flex: none; width: 82px; padding: 5px 4px; border-radius: 9px; border: 1.5px solid #a77a34; color: #4a2a0a; text-align: center;
+  background: linear-gradient(#fff3cf, #ecc977 55%, #d4a34a); box-shadow: inset 0 1px 0 #fff, 0 2px 2px #6b4a2060; display: flex; flex-direction: column; line-height: 1.15; }
+.nt-do b { font-family: var(--serif); font-size: 14px; } .nt-do small { font-size: 11.5px; font-weight: 700; color: #2f6b12; }
+.nt-do:disabled { filter: grayscale(.8); opacity: .6; } .nt-do:disabled small { color: #7a3a2a; }
+.nt-note { flex: none; width: 82px; text-align: center; font-size: 12px; font-weight: 600; color: #7a6248; }
+.nt-hint { margin: 6px 2px 0; font-size: 12.5px; color: #6b5338; line-height: 1.35; }
+.nt-faces { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: none; }
+.nt-faces::-webkit-scrollbar { display: none; }
+.nt-face { position: relative; flex: none; width: 62px; display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: 0; padding: 0; color: inherit; }
+.nt-face .pt, .nt-pt .pt, .nt-mini .pt { width: 58px; height: 58px; border-radius: 9px; border: 2px solid #b08a4c; box-shadow: 0 0 0 1.5px #f3d58a inset, 0 2px 3px #0005; overflow: hidden; }
+.nt-face span { font-size: 11.5px; font-weight: 700; line-height: 1.1; text-align: center; }
+.nt-face > i { position: absolute; right: 1px; top: 1px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff3cf; background: #3f8a1c; }
+.nt-face > i.dev { background: #c58a1c; } .nt-face > i.mil, .nt-face > i.war { background: #a8261a; } .nt-face > i.go { background: #2a6fb0; } .nt-face > i.off { background: #7a3aa0; }
+.nt-face.busy .pt { filter: saturate(.55) brightness(.92); }
+.nt-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.nt-acts.three { grid-template-columns: 1fr 1fr 1fr; } .nt-acts.one { grid-template-columns: 1fr; }
+.nt-btn { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 5px 8px; border-radius: 10px; border: 1.5px solid #a77a34; color: #4a2a0a;
+  background: linear-gradient(#fff3cf, #ecc977 55%, #d4a34a); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 #a7782e, 0 2px 3px #6b4a2070; position: relative; }
+.nt-btn b { font-family: var(--serif); font-size: 15px; }
+.nt-btn .ni { width: 24px; height: 24px; }
+.nt-btn.red { color: #fff3cf; border-color: #e0b25a; background: linear-gradient(#d2412b, #8a160c 60%, #6e100a); box-shadow: inset 0 1px 0 #ffffff50, inset 0 -2px 0 #4e0b06, 0 2px 3px #0006; }
+.nt-btn.red b { text-shadow: 0 1px 1px #000a; }
+.nt-btn.big { min-height: 54px; } .nt-btn.big b { font-size: 17px; }
+.nt-btn:disabled { filter: grayscale(.85); opacity: .55; }
+.nt-btn:active:not(:disabled), .nt-do:active:not(:disabled), .nt-tile:active:not(:disabled) { transform: translateY(1px); filter: brightness(.95); }
+.nt-btn.sm { min-height: 36px; padding: 4px 12px; flex: none; }
+.nt-btn select { position: absolute; inset: 0; opacity: 0; width: 100%; font-size: 16px; }
+.nt-gov { display: flex; align-items: center; gap: 10px; }
+.nt-pt.empty { width: 58px; height: 58px; border-radius: 9px; border: 2px dashed #b08a4c; display: grid; place-items: center; font-size: 24px; color: #a88a5a; }
+.nt-gov .gi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.nt-gov .gi b { font-family: var(--serif); font-size: 17px; color: #8a1a0e; }
+.nt-gov .gi small { font-size: 12px; color: #6b5338; }
+.st5 { display: flex; flex-wrap: wrap; gap: 3px; }
+.st5 i { font-style: normal; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 2px; padding: 0 4px 0 0; border-radius: 4px; background: #fff8e4; border: 1px solid #d2b67e; }
+.st5 i em { font-style: normal; font-size: 9.5px; color: #fff; padding: 1px 3px; border-radius: 3px 0 0 3px; background: #2a5fa8; }
+.st5 .s1 em { background: #a8261a; } .st5 .s2 em { background: #6a3aa0; } .st5 .s3 em { background: #2f7a1a; } .st5 .s4 em { background: #b07a14; }
+.nt-eco { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 4px; }
+.nt-eco > div { display: flex; align-items: center; gap: 7px; padding: 6px; border-radius: 8px; background: #fffaf0a0; border: 1px solid #dcc391; }
+.nt-eco span { display: flex; flex-direction: column; font-size: 13px; font-weight: 600; line-height: 1.2; }
+.nt-eco b { font-size: 17px; } .nt-eco b.pos { color: #2f6b12; } .nt-eco small { font-size: 11px; color: #7a6248; font-weight: 500; }
+.nt-blds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.nt-bld { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px 5px; border-radius: 9px; border: 1.5px solid #b08a4c; color: #3a2414;
+  background: linear-gradient(#fff8e4, #ead6a8); box-shadow: 0 2px 2px #6b4a2040; text-align: center; line-height: 1.1; }
+.nt-bld .ni { width: 32px; height: 32px; }
+.nt-bld b { font-family: var(--serif); font-size: 12px; } .nt-bld small { font-size: 10.5px; font-weight: 700; color: #7a6248; }
+.nt-bld.done { border-color: #3f8a1c; background: linear-gradient(#f2ffe0, #cfe6a8); } .nt-bld.done small { color: #2f6b12; }
+.nt-bld.wip { border-color: #c58a1c; } .nt-bld.wip small { color: #a05a00; }
+.nt-bld.can { border-color: #a77a34; box-shadow: 0 0 0 2px #f3d58a, 0 2px 3px #6b4a2060; } .nt-bld.can small { color: #8a1a0e; }
+.nt-bld.lock { opacity: .55; filter: grayscale(.7); }
+.nt-bld:disabled { cursor: default; }
+.nt-sec .acrow { margin-top: 8px; }
+.nt-drill { display: flex; align-items: center; gap: 10px; }
+.nt-drill .dx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; }
+.nt-drill .gain b { font-size: 17px; color: #2f6b12; }
+.nt-drill small { font-size: 11.5px; color: #6b5338; }
+.nt-drill .nt-btn { flex: none; min-width: 98px; }
+.nt-adj { display: flex; flex-direction: column; }
+.nt-adjrow { display: flex; align-items: center; gap: 7px; padding: 6px 2px; border-bottom: 1px dashed #c9ad78; font-size: 14px; }
+.nt-adjrow:last-child { border-bottom: 0; }
+.nt-adjrow .ni { width: 22px; height: 22px; }
+.nt-adjrow b { flex: 1; min-width: 0; font-family: var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nt-adjrow .fb { font-size: 11px; padding: 1px 6px; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt-adjrow > span { font-size: 12.5px; font-weight: 700; color: #6b4a20; min-width: 46px; text-align: right; }
+.nt-mini-btn { flex: none; font-size: 12.5px; font-weight: 700; padding: 6px 9px; border-radius: 8px; border: 1.5px solid #a77a34; color: #4a2a0a; background: linear-gradient(#fff3cf, #ddb560); }
+.nt-mini-btn.red { color: #fff3cf; border-color: #e0b25a; background: linear-gradient(#d2412b, #7c140b); }
+.nt-offs { display: flex; flex-direction: column; gap: 6px; }
+.nt-off { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px; border-radius: 10px; border: 1.5px solid #c9a86a; text-align: left; color: inherit;
+  background: linear-gradient(#fffaf0, #f1e1bc); box-shadow: 0 1px 2px #6b4a2040; }
+.nt-off .nt-pt .pt { width: 50px; height: 50px; }
+.nt-off .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.nt-off .nm > b { font-family: var(--serif); font-size: 16px; color: #3a1a0a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nt-off .tg { display: inline-block; width: max-content; font-style: normal; font-size: 10.5px; font-weight: 700; padding: 0 5px; border-radius: 4px; margin-top: -2px; }
+.nt-off .tg.ru { background: #8a1a0e; color: #ffe7a8; } .nt-off .tg.gv { background: #2a6fb0; color: #fff; } .nt-off .tg.sk { background: #f3d58a; color: #5a2a06; }
+.nt-off .nm .tg + .tg { margin-left: 0; }
+.nt-pill { flex: none; max-width: 86px; text-align: center; font-size: 11.5px; font-weight: 800; line-height: 1.15; padding: 6px 7px; border-radius: 8px; color: #fff; text-shadow: 0 1px 1px #0007;
+  border: 1.5px solid #ffffff90; box-shadow: 0 2px 2px #0004, inset 0 1px 0 #ffffff60; }
+.nt-pill.idle { background: linear-gradient(#7fd04a, #2f7a12); } .nt-pill.dev { background: linear-gradient(#f3c95a, #b37a10); }
+.nt-pill.mil, .nt-pill.war { background: linear-gradient(#f0745a, #a8261a); } .nt-pill.go { background: linear-gradient(#7cc4f0, #2a6fb0); } .nt-pill.off { background: linear-gradient(#b98ae0, #6a3aa0); }
+.nt-off .go { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #ffe7a8; font-size: 18px; font-weight: 700;
+  background: linear-gradient(#c2321f, #7c140b); border: 1.5px solid #e0b25a; }
+.nt-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.nt-tile { min-height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 12px; border: 2px solid #b08a4c; color: #3a2414;
+  background: linear-gradient(#fff6dc, #e9d19c); box-shadow: inset 0 0 0 2px #fff6dc, inset 0 0 0 3px #d9bc80, 0 3px 4px #6b4a2050; }
+.nt-tile b { font-family: var(--serif); font-size: 15.5px; } .nt-tile small { font-size: 11.5px; color: #6b5338; font-weight: 600; }
+.nt-tile:disabled { opacity: .55; filter: grayscale(.7); }
+.nt-minis { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.nt-mini { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.nt-mini .pt { width: 40px; height: 40px; }
+.nt-mini span { display: flex; flex-direction: column; min-width: 0; } .nt-mini b { font-family: var(--serif); } .nt-mini small { font-size: 11px; color: #6b5338; }
+#sheet.nt .mgr { margin: 12px 0 0; }
+@media (max-height: 700px) { .nt-hero { height: 112px; } .nt-fort { height: 104px; } .nt-name b { font-size: 24px; } }
+@media (max-width: 370px) { .nt-blds { grid-template-columns: repeat(3, 1fr); } .nt-do { width: 74px; } .nt-tabs button { font-size: 13px; } }
+.nt-row.two b { font-size: 14.5px; line-height: 1.25; }
+.nt-acts.three .nt-btn { flex-direction: column; gap: 1px; min-height: 58px; padding: 4px; }
+.nt-acts.three .nt-btn b { font-size: 14px; }
+.nt-tiles { margin: 6px 0 4px; } .nt-tile { min-height: 74px; }
+.nt-off .tgs { display: flex; flex-wrap: wrap; gap: 3px; } .nt-off .tg { margin: 0; }
+.nt-off .st5 { flex-wrap: nowrap; gap: 2px; }
+.nt-off .st5 i { font-size: 11px; padding-right: 3px; } .nt-off .st5 i em { font-size: 9px; padding: 1px 2px; }
+.nt-pill { max-width: 74px; padding: 6px 6px; }
+.nt-off { gap: 6px; padding: 5px; }
+@media (max-height: 700px) { .nt-name { top: 6px; gap: 3px; } .nt-nav { width: 26px; height: 26px; font-size: 16px; bottom: 4px; } .nt-nav.l { right: 44px; } }
+
 </style>
 </head>
 <body>
@@ -4888,6 +5048,7 @@ const short = n => n >= 10000 ? Math.round(n / 1000) + 'k' : n >= 1000 ? (n / 10
 const A = { D: null, st: null, sheet: null, selOff: null, pick: null, map: null };
 
 async function boot() {
+  document.body.insertAdjacentHTML('beforeend', NI_DEFS);
   showTitle();
   A.D = indexData(await loadData());
   A.map = createMap($('#map'), { onSelect: key => (A.dgTgtPick ? dgTgtPickCity(key) : A.atkPick ? atkPickCity(key) : A.dgPick ? dgPickToggle(key) : openCity(key)) });
@@ -5095,8 +5256,8 @@ function drawSheet() {
   const sh = $('#sheet');
   if (!A.sheet) { sh.hidden = true; return; }
   sh.hidden = false;
-  sh.className = 'paper';
   const k = A.sheet.kind;
+  sh.className = 'paper' + (k === 'city' && PHONE() ? ' nt' : '');
   let body = k === 'city' ? citySheet(A.sheet.key) : k === 'officers' ? officersSheet() : k === 'faction' ? factionSheet() : k === 'diplo' ? diploSheet() : k === 'deleg' ? delegSheet() : k === 'tech' ? techSheet() : logSheet();
   if (WIDE()) body = `<div class="ptabs">${[['city', 'Thành'], ['officers', 'Tướng'], ['faction', 'Thế lực'], ['deleg', 'Ủy quyền'], ['tech', 'Công nghệ'], ['diplo', 'Ngoại giao'], ['log', 'Sự kiện']].map(([x, l]) => `<button class="ptab${k === x ? ' on' : ''}" data-a="ptab" data-v="${x}">${l}</button>`).join('')}</div>` + body;
   const keepScroll = $('#sheetbody').scrollTop;
@@ -5158,7 +5319,214 @@ function officerTable(key) {
       <td class="tk">${o.task ? `${TASK[o.task.type][0]} ${esc(TASK[o.task.type][1])}` : '<span class="idle">Rảnh</span>'}</td><td>${Math.round(o.loy)}</td></tr>`;
   }).join('')}</table>`;
 }
+// v0.69-thu2 (Nam): own engraved-gold icons for the full-screen city (Nội thành)
+const NI_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="niG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#e6b04a"/><stop offset="1" stop-color="#94591a"/></linearGradient>
+<linearGradient id="niR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2553c"/><stop offset="1" stop-color="#7c140b"/></linearGradient>
+<linearGradient id="niS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#b9c4cc"/><stop offset="1" stop-color="#6d7a84"/></linearGradient>
+<linearGradient id="niB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9a066"/><stop offset="1" stop-color="#9a4f22"/></linearGradient>
+<linearGradient id="niW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe0ff"/><stop offset="1" stop-color="#2d77a8"/></linearGradient>
+<linearGradient id="niV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8ec7a"/><stop offset="1" stop-color="#4f8a1e"/></linearGradient>
+</defs></svg>`;
+const NI = (() => {
+  const wheat = (() => {
+    let g = '<path d="M16 30V7" fill="none" stroke="#6b4413" stroke-width="1.8"/>';
+    for (let i = 0; i < 4; i++) {
+      const y = 9 + i * 4.6;
+      g += `<ellipse cx="12.6" cy="${y}" rx="2" ry="3.6" transform="rotate(-38 12.6 ${y})"/><ellipse cx="19.4" cy="${y}" rx="2" ry="3.6" transform="rotate(38 19.4 ${y})"/>`;
+    }
+    return g + '<ellipse cx="16" cy="5" rx="2" ry="3.6"/>';
+  })();
+  const coinStack = [24, 19.5, 15].map(y => `<path d="M3 ${y}v-2.6a9 3.4 0 0 1 18 0V${y}a9 3.4 0 0 1-18 0z"/><ellipse cx="12" cy="${y - 2.6}" rx="9" ry="3.4"/>`).join('');
+  const bricks = [[4, 6, [3, 13, 23]], [4, 13, [-2, 8, 18, 28]], [4, 20, [3, 13, 23]]].map(([h, y, xs]) => xs.map(x => `<rect x="${Math.max(2, x)}" y="${y}" width="${Math.min(9, 30 - Math.max(2, x))}" height="6" rx="1"/>`).join('')).join('') + '<path d="M2 27h28v3H2z" fill="#7a3d18"/>';
+  const sword = '<path d="M4 3.5l3.2.8 15 15-2.4 2.4-15-15z" fill="url(#niS)"/><path d="M17.5 21.5l4-4 2.2 2.2-4 4z"/><path d="M21.8 23.8l2-2 4.2 4.2-2 2z" fill="#5a3412"/>';
+  return {
+    pop: '<circle cx="16" cy="9" r="4.5"/><path d="M8 27c0-6.5 3.5-10 8-10s8 3.5 8 10z"/><circle cx="6.8" cy="12.5" r="3.2"/><path d="M1.5 27c0-5 2.4-8 5.4-8 1.3 0 2.5.5 3.4 1.3-1.7 1.9-2.6 4.2-2.8 6.7z"/><circle cx="25.2" cy="12.5" r="3.2"/><path d="M30.5 27c0-5-2.4-8-5.4-8-1.3 0-2.5.5-3.4 1.3 1.7 1.9 2.6 4.2 2.8 6.7z"/>',
+    troops: '<path d="M16 2l2.2 4.5h-4.4z" fill="url(#niR)"/><path d="M6 20c0-7.5 4.5-13 10-13s10 5.5 10 13z" fill="url(#niS)"/><path d="M16 7v13" fill="none"/><path d="M3.5 20h25v3.2h-25z"/><path d="M8.5 23.2h4.5v6l-4.5-2zM23.5 23.2H19v6l4.5-2z"/>',
+    stab: '<path d="M15 4h2v22h-2z"/><path d="M4.5 8.5h23v2h-23z"/><path d="M6 10.5l-4 8.5M6 10.5l4 8.5M26 10.5l-4 8.5M26 10.5l4 8.5" fill="none"/><path d="M1.5 19h9a4.5 3 0 0 1-9 0zM21.5 19h9a4.5 3 0 0 1-9 0z"/><path d="M9 26.5h14l1.5 3h-17z"/><circle cx="16" cy="4" r="2"/>',
+    gov: '<path d="M10 12.5c0-4.2 2.7-6.5 6-6.5s6 2.3 6 6.5z" fill="#3b2a22"/><path d="M2.5 10.5h7.5v2.4H2.5zM22 10.5h7.5v2.4H22z" fill="#3b2a22"/><circle cx="16" cy="17" r="4.6" fill="#f2d3ac"/><path d="M6.5 30.5c0-6.5 4.2-9.5 9.5-9.5s9.5 3 9.5 9.5z" fill="url(#niR)"/><path d="M13 21.5l3 4 3-4" fill="url(#niG)"/>',
+    castle: '<path d="M2 13.5L16 6l14 7.5z" fill="url(#niR)"/><path d="M6 13.5h20v3.5H6z"/><path d="M3.5 18L16 12.5 28.5 18z" fill="url(#niR)"/><path d="M5.5 18h21v11.5h-21z"/><path d="M12.8 29.5v-5.8a3.2 3.2 0 0 1 6.4 0v5.8z" fill="#3b2210"/><path d="M15 2.5h2v4h-2z"/>',
+    farm: wheat,
+    commerce: coinStack + '<circle cx="23.5" cy="11.5" r="7"/><rect x="21.6" y="9.6" width="3.8" height="3.8" fill="#7a4a14"/>',
+    wall: bricks.replace(/<rect/g, '<rect fill="url(#niB)"'),
+    infra: '<circle cx="16" cy="16" r="10.2" fill="none" stroke="url(#niG)" stroke-width="5.4" stroke-dasharray="4.1 3.9"/><circle cx="16" cy="16" r="8.4"/><circle cx="16" cy="16" r="3.6" fill="#5a3412"/>',
+    move: '<path d="M8 30c-.4-5.5 1.3-9.3 4.6-12.4-2.4-.3-4.6.5-6.6 1.9L4 16.6c2.7-4.6 6.6-9.7 12-11.3l.8-3.3 2.4 3c4.8 1.9 7.8 7.3 7.8 14V30z"/><circle cx="14" cy="10.5" r="1.3" fill="#3b2210"/><path d="M19 7c3 2 5 6 5 12" fill="none" stroke="#7a4a14"/>',
+    transport: '<path d="M6 11c0-4.5 3-5.5 5-5.5s5 1 5 5.5zM14 11c0-3.8 2.6-4.8 4.4-4.8s4.4 1 4.4 4.8z" fill="#e7cf98"/><path d="M2.5 11h22.5l-2.2 10.5H4.7z"/><path d="M25 13.5h5" fill="none" stroke-width="2"/><circle cx="9" cy="24.5" r="4.2" fill="#6b3d14"/><circle cx="20" cy="24.5" r="4.2" fill="#6b3d14"/><circle cx="9" cy="24.5" r="1.3"/><circle cx="20" cy="24.5" r="1.3"/>',
+    attack: sword + `<g transform="translate(32 0) scale(-1 1)">${sword}</g>`,
+    assign: '<path d="M7 3v27" fill="none" stroke="#5a3412" stroke-width="2.2"/><path d="M8 5c6-2.2 10 2.2 19 0v13c-9 2.2-13-2.2-19 0z" fill="url(#niR)"/><circle cx="17" cy="11.5" r="3.6"/><circle cx="7" cy="3" r="1.8"/>',
+    call: '<path d="M5 22l12-12 3 3L8 25z" fill="url(#niB)"/><path d="M15 6c4-2 9-1 11 3s0 8-4 9z"/><path d="M5.5 21.5l-3 3 4 4 3-3z" fill="#5a3412"/><path d="M23 22c2 1 4 3 5 6M20 25c1 1 2 3 2 5" fill="none" stroke="#94591a" stroke-width="1.6"/>',
+    recruit: '<ellipse cx="16" cy="10.5" rx="11" ry="4" fill="#f3e0b4"/><path d="M5 10.5v12a11 4 0 0 0 22 0v-12a11 4 0 0 1-22 0z" fill="url(#niR)"/><path d="M5 14a11 4 0 0 0 22 0M5 20a11 4 0 0 0 22 0" fill="none"/><path d="M7 3l7 6.5M25 3l-7 6.5" fill="none" stroke="#5a3412" stroke-width="2"/><circle cx="7" cy="3" r="1.8"/><circle cx="25" cy="3" r="1.8"/>',
+    train: '<circle cx="14" cy="18" r="11" fill="#f3e0b4"/><circle cx="14" cy="18" r="7.5" fill="url(#niR)"/><circle cx="14" cy="18" r="4" fill="#f3e0b4"/><circle cx="14" cy="18" r="1.6" fill="url(#niR)"/><path d="M14 18L29 3" fill="none" stroke="#5a3412" stroke-width="1.8"/><path d="M29 3l-1 5-3-1 0-3z M29 3l-5 1 1 3" fill="url(#niG)"/>',
+    prison: '<path d="M3 4h26v3.4H3zM3 25.6h26V29H3z"/><path d="M6.5 7.4h3v18.2h-3zM12.5 7.4h3v18.2h-3zM18.5 7.4h3v18.2h-3zM24.5 7.4h3v18.2h-3z" fill="#6d5a48"/>',
+    talent: '<path d="M1.5 14.5L16 5l14.5 9.5c-4 1.4-9 2-14.5 2s-10.5-.6-14.5-2z" fill="#c9a15a"/><circle cx="16" cy="19.5" r="3.6" fill="#f2d3ac"/><path d="M6 31c0-5.5 4.2-8.4 10-8.4S26 25.5 26 31z" fill="#4a5a48"/>',
+    search: '<rect x="6" y="5" width="18" height="22" fill="#f6e6bd"/><path d="M4 3.5h22v3.5H4zM4 25h22v3.5H4z"/><path d="M10 11h10M10 15h10M10 19h6" fill="none" stroke="#94591a"/><circle cx="21.5" cy="20.5" r="5" fill="rgba(180,220,255,.55)"/><path d="M25 24l4.5 4.5" fill="none" stroke="#5a3412" stroke-width="2.6"/>',
+    build: '<path d="M5 27L19 13l2.4 2.4L7.4 29.4z" fill="url(#niB)"/><path d="M15 9.5l5.5-5.5 7.5 7.5-5.5 5.5z" fill="url(#niS)"/><path d="M27 27L13 13l2.4-2.4L29.4 24.6z" fill="url(#niB)"/><path d="M3 9l6-6 3 3-3 6z" fill="url(#niS)"/>',
+    gold: coinStack,
+    food: '<path d="M6 13c0-4 4.5-7 10-7s10 3 10 7c3 2.5 3 8.5 0 12-2.5 3-6 4.5-10 4.5S8.5 28 6 25c-3-3.5-3-9.5 0-12z" fill="#e7cf98"/><path d="M10 6.5c2-2 10-2 12 0" fill="none" stroke="#94591a" stroke-width="2"/>' + '<path d="M16 23V12" fill="none" stroke="#6b4413"/><ellipse cx="13.8" cy="15" rx="1.4" ry="2.6" transform="rotate(-35 13.8 15)"/><ellipse cx="18.2" cy="15" rx="1.4" ry="2.6" transform="rotate(35 18.2 15)"/><ellipse cx="16" cy="11.5" rx="1.4" ry="2.6"/>',
+    market: '<path d="M3 12L7 5h18l4 7z" fill="url(#niR)"/><path d="M3 12h26v3H3z"/><path d="M5 15h22v13H5z" fill="#e7cf98"/><path d="M9 20h14v8H9z" fill="url(#niG)"/>',
+    irrigation: '<path d="M16 3c5 7 8 11.5 8 16a8 8 0 0 1-16 0c0-4.5 3-9 8-16z" fill="url(#niW)"/><path d="M12 19a4 4 0 0 0 4 4" fill="none" stroke="#e8f8ff" stroke-width="1.6"/>',
+    academy: '<path d="M16 8c-4-3-9-3-13-2v20c4-1 9-1 13 2 4-3 9-3 13-2V6c-4-1-9-1-13 2z" fill="#f6e6bd"/><path d="M16 8v20" fill="none"/><path d="M6 11c2.5-.5 5-.3 7 .7M6 15c2.5-.5 5-.3 7 .7M19 11.7c2-1 4.5-1.2 7-.7M19 15.7c2-1 4.5-1.2 7-.7" fill="none" stroke="#94591a"/>',
+    forge: '<path d="M4 15h18c0 3-2 5-6 5v3h5v3H8v-3h5v-3C8 20 6 18 4 15z" fill="#5d6770"/><path d="M22 15h6l-6 3z" fill="#5d6770"/><path d="M14 4l9 9-2 2-9-9z" fill="url(#niB)"/><path d="M10 6l4-4 4 4-4 4z" fill="url(#niS)"/>',
+    barracks: '<path d="M16 3L3 27h26z" fill="url(#niR)"/><path d="M16 3v24" fill="none"/><path d="M12 27l4-9 4 9z" fill="#3b2210"/><path d="M16 3V0" fill="none"/><path d="M16 0l5 2-5 2z" fill="url(#niG)"/>',
+    crown: '<path d="M3 24L2 9l7 6 7-10 7 10 7-6-1 15z"/><path d="M3 24h26v4H3z" fill="url(#niR)"/>',
+    tech: '<path d="M16 8c-4-3-9-3-13-2v20c4-1 9-1 13 2 4-3 9-3 13-2V6c-4-1-9-1-13 2z" fill="#f6e6bd"/><path d="M16 8v20" fill="none"/>',
+  };
+})();
+const ni = (n, cls = '') => `<svg class="ni ${cls}" viewBox="0 0 32 32" fill="url(#niG)" stroke="#3b2210" stroke-width="1.05" stroke-linejoin="round" aria-hidden="true">${NI[n] || ''}</svg>`;
+
+// ---------- v0.69-thu2 (Nam): full-screen city on phones (Nội thành) ----------
+const NT_LAND = `<svg class="nt-land" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="ntSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d9a0"/><stop offset=".55" stop-color="#f3e4c2"/><stop offset="1" stop-color="#e9d5a8"/></linearGradient>
+<radialGradient id="ntSun" cx=".72" cy=".38" r=".35"><stop offset="0" stop-color="#fff6d8" stop-opacity=".95"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient></defs>
+<rect width="400" height="150" fill="url(#ntSky)"/><rect width="400" height="150" fill="url(#ntSun)"/>
+<path d="M0 92 L40 60 L70 78 L110 40 L150 74 L190 52 L230 80 L270 46 L310 70 L350 50 L400 76 V150 H0Z" fill="#b9a98c" opacity=".55"/>
+<path d="M0 104 L30 86 L64 100 L100 78 L140 98 L180 84 L220 104 L262 82 L300 100 L340 86 L400 102 V150 H0Z" fill="#8f8a68" opacity=".6"/>
+<path d="M0 122 C60 108 120 116 180 110 S300 104 400 116 V150 H0Z" fill="#6f7a4a" opacity=".75"/>
+<path d="M0 138 C80 128 160 134 240 128 S360 126 400 132 V150 H0Z" fill="#5b6638"/>
+<g fill="#3f4a2a" opacity=".8"><circle cx="22" cy="128" r="7"/><circle cx="32" cy="126" r="9"/><circle cx="372" cy="124" r="8"/><circle cx="384" cy="127" r="6"/><circle cx="260" cy="128" r="5"/></g>
+<g fill="none" stroke="#6d5a40" stroke-width="1.2" opacity=".55"><path d="M250 30 q4 -3 8 0 q4 -3 8 0"/><path d="M276 22 q3 -2 6 0 q3 -2 6 0"/></g></svg>`;
+
+function ntRow(icon, k, v, sub = '', cls = '') {
+  return `<div class="nt-row ${cls}">${ni(icon)}<span class="k">${k}</span><b>${v}${sub ? `<small>${sub}</small>` : ''}</b></div>`;
+}
+function ntBar(icon, k, v, cap, cls, d = '', btn = '') {
+  const p = cap ? Math.max(0, Math.min(100, 100 * v / cap)) : 0;
+  return `<div class="nt-bar${btn ? ' wbtn' : ''}">${ni(icon)}<div class="bb"><div class="bt"><span>${k}${d}</span><b>${typeof v === 'number' ? fmt(v) : v}${cap ? `<small> / ${fmt(cap)}</small>` : ''}</b></div>
+    <div class="nt-meter ${cls}"><i style="width:${p}%"></i></div></div>${btn}</div>`;
+}
+const ntSec = (title, body, extra = '') => `<section class="nt-sec${extra}"><h3 class="nt-rib"><span>${title}</span></h3>${body}</section>`;
+// best idle officer for a task: [ok, officer id, preview text, reason]
+function ntBest(key, t) {
+  const { D, st } = A, B = D.balance;
+  const k = B.tasks[t]?.stat || PICK_STAT[t];
+  const idle = officersIn(st, key, st.player).filter(o => !o.task).sort((a, b) => k ? stat(D, b.id, k) - stat(D, a.id, k) : 0);
+  if (!idle.length) return { ok: false, reason: 'Không còn tướng rảnh' };
+  const o = idle.find(x => availability(x.id, t).ok);
+  if (!o) return { ok: false, reason: availability(idle[0].id, t).reason || 'Chưa làm được' };
+  return { ok: true, id: o.id, gain: preview(o.id, t), stat: k };
+}
+function ntDo(key, t, label, cls = '') {
+  const r = ntBest(key, t);
+  return `<button class="nt-do ${cls}" data-a="pick" data-v="${key}" data-t="${t}" ${r.ok ? '' : 'disabled'}><b>${label}</b><small>${r.ok ? esc(r.gain) : esc(r.reason)}</small></button>`;
+}
+const NT_KIND = { farm: 'dev', commerce: 'dev', infra: 'dev', wall: 'dev', build: 'dev', search: 'off', study: 'off', persuade: 'off', reward: 'off', bribe: 'off', diplo: 'off', recruit: 'mil', train: 'mil', fought: 'war', attack: 'war', move: 'go', transport: 'go' };
+function ntOffRow(o, key) {
+  const { D, st } = A, d = D.officers[o.id], c = st.cities[key];
+  const ruler = st.factions[st.player].ruler;
+  const t = o.task, kind = t ? NT_KIND[t.type] || 'dev' : 'idle';
+  const pill = t ? (t.type === 'fought' ? 'Xuất chinh' : TASK[t.type][1]) : 'Rảnh';
+  const tags = (o.id === ruler ? `<i class="tg ru">Chúa công</i>` : '') + (o.id === c.gov ? `<i class="tg gv">Thái thú</i>` : '') + (d.k ? `<i class="tg sk">✦ Kỹ năng</i>` : '');
+  return `<button class="nt-off" data-a="assign" data-v="${o.id}"><span class="nt-pt">${portrait(o.id)}</span>
+    <span class="nm"><b>${esc(d.n)}</b>${tags ? `<span class="tgs">${tags}</span>` : ''}<span class="st5">${d.s.map((v, i) => `<i class="s${i}"><em>${['Th', 'Võ', 'Trí', 'Ch', 'Mị'][i]}</em>${v}</i>`).join('')}</span></span>
+    <span class="nt-pill ${kind}">${esc(pill)}</span><span class="go">›</span></button>`;
+}
+function ntOtherCities(key) {
+  const own = factionCities(A.st, A.st.player).map(c => c.key);
+  const i = own.indexOf(key);
+  return i < 0 || own.length < 2 ? null : [own[(i - 1 + own.length) % own.length], own[(i + 1) % own.length]];
+}
+function cityFull(key) {
+  const { D, st } = A, B = D.balance;
+  const c = st.cities[key], d = D.cities[key];
+  const f = c.owner && st.factions[c.owner];
+  const mine = c.owner === st.player;
+  const isCap = f && f.capital === key;
+  const lvMax = maxLevel(B, D, key);
+  const art = CITY_PANEL_ART[cityArtRegion(d.pos)][Math.max(1, Math.min(5, Math.round(c.level || 1))) - 1];
+  const nav = mine ? ntOtherCities(key) : null;
+  let h = `<div class="nt-top"><button class="nt-ib" data-a="close-sheet" aria-label="Về bản đồ">‹</button><h2>${mine ? 'Nội thành' : c.owner ? 'Thành địch' : 'Thành trống'}</h2>
+    <button class="nt-ib" data-a="citylist" aria-label="Danh sách thành">☰</button></div>
+    <div class="nt-hero">${NT_LAND}<img class="nt-fort" src="${art}" alt="">
+      <div class="nt-name"><b>${esc(d.name.vi)}</b><span class="nt-badges">${f ? `<i class="fb" style="--fc:${f.color}">${esc(f.name)}</i>` : '<i class="fb none">Vô chủ</i>'}<i class="lv">Cấp ${c.level}/${lvMax}</i></span>
+        <small>${CLASS_VI[d.class]}${isCap ? ' · Thủ phủ' : ''}</small></div>
+      ${nav ? `<button class="nt-nav l" data-a="ntnav" data-v="${nav[0]}" aria-label="Thành trước">‹</button><button class="nt-nav r" data-a="ntnav" data-v="${nav[1]}" aria-label="Thành sau">›</button>` : ''}</div>`;
+  if (!mine) {
+    h += `<div class="nt-body">` + ntSec('Tình báo', `<div class="nt-rows">${ntRow('pop', 'Dân số', fmt(c.pop))}${ntRow('troops', 'Quân đội', fmt(c.troops))}${ntRow('wall', 'Tường thành', fmt(c.wall))}${ntRow('train', 'Huấn luyện', c.training)}${ntRow('stab', 'Ổn định', c.stability)}${ntRow('castle', 'Cấp thành', `${c.level} / ${lvMax}`)}</div>`);
+    const offs = c.owner ? officersIn(st, key, c.owner) : [];
+    if (offs.length) h += ntSec(`Tướng trấn giữ (${offs.length})`, `<div class="nt-faces">${offs.map(o => `<div class="nt-face">${portrait(o.id)}<span>${esc(D.officers[o.id].n)}</span></div>`).join('')}</div>`);
+    h += ntSec('Thành lân cận', ntNeighbours(key));
+    const mineNext = D.adj[key].filter(k => st.cities[k].owner === st.player);
+    if (mineNext.length) h += `<div class="nt-acts one"><button class="nt-btn red big" data-a="atk-from" data-v="${key}">${ni('attack')}<b>Tấn công thành này</b></button></div>`;
+    return h + '</div>';
+  }
+  const tab = A.sheet.tab || 'ov';
+  h += `<div class="nt-tabs">${CITY_TABS.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-a="ctab" data-v="${k}">${l}</button>`).join('')}</div><div class="nt-body">`;
+  const offs = officersIn(st, key, st.player).sort((a, b) => (a.task ? 1 : 0) - (b.task ? 1 : 0));
+  const idle = offs.filter(o => !o.task);
+  const need = B.infra.ipToNext[c.level];
+  const gov = c.gov && D.officers[c.gov];
+  const stabT = Math.min(100, Math.round(B.stability.targetBase + (c.gov ? stat(D, c.gov, 'GOV') : 0) / B.stability.targetGovDiv));
+  const stabD = Math.sign(stabT - c.stability) * Math.min(B.stability.monthlyStep, Math.abs(stabT - c.stability));
+  const lvSub = c.build > 0 ? `đang xây, còn ${c.build} lượt` : c.level < lvMax ? `IP ${fmt(c.ip)}/${fmt(need)}` : 'tối đa';
+  const first = idle[0];
+  if (tab === 'ov') {
+    h += ntSec('Thông tin chung', `<div class="nt-rows">${ntRow('pop', 'Dân số', fmt(c.pop) + dl(key, 'pop'), ` / ${fmt(popCap(B, c))}`)}${ntRow('troops', 'Quân đội', fmt(c.troops) + dl(key, 'troops'), ` / ${fmt(troopCap(B, c))}`)}
+      ${ntRow('stab', 'Ổn định', c.stability, ` (${stabD >= 0 ? '+' : ''}${stabD}/th)`)}${ntRow('gov', 'Thái thú', gov ? esc(gov.n) : '—', gov ? ` (Chính ${stat(D, c.gov, 'GOV')})` : '')}${ntRow('castle', 'Cấp thành', `${c.level} / ${lvMax}`, ` (${lvSub})`)}</div>`);
+    h += ntSec('Mức phát triển', ntBar('farm', 'Nông nghiệp', c.farm, pointCap(B, c), 'green', dl(key, 'farm')) + ntBar('commerce', 'Thương mại', c.commerce, pointCap(B, c), 'gold', dl(key, 'commerce'))
+      + ntBar('wall', 'Tường thành', c.wall, wallCap(B, c), 'red', dl(key, 'wall')) + ntBar('infra', 'Hạ tầng', c.level, lvMax, 'blue', dl(key, 'level')));
+    const ml = managerLine(key);
+    if (ml) h += ml;
+    h += ntSec(`Tướng trong thành (${offs.length}) · rảnh ${idle.length}`, `<div class="nt-faces">${offs.map(o => `<button class="nt-face${o.task ? ' busy' : ''}" data-a="assign" data-v="${o.id}">${portrait(o.id)}<span>${esc(D.officers[o.id].n)}</span><i class="${o.task ? NT_KIND[o.task.type] || 'dev' : 'idle'}"></i></button>`).join('')}</div>`);
+    h += `<div class="nt-acts"><button class="nt-btn" data-a="assign" data-v="${first?.id || ''}" ${first ? '' : 'disabled'}>${ni('assign')}<b>Giao việc</b></button><button class="nt-btn" data-a="call-open" data-v="${key}">${ni('call')}<b>Gọi tướng</b></button></div>
+      <div class="nt-acts three"><button class="nt-btn" data-a="move-open" data-v="${key}" ${first ? '' : 'disabled'}>${ni('move')}<b>Di chuyển</b></button><button class="nt-btn" data-a="pick" data-v="${key}" data-t="transport" ${first ? '' : 'disabled'}>${ni('transport')}<b>Vận chuyển</b></button><button class="nt-btn red" data-a="atk-open" data-v="${key}" ${first ? '' : 'disabled'}>${ni('attack')}<b>Tấn công</b></button></div>`;
+  } else if (tab === 'dev') {
+    h += ntSec('Phát triển thành trì', ntBar('farm', 'Nông nghiệp', c.farm, pointCap(B, c), 'green', dl(key, 'farm'), ntDo(key, 'farm', 'Khai khẩn'))
+      + ntBar('commerce', 'Thương mại', c.commerce, pointCap(B, c), 'gold', dl(key, 'commerce'), ntDo(key, 'commerce', 'Mở chợ'))
+      + ntBar('wall', 'Tường thành', c.wall, wallCap(B, c), 'red', dl(key, 'wall'), ntDo(key, 'wall', 'Đắp tường'))
+      + ntBar('infra', `Hạ tầng (cấp ${c.level}/${lvMax})`, c.level < lvMax ? c.ip : need || 0, c.level < lvMax ? need : 0, 'blue', dl(key, 'ip'), c.level < lvMax && c.build <= 0 ? ntDo(key, 'infra', 'Xây dựng') : `<span class="nt-note">${c.build > 0 ? `Đang xây<br>còn ${c.build} lượt` : 'Tối đa'}</span>`)
+      + `<p class="nt-hint">Mỗi nút giao việc cho tướng rảnh giỏi nhất; số nhỏ là kết quả dự kiến. ${c.level < lvMax ? `Đủ ${fmt(need)} IP thì xây cấp ${c.level + 1} trong ${B.infra.buildTurns} lượt.` : ''}</p>`);
+    h += ntSec('Thái thú', `<div class="nt-gov">${gov ? `<span class="nt-pt">${portrait(c.gov)}</span>` : `<span class="nt-pt empty">?</span>`}<div class="gi"><b>${gov ? esc(gov.n) : 'Chưa có'}</b>
+      ${gov ? `<span class="st5"><i class="s3"><em>Ch</em>${stat(D, c.gov, 'GOV')}</i><i class="s2"><em>Trí</em>${stat(D, c.gov, 'INT')}</i></span>` : ''}<small>Nội chính × ${eGov(B, D, c).toFixed(2)} · ổn định hướng về ${stabT}</small></div>
+      <label class="nt-btn sm"><b>Bổ nhiệm</b><select data-a="gov" aria-label="Bổ nhiệm thái thú">${offs.map(o => `<option value="${o.id}" ${o.id === c.gov ? 'selected' : ''}>${esc(D.officers[o.id].n)} (Chính ${stat(D, o.id, 'GOV')})</option>`).join('')}</select></label></div>`);
+    const up = upkeep(B, c.troops);
+    h += ntSec('Kinh tế', `<div class="nt-eco"><div>${ni('gold')}<span>Thu chợ<b class="pos">+${fmt(marketIncome(B, D, c))}</b><small>Vàng mỗi tháng</small></span></div>
+      <div>${ni('food')}<span>Thu hoạch<b class="pos">+${fmt(harvestIncome(B, D, c))}</b><small>Lương, tháng 6 và 12</small></span></div></div>
+      <div class="nt-rows">${ntRow('troops', 'Nuôi quân mỗi tháng', `−${fmt(up.gold)} Vàng<br>−${fmt(up.food)} Lương`, '', 'two')}</div>`);
+    h += ntSec('Công trình', `<div class="nt-blds">${Object.entries(B.buildings).filter(([, b]) => b.name).map(([k, b]) => {
+      const s = c.bld?.[k] ? 'done' : c.bq?.k === k ? 'wip' : c.level >= b.minLevel ? 'can' : 'lock';
+      const sub = s === 'done' ? '✓ Đã xây' : s === 'wip' ? `Còn ${c.bq.turns} lượt` : s === 'can' ? `${short(taskCost(B, { type: 'build', target: k }, c))} Vàng` : `Cần cấp ${b.minLevel}`;
+      return `<button class="nt-bld ${s}" ${s === 'can' ? `data-a="pick" data-v="${key}" data-t="build"` : 'disabled'} title="${esc(b.desc)}">${ni(NI[k] ? k : 'castle')}<b>${esc(b.name)}</b><small>${sub}</small></button>`;
+    }).join('')}</div>${academyRow(c)}`);
+    h += `<div class="nt-acts"><button class="nt-btn" data-a="pick" data-v="${key}" data-t="build" ${ntBest(key, 'build').ok ? '' : 'disabled'}>${ni('build')}<b>Xây công trình</b></button><button class="nt-btn" data-a="pick" data-v="${key}" data-t="search" ${ntBest(key, 'search').ok ? '' : 'disabled'}>${ni('search')}<b>Tìm kiếm</b></button></div>`;
+  } else if (tab === 'mil') {
+    const up = upkeep(B, c.troops);
+    h += ntSec('Tình hình quân sự', `<div class="nt-rows">${ntRow('troops', 'Quân số', fmt(c.troops) + dl(key, 'troops'), ` / ${fmt(troopCap(B, c))}`)}${ntRow('food', 'Nuôi quân', `−${fmt(up.gold)} Vàng<br>−${fmt(up.food)} Lương`, '', 'two')}</div>`
+      + ntBar('train', 'Huấn luyện', c.training, B.tasks.train.cap, 'green', dl(key, 'training')) + ntBar('wall', 'Tường thành', c.wall, wallCap(B, c), 'red', dl(key, 'wall')));
+    const drill = (t, icon, title, btn, note) => {
+      const r = ntBest(key, t);
+      return ntSec(title, `<div class="nt-drill">${ni(icon, 'big')}<div class="dx">${r.ok ? `<span><b>${esc(D.officers[r.id].n)}</b> · ${STAT_OF[r.stat] || ''} ${r.stat ? stat(D, r.id, r.stat) : ''}</span><span class="gain">Dự kiến <b>${esc(r.gain)}</b></span>` : `<span class="muted">${esc(r.reason)}</span>`}
+        <small>${note} · ${costLabel(t)}</small></div><button class="nt-btn red" data-a="pick" data-v="${key}" data-t="${t}" ${r.ok ? '' : 'disabled'}><b>${btn}</b></button></div>`);
+    };
+    h += drill('recruit', 'recruit', 'Tuyển quân', 'Mộ binh', `Trừ dân, −${B.stability.recruitPenalty} ổn định`);
+    h += drill('train', 'train', 'Huấn luyện', 'Luyện quân', `Tối đa ${B.tasks.train.cap}`);
+    h += ntSec('Điều động & tác chiến', ntNeighbours(key, true) + `<div class="nt-acts three"><button class="nt-btn" data-a="move-open" data-v="${key}" ${first ? '' : 'disabled'}>${ni('move')}<b>Di chuyển</b></button><button class="nt-btn" data-a="pick" data-v="${key}" data-t="transport" ${first ? '' : 'disabled'}>${ni('transport')}<b>Vận chuyển</b></button><button class="nt-btn red" data-a="atk-open" data-v="${key}" ${first ? '' : 'disabled'}>${ni('attack')}<b>Tấn công</b></button></div>`);
+  } else {
+    const pris = captivesOf(st, st.player, key);
+    const known = Object.values(st.officers).filter(o => o.st === 'free' && o.city === key && o.known.includes(st.player));
+    const per = ntBest(key, 'persuade');
+    h += `<div class="nt-tiles"><button class="nt-tile" data-a="assign" data-v="${first?.id || ''}" ${first ? '' : 'disabled'}>${ni('assign', 'big')}<b>Giao nhiệm vụ</b></button>
+      <button class="nt-tile" data-a="idlelist">${ni('pop', 'big')}<b>Tướng rảnh (${factionOfficers(st, st.player).filter(o => !o.task).length})</b></button>
+      <button class="nt-tile" data-a="pick" data-v="${key}" data-t="search" ${ntBest(key, 'search').ok ? '' : 'disabled'}>${ni('search', 'big')}<b>Tìm nhân tài</b></button>
+      <button class="nt-tile" data-a="pick" data-v="${key}" data-t="persuade" ${per.ok ? '' : 'disabled'}>${ni('talent', 'big')}<b>Chiêu mộ</b><small>${pris.length} tù binh · ${known.length} nhân tài</small></button></div>`;
+    h += ntSec(`Danh sách tướng (${offs.length}) · rảnh ${idle.length}`, `<div class="nt-offs">${offs.map(o => ntOffRow(o, key)).join('') || '<p class="nt-hint">Không có tướng.</p>'}</div>`);
+    const names = (list, sub) => list.map(o => `<div class="nt-mini">${portrait(o.id)}<span><b>${esc(D.officers[o.id].n)}</b><small>${sub(o)}</small></span></div>`).join('');
+    if (pris.length) h += ntSec(`${ni('prison')} Tù binh (${pris.length})`, `<div class="nt-minis">${names(pris, o => `TT ${Math.round(o.loy ?? 0)} · ${esc(o.fac ? st.factions[o.fac].name : 'vô chủ')}`)}</div><p class="nt-hint">Giao "Chiêu mộ" để thuyết phục quy hàng. Trung thành giảm dần theo tháng.</p>`);
+    if (known.length) h += ntSec(`${ni('talent')} Nhân tài ẩn (${known.length})`, `<div class="nt-minis">${names(known, o => D.officers[o.id].s.join(' / '))}</div>`);
+  }
+  return h + '</div>';
+}
+function ntNeighbours(key, act) {
+  const { D, st } = A, here = st.cities[key];
+  return `<div class="nt-adj">` + D.adj[key].map(k => {
+    const x = st.cities[k], xf = x.owner && st.factions[x.owner], own = x.owner === st.player;
+    const btn = !act ? '' : own ? `<button class="nt-mini-btn" data-a="pick" data-v="${key}" data-t="transport">Chuyển quân</button>`
+      : `<button class="nt-mini-btn red" data-a="atk-to" data-v="${key}" data-t="${k}">Tấn công</button>`;
+    return `<div class="nt-adjrow" data-a="ntnav" data-v="${k}">${ni('castle')}<b>${esc(D.cities[k].name.vi)}</b><i class="fb" style="--fc:${xf ? xf.color : '#8d8676'}">${xf ? esc(xf.name) : 'Vô chủ'}</i><span>⚔ ${short(x.troops)}</span>${btn}</div>`;
+  }).join('') + '</div>';
+}
+
 function citySheet(key) {
+  if (PHONE()) return cityFull(key);
   const { D, st } = A, B = D.balance;
   const c = st.cities[key], d = D.cities[key];
   const f = c.owner && st.factions[c.owner];
@@ -6404,8 +6772,8 @@ function startGame(st) {
   setTimeout(() => banner(st.factions[st.player].name, `Tháng ${st.month} · Năm ${st.year}`), 350);
   A.map.reset();
   if (window.innerWidth < 900) A.map.zoom(0.75);
-  A.map.centerOn(A.D, st.factions[st.player].capital, ...sheetFy());
-  openCity(st.factions[st.player].capital);
+  if (PHONE()) { A.lastCity = st.factions[st.player].capital; A.map.centerOn(A.D, A.lastCity, 0.5, 0.45); draw(); }
+  else { A.map.centerOn(A.D, st.factions[st.player].capital, ...sheetFy()); openCity(st.factions[st.player].capital); }
 }
 
 // ---------- events ----------
@@ -6432,6 +6800,8 @@ function onClick(e) {
     case 'back-asg': openAssign(v, A.asg?.type); break;
     case 'cancel-asg': cancelTask(D, st, v); closeModal(); draw(); break;
     case 'ctab': A.sheet.tab = v; draw(); $('#sheetbody').scrollTop = 0; break;
+    case 'ntnav': A.sheet.key = v; A.selOff = null; draw(); $('#sheetbody').scrollTop = 0; break;
+    case 'atk-to': A.atk = null; openAttack(v, b.dataset.t); break;
     case 'layer': A.layer = v; draw(); break;
     case 'recenter': A.map.centerOn(D, st.factions[st.player].capital, ...sheetFy()); break;
     case 'ptab': if (v === 'city') openCity(A.lastCity || st.factions[st.player].capital); else { A.sheet = { kind: v }; draw(); $('#sheetbody').scrollTop = 0; } break;
@@ -6586,7 +6956,7 @@ function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; $
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '0.69-thu';
+const GAME_VER = '0.69-thu2';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
