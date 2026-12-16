@@ -2603,6 +2603,49 @@ body:not(.wide) #mapwrap .dgbtn span { font: 700 10px var(--ui); white-space: no
 /* ===== v0.76 ===== */
 .qm-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 4px 0 6px; }
 .qm-opts .btn2 { height: 44px; font-size: 17px; }
+
+/* ===== v0.78 ===== */
+:root { --sbx: 0px; }
+body.sbx { --sbx: 34px; }
+@media (max-width: 899px) {
+  body:not(.wide) #top { padding-top: calc(env(safe-area-inset-top) + var(--sbx)) !important; background: linear-gradient(#2a0b06, #3a100a) !important; }
+  .nt-top { height: calc(52px + env(safe-area-inset-top) + var(--sbx)) !important; padding-top: calc(env(safe-area-inset-top) + var(--sbx)) !important; background-clip: border-box; }
+  body.vpS .nt-top { height: calc(46px + env(safe-area-inset-top) + var(--sbx)) !important; }
+  #modal.tau .box { top: calc(env(safe-area-inset-top) + var(--sbx) + 60px); }
+  #modal.tau.asg2 .box { top: calc(env(safe-area-inset-top) + var(--sbx) + 30px); }
+  /* modal footers: solid, never over the list; no loose gold corners */
+  #modal .box::before, #modal .box::after { display: none; }
+  #modal .box { box-shadow: 0 0 0 2px #5b2a10, inset 0 0 0 2px #c9a24f, inset 0 0 0 4px #fff3d0, 0 12px 30px #000a; }
+  #modal .box .actions { background: #f3e2bd; border-top: 1.5px solid #c9a24f; margin: 10px -14px -14px; padding: 9px 12px calc(9px + env(safe-area-inset-bottom) * 0); bottom: -14px; box-shadow: 0 -6px 10px -6px #5a3a1a55; }
+  .actions.atkact { background: #f3e2bd !important; padding-top: 8px; }
+  .actions.atkact .afsum { flex-basis: 100%; }
+  /* map mode button */
+  .lybtn { display: none; }
+  body:not(.wide) #mapwrap .lybtn { position: absolute; left: 7px; top: 78px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 50px; padding: 3px 0;
+    border-radius: 10px; border: 2px solid #f0cf7a; background: linear-gradient(#c23e28, #6b150c); box-shadow: inset 0 1px 0 #ffd58a88, 0 2px 5px #000a; color: #fff0c9; }
+  body:not(.wide) #mapwrap .lybtn img { width: 30px; height: 30px; display: block; }
+  body:not(.wide) #mapwrap .lybtn span { font: 700 9.5px var(--ui); white-space: nowrap; text-shadow: 0 1px 1px #000; }
+  body:not(.wide) #layers { display: none !important; }
+  .nt-body > * { flex-shrink: 0; }
+  /* ledgers */
+  .ledger { display: flex; flex-direction: column; border: 1.5px solid #c9a24f; border-radius: 8px; background: #fbf1d8; overflow: hidden; margin-bottom: 4px; }
+  .ledger .lg { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 10px; border-bottom: 1px solid #e3cf9f; font-size: 15px; }
+  .ledger .lg:last-child { border-bottom: 0; }
+  .ledger .lg .l { display: flex; align-items: center; gap: 8px; color: #4a2e16; min-width: 0; }
+  .ledger .lg .l > span { display: flex; flex-direction: column; line-height: 1.15; } .ledger .lg .l small { font-size: 12px; color: #8a6a40; }
+  .ledger .lg .gi, .ledger .lg .ni { width: 22px; height: 22px; flex: none; }
+  .ledger .lg b { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 15.5px; color: #2b1d12; } .ledger .lg b.pos { color: #2f7a22; } .ledger .lg b.neg { color: #a3271a; }
+  .nt-body.old .stats4 .card b, .nt-body .stats4 b { font-variant-numeric: tabular-nums; }
+  .nt-body .xrow { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .nt-body .xrow .mini { height: 36px; font-size: 14px; }
+  /* events */
+  .evg { border: 1.5px solid #c9a24f; border-radius: 8px; background: #fbf1d8; margin: 6px 0; overflow: hidden; }
+  .evg > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; cursor: pointer; background: linear-gradient(#f3e0b0, #e8cf93); color: #5a1a0c; font-size: 16px; }
+  .evg > summary::-webkit-details-marker { display: none; }
+  .evg > summary::after { content: "▾"; margin-left: 8px; color: #7a1a0e; transition: transform .2s; } .evg[open] > summary::after { transform: rotate(180deg); }
+  .evg > summary i { font-style: normal; margin-left: auto; min-width: 26px; text-align: center; border-radius: 10px; background: #8a2214; color: #fff0c9; font: 700 12px/20px var(--ui); padding: 0 6px; }
+  .evg .log { max-height: 46vh; overflow-y: auto; padding: 4px 10px 8px; } .evg .log > div { padding: 5px 0; border-bottom: 1px dashed #dcc596; font-size: 14px; line-height: 1.3; }
+  .evg.evsum > div, .evg.evsum > table { padding: 4px 10px; }
+}
 </style>
 </head>
 <body>
@@ -2610,6 +2653,7 @@ body:not(.wide) #mapwrap .dgbtn span { font: 700 10px var(--ui); white-space: no
 <main id="mapwrap">
   <div id="map"></div>
   <button class="dgbtn" data-a="page" data-v="deleg" aria-label="Ủy nhiệm"><img id="dgico" alt=""><span>Ủy nhiệm</span></button>
+  <button class="lybtn" data-a="layer-cycle" aria-label="Đổi bản đồ"><img id="lyico" alt=""><span id="lyname">Lãnh thổ</span></button>
   <div class="zoom"><button data-a="zoom-in" aria-label="Phóng to">＋<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="#fff0c9" stroke-width="3" stroke-linecap="round"/></svg></button><button data-a="zoom-out" aria-label="Thu nhỏ">－<svg viewBox="0 0 24 24"><path d="M5 12h14" stroke="#fff0c9" stroke-width="3" stroke-linecap="round"/></svg></button><button data-a="recenter" aria-label="Về thủ phủ">◎<svg viewBox="0 0 24 24"><path d="M5 20V9l7-5 7 5v11M9.5 20v-6h5v6" fill="none" stroke="#fff0c9" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg></button></div>
   <div id="layers"></div>
   <div id="qcity" hidden></div>
@@ -5357,9 +5401,9 @@ function createMap(host, { onSelect }) {
       h += '</g>';
       // name + troops, drawn above every icon
       const tr = c.troops > 0 ? (c.troops >= 10000 ? Math.round(c.troops / 1000) : (c.troops / 1000).toFixed(1)) + 'k' : '';
-      const sub = layer ? (layer[k]?.txt || '') : tr ? '⚔ ' + tr : '';
+      const sub = layer ? (layer[k]?.txt || '') : '⚔ ' + (tr || '0');
       const nm = d.name.vi, w = nm.length * 6.6 + 12;
-      const lvBox = [x - lvW / 2, y + lvY, x + lvW / 2, y + lvY + 11], plY = Math.max(y + R * 0.95 + 9, lvBox[3] + 11.5);
+      const lvBox = [x - lvW / 2, y + lvY, x + lvW / 2, y + lvY + 11], plY = PHONE() && !WIDE() ? y + artY + artH + 6 : Math.max(y + R * 0.95 + 9, lvBox[3] + 11.5);
       artBox[0] = Math.min(artBox[0], lvBox[0]); artBox[2] = Math.max(artBox[2], lvBox[2]); artBox[3] = Math.max(artBox[3], lvBox[3]);
       plateItems.push({ k, x, y, ly: plY, w, sub: !!sub, sig: cityLevel + ':' + sub + ':' + lvT, box: artBox, cells: [...cityArtCells(CITY_ART_MASK[cityRegion][cityLevel - 1], x + artX, y + artY, artW, artH), lvBox] });
       labels += `<g data-city="${k}" class="plate${isSel ? ' sel' : ''}${mine ? ' mine' : ''}" transform="translate(${x},${plY})">`
@@ -5720,7 +5764,8 @@ async function boot() {
     document.body.classList.toggle('shortvp', sv);
     let pr = document.getElementById('saprobe');
     if (!pr) { pr = document.createElement('div'); pr.id = 'saprobe'; pr.style.cssText = 'position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)'; document.body.appendChild(pr); }
-    const cs = getComputedStyle(pr), use = h - (parseFloat(cs.paddingTop) || 0) - (sv ? 0 : parseFloat(cs.paddingBottom) || 0);
+    document.body.classList.toggle('sbx', !!(sa && PHONE()));
+    const cs = getComputedStyle(pr), use = h - (parseFloat(cs.paddingTop) || 0) - (sv ? 0 : parseFloat(cs.paddingBottom) || 0) - (sa && PHONE() ? 34 : 0);
     document.body.classList.toggle('vpS', PHONE() && use < 860);
     document.body.classList.toggle('vpXS', PHONE() && use < 760);
   };
@@ -5762,12 +5807,8 @@ function payroll(fid) { const { D, st } = A; return factionOfficers(st, fid).red
 function forecastHtml() {
   const F = forecast();
   const warn = F.foodBeforeHarvest < 0;
-  return `<div class="sec">Dự báo</div><div class="grid2">
-    <div>Ngân lượng sau lượt này</div><b>${fmt(F.goldNext)}${F.salary ? ` <small class="muted">(đã trừ lương tướng ${fmt(F.salary)})</small>` : ''}</b>
-    <div>Lương thảo sau lượt này</div><b>${fmt(F.foodNext)}</b>
-    <div>Lương thảo ngay trước thu hoạch tháng ${F.harvestMonth} <small class="muted">(${F.turnsToHarvest} lượt)</small></div><b class="${warn ? 'neg' : ''}">${fmt(F.foodBeforeHarvest)}</b>
-    <div>Lương thảo sau thu hoạch</div><b>${fmt(F.foodAfterHarvest)} <small class="muted">(+${fmt(F.harvest)})</small></b>
-  </div>${warn ? '<p class="warn">Lương sẽ hết trước kỳ thu hoạch: bớt quân hoặc tìm thêm lương.</p>' : ''}`;
+  const lr = (ic, l, v, cls = '', sub = '') => `<div class="lg"><span class="l">${ntIco(ic)}<span>${l}${sub ? `<small>${sub}</small>` : ''}</span></span><b class="${cls}">${v}</b></div>`;
+  return `<div class="sec">Dự báo</div><div class="ledger">${lr('gold', 'Ngân lượng tháng sau', fmt(F.goldNext), '', F.salary ? `đã trừ bổng lộc ${fmt(F.salary)}` : '')}${lr('food', 'Lương thảo tháng sau', fmt(F.foodNext))}${lr('food', `Lương thảo trước thu hoạch`, fmt(F.foodBeforeHarvest), warn ? 'neg' : '', `tháng ${F.harvestMonth}, còn ${F.turnsToHarvest} lượt`)}${lr('harvest', 'Lương thảo sau thu hoạch', fmt(F.foodAfterHarvest), '', `thu thêm +${fmt(F.harvest)}`)}</div>${warn ? '<p class="warn">Lương sẽ hết trước kỳ thu hoạch: bớt quân hoặc tìm thêm lương.</p>' : ''}`;
 }
 
 // ---------- drawing ----------
@@ -5812,6 +5853,7 @@ function draw() {
     : PHONE() ? Object.keys(LAYER_VI).map(k => `<button class="${(A.layer || 'terr') === k ? 'on' : ''}" data-a="layer" data-v="${k}">${LAYER_VI[k]}</button>`).join('')
     : LAYERS.map(([k, ic, l]) => `<button class="lyr${(A.layer || 'terr') === k ? ' on' : ''}" data-a="layer" data-v="${k}"><i>${ic}</i>${l}</button>`).join('');
   $('#mapwrap').dataset.ly = A.layer || 'terr';
+  { const n = document.getElementById('lyname'); if (n) n.textContent = LAYER_VI[A.layer || 'terr']; }
   const marks = {};
   if (A.pick) for (const k of A.pick.targets) marks[k] = 'target';
   if (A.dgPick && A.dg) {
@@ -6447,7 +6489,7 @@ function phoneBottom2() {
     <button class="nb end${A.ap ? ' stop' : ' drg'}" data-a="end" aria-label="${A.ap ? 'Dừng tự chơi' : 'Hết lượt'}">${A.ap ? '<svg class="gi"><use href="#m-stop"/></svg>' : `<img class="drgi" src="${END_DRG}" alt="">`}<span>${A.ap ? 'Dừng' : 'Hết lượt'}</span></button></nav>`;
 }
 const END_DRG = 'data:image/webp;base64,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';
-setTimeout(() => { const im = document.getElementById('dgico'); if (im) im.src = GIC.v2_decree2 || ''; }, 0);
+setTimeout(() => { const im = document.getElementById('dgico'); if (im) im.src = GIC.v2_decree2 || ''; const ly = document.getElementById('lyico'); if (ly) ly.src = GIC.v2_world || ''; }, 0);
 const LAYER_VI = { terr: 'Lãnh thổ', mil: 'Quân sự', eco: 'Kinh tế', infra: 'Cấp thành' };
 
 // city paintings by Nam (3 regions x 5 levels), order = cityArtRegion()
@@ -6980,12 +7022,15 @@ function factionSheet() {
   const u = upkeep(B, cs.reduce((s, c) => s + c.troops, 0));
   const offs = factionOfficers(st, st.player);
   let h = head(f.name, `Quân chủ ${esc(D.officers[f.ruler].n)} · AI ${esc(B.ai.levels[st.difficulty || B.ai.default].name)}`, f.color, f.name.split(' ').pop()[0]);
-  h += `<div class="stats4">${card('Thành', cs.length)}${card('Tướng', offs.length)}${card('Dân', short(cs.reduce((s, c) => s + c.pop, 0)))}${card('Quân', short(cs.reduce((s, c) => s + c.troops, 0)))}</div>`;
-  h += `<div class="sec">Thu chi</div><div class="grid2"><div>Thu nhập chợ / tháng</div><b>+${fmt(market)} lượng</b><div>Duy trì quân / tháng</div><b>−${fmt(u.gold)} lượng · −${fmt(u.food)} lương</b><div>Cai quản ${cs.length} thành / tháng</div><b>−${fmt(adminOf(B, D, cs))} lượng</b>
-    <div>Bổng lộc (tháng 1)</div><b>−${fmt(payroll(st.player))} lượng</b><div>Thu hoạch mùa (tháng 6, 12)</div><b>+${fmt(cs.reduce((s, c) => s + harvestIncome(B, D, c), 0))} lương</b></div>`;
+  const idleN = offs.filter(o => !o.task).length;
+  h += `<div class="stats4">${card('Thành', cs.length)}${card('Tướng rảnh', `${idleN}/${offs.length}`)}${card('Dân', short(cs.reduce((s, c) => s + c.pop, 0)))}${card('Quân', short(cs.reduce((s, c) => s + c.troops, 0)))}</div>`;
+  const lr = (ic, l, v, cls) => `<div class="lg"><span class="l">${ntIco(ic)}${l}</span><b class="${cls}">${v}</b></div>`;
+  h += `<div class="sec">Thu chi mỗi tháng</div><div class="ledger">${lr('commerce', 'Thu nhập chợ', '+' + fmt(market), 'pos')}${lr('troops', 'Duy trì quân · ngân lượng', '−' + fmt(u.gold), 'neg')}${lr('food', 'Duy trì quân · lương thảo', '−' + fmt(u.food), 'neg')}${lr('castle', `Cai quản ${cs.length} thành`, adminOf(B, D, cs) ? '−' + fmt(adminOf(B, D, cs)) : '0', adminOf(B, D, cs) ? 'neg' : '')}</div>
+    <div class="sec">Theo mùa</div><div class="ledger">${lr('gold', 'Bổng lộc tướng (tháng 1)', '−' + fmt(payroll(st.player)), 'neg')}${lr('harvest', 'Thu hoạch (tháng 6 và 12)', '+' + fmt(cs.reduce((s, c) => s + harvestIncome(B, D, c), 0)), 'pos')}</div>`;
   h += forecastHtml();
   h += marketHtml();
   if (!PHONE()) h += diploHtml();
+  if (PHONE()) return h;
   h += `<div class="sec">Quốc sách</div><button class="parch-btn" style="width:100%" data-a="m-tech">📚 Mở cây quốc sách (Học đường, chọn nghiên cứu)</button>`;
   h += `<div class="sec">Ủy nhiệm</div><button class="parch-btn" style="width:100%" data-a="m-deleg">🎖️ Mở mục Ủy nhiệm (Đô đốc, Tự động)</button>`;
   h += `<div class="sec">Thành của ta</div><div class="list">${cs.map(c => `<div class="row"><div class="grow"><a data-a="city" data-v="${c.key}">${esc(D.cities[c.key].name.vi)}</a><small>Cấp ${c.level} · Nông ${c.farm} · Thương ${c.commerce} · Quân ${fmt(c.troops)}</small></div><span>${officersIn(st, c.key, st.player).filter(o => !o.task).length} rảnh</span></div>`).join('')}</div>`;
@@ -7233,6 +7278,16 @@ function diploSheet() {
 function logSheet() {
   const log = A.st.log.slice(-150).reverse();
   const full = prefGet('report') === 'full';
+  if (PHONE()) {
+    const G = [['war', 'Chiến sự', /chiếm|tấn công|đánh|giữ được|thua|rút|vỡ|phá|bắt|xuất chinh|hàng/i], ['dip', 'Ngoại giao', /sứ giả|đình chiến|đồng minh|giao hảo|liên minh|cống|nộp|cắt đất/i],
+      ['men', 'Nhân sự', /thuyết phục|gia nhập|chiêu|nhân tài|trung thành|bỏ sang|trốn|chuộc|ban thưởng|mua chuộc|ra mắt/i], ['dev', 'Nội chính', /./]];
+    const by = Object.fromEntries(G.map(g => [g[0], []]));
+    for (const l of log) by[G.find(g => g[2].test(l))[0]].push(l);
+    const grp = ([id, name]) => by[id].length ? `<details class="evg"${A.evOpen === id ? ' open' : ''}><summary data-a="ev-open" data-v="${id}"><b>${name}</b><i>${by[id].length}</i></summary><div class="log">${by[id].slice(0, 60).map(l => `<div>${esc(l)}</div>`).join('')}</div></details>` : '';
+    return (A.lastRep ? `<details class="evg evsum" open><summary><b>Tổng kết tháng ${A.lastRep.month}/${A.lastRep.year}</b></summary>${reportHtml(A.lastRep)}</details>` : '')
+      + `<div class="sec">Sự kiện gần đây <small>bấm từng nhóm để mở hoặc gấp</small></div>${G.map(grp).join('') || '<p class="muted">Chưa có sự kiện.</p>'}`
+      + `<div class="autorow"><span>Bảng tổng kết khi hết lượt</span><button class="mini" data-a="reportpref">${full ? 'Đầy đủ' : 'Gọn'}</button></div>`;
+  }
   return head('Sự kiện', 'sự kiện gần nhất') + (A.lastRep ? `<div class="sec">Tổng kết tháng ${A.lastRep.month}/${A.lastRep.year}</div>${reportHtml(A.lastRep)}${forecastHtml()}` : '')
     + `<div class="autorow"><span>Bảng tổng kết khi hết lượt</span><button class="mini" data-a="reportpref">${full ? 'Đầy đủ' : 'Gọn'}</button></div>`
     + `<div class="sec">Sự kiện</div><div class="log">${log.map(l => `<div>${esc(l)}</div>`).join('') || '<p class="muted">Chưa có sự kiện.</p>'}</div>`;
@@ -8070,6 +8125,8 @@ function onClick(e) {
     case 'ntnav': A.sheet.key = v; A.selOff = null; draw(); $('#sheetbody').scrollTop = 0; break;
     case 'atk-to': A.atk = null; openAttack(v, b.dataset.t); break;
     case 'layer': A.layer = v; draw(); break;
+    case 'ev-open': { e.preventDefault(); A.evOpen = A.evOpen === v ? null : v; A.sheet && (A.sheet.keepScroll = true); draw(); break; }
+    case 'layer-cycle': { const K = Object.keys(LAYER_VI), i = K.indexOf(A.layer || 'terr'); A.layer = K[(i + 1) % K.length]; draw(); toast('Bản đồ: ' + LAYER_VI[A.layer], 1400); break; }
     case 'recenter': A.map.centerOn(D, st.factions[st.player].capital, ...sheetFy()); break;
     case 'ptab': if (v === 'city') openCity(A.lastCity || st.factions[st.player].capital); else { A.sheet = { kind: v }; draw(); $('#sheetbody').scrollTop = 0; } break;
     case 'm-dev': case 'm-mil': { const k = A.sheet?.kind === 'city' ? A.sheet.key : A.lastCity || st.factions[st.player].capital; openCity(k); A.sheet.tab = a === 'm-dev' ? 'dev' : 'mil'; draw(); break; }
@@ -8237,7 +8294,7 @@ function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; $
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.classList.toggle('pg', PHONE() && !$('#sheet').hidden); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '0.77';
+const GAME_VER = '0.78';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
