@@ -2391,6 +2391,13 @@ body, button, input, select, textarea { font-family: var(--ui); }
   body:not(.wide) #autobar { top: auto !important; bottom: calc(env(safe-area-inset-bottom) + 132px) !important; }
 }
 
+
+@media (max-width: 899px) {
+  body:not(.wide) #toast.pg { bottom: calc(env(safe-area-inset-bottom) + 14px) !important; }
+  #modal.tau:not(.asg2) .box { bottom: auto; max-height: calc(100% - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .acts2.three .btn2 { font-size: 15px; gap: 4px; } .acts2.three .btn2 .gi, .acts2.three .btn2 .ni { width: 20px; height: 20px; }
+  .or2 .n .nm { flex: none; max-width: 100%; }
+}
 </style>
 </head>
 <body>
@@ -5986,7 +5993,7 @@ function cityFull2(key) {
     const shown = offs.slice(0, 5);
     h += sec(`Tướng trong thành <small>${offs.length} · rảnh ${idle.length}</small>`, `<div class="faces">${shown.map(o => `<button class="face${o.task ? ' busy' : ''}" data-a="assign" data-v="${o.id}"><span class="p">${portrait(o.id)}</span><span class="fn">${esc(D.officers[o.id].n)}</span></button>`).join('')}${offs.length > 5 ? `<button class="face" data-a="ctab" data-v="task"><span class="more">+${offs.length - 5}</span><span class="fn">Tất cả</span></button>` : ''}</div>${ml}`);
     h += `<div class="acts2 two"><button class="btn2" data-a="assign" data-v="${first?.id || ''}" ${first ? '' : 'disabled'}>${ntIco('assign')}Giao việc</button><button class="btn2" data-a="call-open" data-v="${key}">${ntIco('call')}Triệu tập</button></div>
-      <div class="acts2 three"><button class="btn2" data-a="move-open" data-v="${key}" ${first ? '' : 'disabled'}>${ntIco('move')}Di chuyển</button><button class="btn2" data-a="pick" data-v="${key}" data-t="transport" ${first ? '' : 'disabled'}>${ntIco('transport')}Chuyển quân</button><button class="btn2 red" data-a="atk-open" data-v="${key}" ${first ? '' : 'disabled'}>${ntIco('attack')}Tấn công</button></div>`;
+      <div class="acts2 three"><button class="btn2" data-a="move-open" data-v="${key}" ${first ? '' : 'disabled'}>${ntIco('move')}Di chuyển</button><button class="btn2" data-a="pick" data-v="${key}" data-t="transport" ${first ? '' : 'disabled'}>${ntIco('transport')}Vận binh</button><button class="btn2 red" data-a="atk-open" data-v="${key}" ${first ? '' : 'disabled'}>${ntIco('attack')}Tấn công</button></div>`;
   } else if (tab === 'dev') {
     const go = (t, label, v, cap) => {
       if (cap && v >= cap) return `<button class="go2 full" disabled>${label}<small>Đã đầy</small></button>`;
@@ -6135,6 +6142,16 @@ function dipPct(f, k, env, s) {
   const p = diploChance(B, st, st.player, f.id, k, env ? stat(D, env.id, 'CHA') : 50);
   return { ok: r.ok, reason: r.reason, txt: Math.round(p * 100) + '%', p };
 }
+function threatOf(fid) {
+  const { D, st } = A, B = D.balance;
+  let best = 0;
+  for (const c of factionCities(st, st.player)) for (const k of D.adj[c.key]) {
+    const e = st.cities[k]; if (e.owner !== fid) continue;
+    best = Math.max(best, e.troops / Math.max(500, c.troops));
+  }
+  if (!best) return 0;
+  return Math.round(attackChance(B, st, fid, st.player) * Math.min(1, best / 1.5) * 100);
+}
 function diploPhone() {
   const { D, st } = A, B = D.balance, P = B.diplomacy, env = bestEnvoy();
   const mine = new Set(factionCities(st, st.player).flatMap(c => D.adj[c.key]).map(k => st.cities[k].owner));
@@ -6151,7 +6168,7 @@ function diploPhone() {
     const s = relStatus(st, st.player, f.id), cs = factionCities(st, f.id);
     const offs = factionOfficers(st, f.id).length, tr = cs.reduce((a, c) => a + c.troops, 0);
     const rel = s.kind ? `<span class="rel peace">${s.kind === 'ally' ? 'Đồng minh' : 'Hòa hoãn'} đến ${monthOf(s.until)}</span>` : mine.has(f.id) ? '<span class="rel war">Giáp ranh</span>' : '<span class="rel neu">Trung lập</span>';
-    const th = s.kind ? 0 : Math.round(attackChance(B, st, f.id, st.player) * 100);
+    const th = s.kind ? 0 : threatOf(f.id);
     const btn = (label, kinds, grp) => {
       const rs = kinds.map(k => dipPct(f, k, env, s)), ok = rs.some(r => r.ok), r0 = rs[0];
       const lo = r0.p < 0.1;
@@ -6236,8 +6253,8 @@ function openAssign2(oid, pre) {
       const r = availability(oid, t);
       if (!r.ok) { cant.push(`${TASK[t][1]} (${(r.reason || 'chưa được').toLowerCase()})`); continue; }
       const cost = costLabel(t).replace(' lượng', '').replace('Miễn phí', 'miễn phí').replace('theo công trình', '').replace('theo việc', '');
-      const pv = preview(oid, t).replace(' lính', '').replace(/ (IP|điểm)$/, '');
-      row += `<button class="tk${A.asg.type === t ? ' on' : ''}" data-a="asg-pick" data-v="${t}">${ntIco(ASG_IC[t])}<span><b>${TASK[t][1]}</b><small>${esc([pv, cost].filter(Boolean).join(' · '))}</small></span></button>`;
+      const pv = preview(oid, t).replace(/^chọn .*/, 'chọn').replace('1 lượt', '').replace(' lính', '').replace(/ (IP|điểm)$/, '');
+      row += `<button class="tk${A.asg.type === t ? ' on' : ''}" data-a="asg-pick" data-v="${t}">${ntIco(ASG_IC[t])}<span><b>${t === 'transport' ? 'Vận binh' : TASK[t][1]}</b><small>${esc([pv, cost].filter(Boolean).join(' · '))}</small></span></button>`;
     }
     if (row) h += `<div class="gh">${g}</div><div class="tg">${row}</div>`;
   }
@@ -6254,7 +6271,7 @@ function offRow2(o, hlStat = -1) {
   const ruler = st.factions[st.player].ruler, gov = st.cities[o.city]?.gov;
   const role = o.id === ruler ? '<span class="rl">Chúa công</span>' : o.id === gov ? '<span class="rl">Thái thú</span>' : '';
   const tag = cap ? `<span class="tag2 cap">TT ${Math.round(o.loy ?? 0)}</span>` : o.task ? `<span class="tag2 busy">${esc(o.task.type === 'fought' ? 'Xuất chinh' : TASK[o.task.type][1])}</span>` : '<span class="tag2">Rảnh</span>';
-  return `<button class="or2" data-a="${cap ? 'city' : 'assign'}" data-v="${cap ? o.city : o.id}"><span class="p">${portrait(o.id)}</span><span class="t"><span class="n"><span class="nm">${esc(d.n)}</span>${role}${sk ? `<span class="sk2">✦ ${esc(sk.name)}</span>` : ''}</span>
+  return `<button class="or2" data-a="${cap ? 'city' : 'assign'}" data-v="${cap ? o.city : o.id}"><span class="p">${portrait(o.id)}</span><span class="t"><span class="n"><span class="nm">${esc(d.n)}</span>${role}${!role && sk ? `<span class="sk2">✦ ${esc(sk.name)}</span>` : ''}</span>
     <span class="sts2">${['Th', 'Võ', 'Tr', 'Ch', 'Uy'].map((l, i) => `<span class="${i === hlStat ? 'hl' : ''}"><em class="e${i + 1}">${l}</em>${d.s[i]}</span>`).join('')}</span></span><span class="rt">${tag}</span></button>`;
 }
 
@@ -7704,9 +7721,9 @@ function modal(html) {
 }
 function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; $('#modal').classList.remove('campaign-mode', 'tau', 'asg2'); }
 let toastT;
-function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
+function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.classList.toggle('pg', PHONE() && !$('#sheet').hidden); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '0.69-thu9';
+const GAME_VER = '0.70-thu1';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
