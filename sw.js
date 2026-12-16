@@ -1,6 +1,6 @@
 // Offline cache for Tam Quốc Tranh Hùng. Bump VERSION with every release so phones pick up the new game.
 // v0.41: the game page is fetched network-first (new version as soon as there is signal), cached copy when offline.
-const VERSION = 'tq-v0.68';
+const VERSION = 'tq-v0.68-1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const PAGE_TIMEOUT = 4000; // weak signal: fall back to the cached game after 4 s
 self.addEventListener('install', e => {
@@ -14,7 +14,9 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
-  const isPage = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+  // only the game's own page is cached as the offline page; other pages (e.g. the trial in thu/) pass through
+  const base = new URL('./', self.registration.scope).pathname;
+  const isPage = url.pathname === base || url.pathname === base + 'index.html';
   e.respondWith(caches.open(VERSION).then(async c => {
     if (isPage) {
       const net = fetch(req, { cache: 'no-cache' }).then(r => { if (r.ok) { c.put('index.html', r.clone()); } return r; });
