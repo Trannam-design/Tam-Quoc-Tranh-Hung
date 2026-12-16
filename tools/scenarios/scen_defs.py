@@ -23,7 +23,7 @@ C = {'tao': '#2f6fd6', 'luu': '#2e9e4f', 'ton': '#d33b2c', 'vien': '#d9b42a', 'b
 SCEN = {}
 
 SCEN['S200'] = {
-    'name': 'Quan Độ chi chiến', 'start': (200, 1),
+    'name': 'Quan Độ quyết chiến', 'start': (200, 1),
     'desc': ('Đầu năm Kiến An thứ năm. Viên Thiệu đã diệt Công Tôn Toản, chiếm trọn bốn châu Hà Bắc, '
              'dốc đại quân xuống phía nam. Tào Tháo giữ Hứa Xương, phụng Thiên tử. Lưu Bị vừa giết Xa Trụ, '
              'phản Tào, giữ Từ Châu. Ở Giang Đông, Tôn Sách đang ở đỉnh cao; ở Kinh Châu, Trương Tiện nổi dậy chống Lưu Biểu.'),
@@ -71,7 +71,7 @@ SCEN['S200'] = {
 }
 
 SCEN['S208'] = {
-    'name': 'Xích Bích chi chiến', 'start': (208, 10),
+    'name': 'Hỏa thiêu Xích Bích', 'start': (208, 10),
     'deadThisYear': ['Lưu Biểu', 'Hoàng Tổ', 'Khổng Dung'],
     'desc': ('Mùa thu năm Kiến An thứ mười ba. Lưu Biểu mất, Lưu Tông dâng Kinh Châu, Tào Tháo chiếm Tương Dương, '
              'Giang Lăng, đem hơn hai mươi vạn quân xuôi Trường Giang. Lưu Bị thua ở Trường Bản, cùng Lưu Kỳ lui về Giang Hạ. '
@@ -121,7 +121,7 @@ SCEN['S208'] = {
 }
 
 SCEN['S219'] = {
-    'name': 'Quan Vũ uy chấn Hoa Hạ', 'start': (219, 7),
+    'name': 'Uy chấn Hoa Hạ', 'start': (219, 7),
     'desc': ('Mùa thu năm Kiến An thứ hai mươi bốn. Lưu Bị vừa thắng Tào ở Hán Trung, xưng Hán Trung vương. '
              'Quan Vũ từ Giang Lăng bắc tiến vây Phàn Thành, Tào Nhân cố thủ; Vu Cấm, Bàng Đức dẫn bảy quân đến cứu. '
              'Tôn Quyền ngoài mặt giao hảo, nhưng Lữ Mông đã ngầm tính đánh úp Kinh Châu.'),
@@ -157,7 +157,7 @@ SCEN['S219'] = {
 }
 
 SCEN['S221'] = {
-    'name': 'Tam quốc đỉnh lập', 'start': (221, 7), 'base': 'S219', 'inherit': 'S219',
+    'name': 'Tam phân thiên hạ', 'start': (221, 7), 'base': 'S219', 'inherit': 'S219',
     'desc': ('Năm 221. Tào Phi đã phế Hán, xưng đế ở Lạc Dương. Lưu Bị lên ngôi ở Thành Đô, nối nghiệp nhà Hán. '
              'Quan Vũ đã mất, Kinh Châu về tay Đông Ngô; Trương Phi vừa bị bộ hạ hại. Lưu Bị dốc quân Thục '
              'đông chinh báo thù; Tôn Quyền dời đô về Vũ Xương, giao Lục Tốn chống giữ, đồng thời xưng thần với Ngụy.'),
@@ -201,7 +201,7 @@ MAN = ['Mạnh Hoạch', 'Ung Khải', 'Cao Định', 'Chu Bao', 'Mạnh Ưu', '
        'Ngạc Hoán', 'Hề Nê', 'Thổ An', 'Hoa Man']
 
 SCEN['S225'] = {
-    'name': 'Nam chinh Mạnh Hoạch', 'start': (225, 3), 'base': 'S227', 'inherit': 'S221',
+    'name': 'Thất cầm Mạnh Hoạch', 'start': (225, 3), 'base': 'S227', 'inherit': 'S221',
     'desc': ('Mùa xuân năm Kiến Hưng thứ ba. Lưu Bị đã mất ở Bạch Đế, Lưu Thiện nối ngôi, mọi việc giao cho thừa tướng '
              'Gia Cát Lượng. Nam Trung nổi loạn: Ung Khải giết thái thú, Cao Định, Chu Bao hưởng ứng, Mạnh Hoạch được '
              'các bộ Man tôn làm chủ. Gia Cát Lượng đã giảng hòa với Đông Ngô, tự dẫn quân nam chinh, quyết thu phục lòng người.'),
@@ -233,7 +233,7 @@ SCEN['S225'] = {
 }
 
 SCEN['S228'] = {
-    'name': 'Gia Cát Lượng Bắc phạt', 'start': (228, 1), 'base': 'S227', 'inherit': 'S225',
+    'name': 'Lục xuất Kỳ Sơn', 'start': (228, 1), 'base': 'S227', 'inherit': 'S225',
     'desc': ('Mùa xuân năm Kiến Hưng thứ sáu. Nam Trung đã yên, Gia Cát Lượng dâng Xuất sư biểu, đóng đại quân ở Hán Trung, '
              'giương thanh thế đánh Mi Thành rồi bất ngờ ra Kỳ Sơn. Ngụy đế Tào Duệ mới lên ngôi, Tư Mã Ý vừa dẹp Mạnh Đạt ở Tân Thành. '
              'Đông Ngô Tôn Quyền đóng ở Vũ Xương, chờ thời đánh Tào Hưu.'),
@@ -261,4 +261,50 @@ SCEN['S228'] = {
         ('Tào Hưu', ('nguy', 'shouchun')), ('Lục Tốn', ('ngo', 'jiangxia')), ('Tôn Càn', ('thuc', 'chengdu')),
         ('Phan Tuấn', ('ngo', 'wuling')), ('Hứa Chử', ('nguy', 'luoyang')),
     ]),
+}
+
+SCEN['S184'] = {
+    'name': 'Hoàng Cân loạn thế', 'start': (184, 3), 'base': 'S184',
+    'desc': ('Năm Trung Bình thứ nhất. "Trời xanh đã chết, trời vàng sẽ lên": Trương Giác cùng hai em Trương Bảo, Trương Lương '
+             'phất cờ khăn vàng, mấy chục vạn tín đồ khắp Ký, Dự, Duyện, Kinh nổi dậy. Đại tướng quân Hà Tiến trấn kinh sư, '
+             'Hoàng Phủ Tung, Chu Tuấn, Lư Thực chia đường đánh dẹp; hào kiệt như Tào Tháo, Tôn Kiên, Lưu Bị nhân đó lập công.'),
+    'factions': [
+        {'key': 'trieu', 'name': 'Hà Tiến', 'ruler': 'Hà Tiến', 'capital': 'luoyang', 'color': C['tao'],
+         'cities': ['luoyang', 'changan', 'chenliu']},
+        {'key': 'hc', 'name': 'Trương Giác', 'ruler': 'Trương Giác', 'capital': 'nanpi', 'color': C['vien'],
+         'cities': ['nanpi', 'ye', 'puyang', 'xuchang', 'wan']},
+        {'key': 'yen', 'name': 'Lưu Yên', 'ruler': 'Lưu Yên', 'capital': 'ji', 'color': C['luu'], 'cities': ['ji']},
+        {'key': 'kien', 'name': 'Tôn Kiên', 'ruler': 'Tôn Kiên', 'capital': 'xiapi', 'color': C['ton'], 'cities': ['xiapi']},
+        {'key': 'dinh', 'name': 'Đinh Nguyên', 'ruler': 'Đinh Nguyên', 'capital': 'jinyang', 'cities': ['jinyang']},
+        {'key': 'dong', 'name': 'Đổng Trác', 'ruler': 'Đổng Trác', 'capital': 'tianshui', 'cities': ['tianshui']},
+        {'key': 'toai', 'name': 'Hàn Toại', 'ruler': 'Hàn Toại', 'capital': 'jincheng', 'cities': ['jincheng']},
+        {'key': 'toan', 'name': 'Công Tôn Toản', 'ruler': 'Công Tôn Toản', 'capital': 'beiping', 'cities': ['beiping']},
+        {'key': 'mao', 'name': 'Đường Mạo', 'ruler': 'Đường Mạo', 'capital': 'kuaiji', 'cities': ['kuaiji']},
+    ],
+    'cityMul': {'nanpi': 1.4, 'ye': 1.3, 'luoyang': 2.0, 'chenliu': 1.6, 'changan': 1.3},
+    'officers': {
+        'Trương Lương': ('hc', 'nanpi'), 'Trương Bảo': ('hc', 'ye'), 'Trương Yên': ('hc', 'ye'),
+        'Quản Hợi': ('hc', 'puyang'), 'Bùi Nguyên Thiệu': ('hc', 'puyang'), 'Chu Thương': ('hc', 'puyang'),
+        'Ba Tài': ('hc', 'xuchang'), 'Hà Nghi': ('hc', 'xuchang'), 'Lưu Tích': ('hc', 'wan'), 'Cung Đô': ('hc', 'wan'),
+        'Lư Thực': ('trieu', 'luoyang'), 'Đào Khiêm': ('trieu', 'changan'), 'Vương Khuông': ('trieu', 'chenliu'),
+        'Lưu Đái': ('trieu', 'chenliu'),
+    },
+}
+
+# Starting relations (Nam 2026-12-16: hostile houses fight from the first turns, allies as in history).
+# foe: attitude -80, player protection cut to 2 turns between them; tense -40; friend +40;
+# ally: alliance for 24 months (att 60); truce: 12 months (att 20)
+REL = {
+    'S184': [('hc', x, 'foe') for x in ('trieu', 'yen', 'kien', 'dinh', 'dong', 'toan')] +
+            [('trieu', x, 'ally') for x in ('yen', 'kien', 'dinh', 'dong', 'toan')] + [('trieu', 'toai', 'foe')],
+    'S200': [('vien', 'tao', 'foe'), ('luu', 'tao', 'foe'), ('luu', 'vien', 'ally'), ('bieu', 'vien', 'friend'),
+             ('ton', 'tao', 'tense'), ('ton', 'bieu', 'foe'), ('bieu', 'tien', 'foe'), ('chuong', 'lo', 'foe'),
+             ('ma', 'tao', 'truce'), ('han', 'tao', 'truce'), ('cong', 'vien', 'tense')],
+    'S208': [('tao', 'luu', 'foe'), ('tao', 'ton', 'foe'), ('luu', 'ton', 'ally'), ('chuong', 'lo', 'foe'),
+             ('ma', 'tao', 'truce'), ('han', 'tao', 'tense'), ('huyen', 'tao', 'friend'), ('toan', 'tao', 'friend'),
+             ('do', 'tao', 'friend'), ('huyen', 'luu', 'tense'), ('toan', 'luu', 'tense'), ('do', 'luu', 'tense')],
+    'S219': [('tao', 'luu', 'foe'), ('ton', 'luu', 'tense'), ('ton', 'tao', 'friend')],
+    'S221': [('thuc', 'ngo', 'foe'), ('thuc', 'nguy', 'foe'), ('ngo', 'nguy', 'truce')],
+    'S225': [('thuc', 'man', 'foe'), ('thuc', 'ngo', 'ally'), ('thuc', 'nguy', 'foe'), ('ngo', 'nguy', 'foe')],
+    'S228': [('thuc', 'nguy', 'foe'), ('ngo', 'nguy', 'foe'), ('thuc', 'ngo', 'ally'), ('cong', 'nguy', 'friend')],
 }

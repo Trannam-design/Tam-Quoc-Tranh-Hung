@@ -6,11 +6,17 @@ import json, sys, re
 
 src, sdir, dst = sys.argv[1:4]
 s = open(src, encoding='utf-8').read()
-IDS = ['S200', 'S208', 'S219', 'S221', 'S225', 'S228']
+IDS = ['S184', 'S200', 'S208', 'S219', 'S221', 'S225', 'S228']
 SC = {i: json.load(open(f'{sdir}/{i}.json', encoding='utf-8')) for i in IDS}
 
-# 1. scenario data next to S190 (both copies of the data blob, if any)
+# 1. scenario data next to S190 (both copies of the data blob, if any); earlier copies are removed first
 dec = json.JSONDecoder()
+for sid in IDS:
+    while True:
+        i = s.find(',"%s":{"version"' % sid)
+        if i < 0: break
+        _, end = dec.raw_decode(s[i + len(',"%s":' % sid):])
+        s = s[:i] + s[i + len(',"%s":' % sid) + end:]
 add = ''.join(',' + json.dumps(i) + ':' + json.dumps(SC[i], ensure_ascii=False, separators=(',', ':')) for i in IDS)
 n = 0
 pos = 0
@@ -31,11 +37,16 @@ for name, d in DEATH_FIX.items():
     s, nv = re.subn(r'(\{"id":"O\d{4}","n":"%s","zh":"[^"]*","f":\d,"b":\d+,"d":)\d+' % name, lambda m: m.group(1) + str(d), s)
     assert nv >= 1, name
 
+# 1c. S190 gets a stronger name too
+s, nv = re.subn(r'("scenarioId":"S190","name":\{"vi":")Quần hùng thảo Đổng', r'\1Thập bát lộ chư hầu', s); assert nv == 1 or 'Thập bát lộ chư hầu' in s
+
 # 2. tech sets for the new factions
 SET = {'tao': 'tao', 'nguy': 'tao', 'luu': 'luu', 'thuc': 'luu', 'ton': 'ton', 'ngo': 'ton', 'vien': 'vien',
        'bieu': 'bieu', 'chuong': 'yen', 'lo': 'lo', 'ma': 'ma', 'han': 'toai', 'cong': 'do',
-       'tien': 'kn', 'huyen': 'kn', 'toan': 'kn', 'do': 'kn', 'man': 'chung'}
+       'tien': 'kn', 'huyen': 'kn', 'toan': 'kn', 'do': 'kn', 'man': 'chung',
+       'trieu': 'chung', 'hc': 'chung', 'yen': 'yen', 'kien': 'ton', 'dinh': 'qd', 'dong': 'dong', 'toai': 'toai', 'mao': 'gd'}
 fs = {f['id']: SET[f['id'].split('_', 1)[1]] for i in IDS for f in SC[i]['factions']}
+s = re.sub(r'"S(?!190)\d{3}_[a-z]+":"[a-z_]+",', '', s)
 m = re.search(r'"factionSet":\{', s)
 assert m
 s = s[:m.end()] + ','.join(f'"{k}":"{v}"' for k, v in fs.items()) + ',' + s[m.end():]
@@ -58,7 +69,7 @@ def lab(h):
     t = lambda v: v ** (1 / 3) if v > .008856 else 7.787 * v + 16 / 116
     return (116 * t(Y) - 16, 500 * (t(X) - t(Y)), 200 * (t(Y) - t(Z)))
 dist = lambda a, b: math.dist(lab(P[a]), lab(P[b]))
-FIX = {'tao': 'blue', 'nguy': 'blue', 'luu': 'green', 'thuc': 'green', 'ton': 'red', 'ngo': 'red', 'vien': 'gold'}
+FIX = {'tao': 'blue', 'nguy': 'blue', 'luu': 'green', 'thuc': 'green', 'ton': 'red', 'ngo': 'red', 'vien': 'gold', 'kien': 'red', 'hc': 'gold', 'trieu': 'blue'}
 fc = {}
 for sid in IDS:
     S = SC[sid]
@@ -81,54 +92,83 @@ for sid in IDS:
         asg[f] = best[1]
     for f in names: fc[f] = P[asg[f]]
     print(sid, {f: asg[f] for f in names})
+s = re.sub(r'"S(?!190)\d{3}_[a-z]+": "#[0-9a-f]+", ', '', s)
 m = re.search(r'const FAC_COL = \{', s)
 assert m
 s = s[:m.end()] + ', '.join(f'"{k}": "{v}"' for k, v in fc.items()) + ', ' + s[m.end():]
 
-# 4. scenario picker on the new-game page
-old = "function showNewGame() {\n  const D = A.D, S = D.scenarios.S190;"
+# 3b. engine: starting relations from the scenario, and a short player protection against sworn enemies
+old = "  // starting gold and food (UR-13) come from the scenario\n"
+ENGINE_DONE = 'function protTurns(' in s
 assert old in s
-s = s.replace(old, """function showNewGame() {
-  const D = A.D, SCN = Object.values(D.scenarios).sort((a, b) => a.start.year - b.start.year || a.start.month - b.start.month);
-  if (!D.scenarios[A.newScen]) A.newScen = 'S190';
-  const S = D.scenarios[A.newScen];""")
-old = """<div class="campaign-kicker">THIÊN HẠ · NĂM 190</div>"""
-assert old in s
-s = s.replace(old, """<div class="campaign-kicker">THIÊN HẠ · NĂM ${S.start.year}</div>""")
-old = """<p>Loạn thế cuối nhà Hán. Chọn độ khó và thế lực để bắt đầu hành trình thống nhất thiên hạ.</p>"""
-assert old in s
-s = s.replace(old, """<p class="campaign-desc" onclick="this.classList.toggle('full')">${esc(S.desc || 'Loạn thế cuối nhà Hán. Chọn độ khó và thế lực để bắt đầu hành trình thống nhất thiên hạ.')}</p>""")
-old = """  <section class="campaign-section"><div class="campaign-label"><span>01</span><b>Độ khó</b>"""
-assert old in s
-s = s.replace(old, """  <section class="campaign-section"><div class="campaign-label"><span>01</span><b>Màn chơi</b><small>Mốc lịch sử khởi đầu</small></div>
-    <div class="campaign-scens">${SCN.map(x => `<button class="campaign-scen${x.scenarioId === A.newScen ? ' on' : ''}" data-a="scen" data-v="${x.scenarioId}"><i>${x.start.year}</i><b>${esc(x.name.vi)}</b></button>`).join('')}</div>
-  </section>
-  <section class="campaign-section"><div class="campaign-label"><span>02</span><b>Độ khó</b>""")
-old = """<div class="campaign-label"><span>02</span><b>Chọn thế lực</b>"""
-assert old in s
-s = s.replace(old, """<div class="campaign-label"><span>03</span><b>Chọn thế lực</b>""")
-old = "  modal(h);\n  $('#modal').classList.add('campaign-mode');\n}\nfunction showMenu()"
-assert old in s
-s = s.replace(old, "  modal(h);\n  $('#modal').classList.add('campaign-mode');\n  const on = $('#modal .campaign-scen.on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 40;\n}\nfunction showMenu()")
-old = "    case 'diff': A.newDiff = v; showNewGame(); break;"
-assert old in s
-s = s.replace(old, old + "\n    case 'scen': A.newScen = v; showNewGame(); break;")
-old = "case 'new': startGame(newGame(D, 'S190', v,"
-assert old in s
-s = s.replace(old, "case 'new': startGame(newGame(D, D.scenarios[A.newScen] ? A.newScen : 'S190', v,")
-# css for the scenario row (same lacquer/gold buttons as the difficulty row)
-css = """
-#modal .campaign-scens{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 6px;-webkit-overflow-scrolling:touch}
-#modal .campaign-scen{flex:0 0 auto;min-width:92px;max-width:120px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 8px;border:1px solid #b08a4a;border-radius:6px;background:#f3e6c8;color:#4a2a14;font:inherit;text-align:left}
-#modal .campaign-scen i{font-style:normal;font-size:11px;color:#8a5a2b}
-#modal .campaign-scen b{font-size:12.5px;line-height:1.2}
-#modal .campaign-scen.on{background:linear-gradient(#9b1d16,#6e130f);color:#fbe9b8;border-color:#e3c06a}
-#modal .campaign-scen.on i{color:#f3d58a}
-#modal .campaign-desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-#modal .campaign-desc.full{display:block}
-"""
-i = s.find('</style>')
-s = s[:i] + css + s[i:]
+if not ENGINE_DONE: s = s.replace(old, """  // v0.71 (Nam): historical starting relations; sworn enemies (foe) can attack each other at once
+  for (const x of S.relations || []) {
+    if (!st.factions[x.a] || !st.factions[x.b]) continue;
+    const r = rel(st, x.a, x.b);
+    r.att = x.att || 0;
+    if (x.ally) { r.ally = st.turn + x.ally; r.truce = r.ally; }
+    if (x.truce) r.truce = Math.max(r.truce, st.turn + x.truce);
+    if (x.foe) r.foe = 1;
+  }
+""" + old)
+old = "st.turn <= (S.protectTurns || 0)"
+assert ENGINE_DONE or s.count(old) == 2, s.count(old)
+s = s.replace(old, "st.turn <= protTurns(st, fid, S)")
+old = "function atPeace(st, a, b) {"
+assert s.count(old) == 1
+if not ENGINE_DONE: s = s.replace(old, """// v0.71 (Nam): the player's early protection lasts only 2 turns against a sworn enemy of the scenario
+function protTurns(st, fid, S) {
+  const r = st.dip?.[relKey(fid, st.player)], n = S.protectTurns || 0;
+  return r && r.foe ? Math.min(2, n) : n;
+}
+""" + old)
+
+if 'campaign-scens' not in s:
+    # 4. scenario picker on the new-game page
+    old = "function showNewGame() {\n  const D = A.D, S = D.scenarios.S190;"
+    assert old in s
+    s = s.replace(old, """function showNewGame() {
+      const D = A.D, SCN = Object.values(D.scenarios).sort((a, b) => a.start.year - b.start.year || a.start.month - b.start.month);
+      if (!D.scenarios[A.newScen]) A.newScen = 'S190';
+      const S = D.scenarios[A.newScen];""")
+    old = """<div class="campaign-kicker">THIÊN HẠ · NĂM 190</div>"""
+    assert old in s
+    s = s.replace(old, """<div class="campaign-kicker">THIÊN HẠ · NĂM ${S.start.year}</div>""")
+    old = """<p>Loạn thế cuối nhà Hán. Chọn độ khó và thế lực để bắt đầu hành trình thống nhất thiên hạ.</p>"""
+    assert old in s
+    s = s.replace(old, """<p class="campaign-desc" onclick="this.classList.toggle('full')">${esc(S.desc || 'Loạn thế cuối nhà Hán. Chọn độ khó và thế lực để bắt đầu hành trình thống nhất thiên hạ.')}</p>""")
+    old = """  <section class="campaign-section"><div class="campaign-label"><span>01</span><b>Độ khó</b>"""
+    assert old in s
+    s = s.replace(old, """  <section class="campaign-section"><div class="campaign-label"><span>01</span><b>Màn chơi</b><small>Mốc lịch sử khởi đầu</small></div>
+        <div class="campaign-scens">${SCN.map(x => `<button class="campaign-scen${x.scenarioId === A.newScen ? ' on' : ''}" data-a="scen" data-v="${x.scenarioId}"><i>${x.start.year}</i><b>${esc(x.name.vi)}</b></button>`).join('')}</div>
+      </section>
+      <section class="campaign-section"><div class="campaign-label"><span>02</span><b>Độ khó</b>""")
+    old = """<div class="campaign-label"><span>02</span><b>Chọn thế lực</b>"""
+    assert old in s
+    s = s.replace(old, """<div class="campaign-label"><span>03</span><b>Chọn thế lực</b>""")
+    old = "  modal(h);\n  $('#modal').classList.add('campaign-mode');\n}\nfunction showMenu()"
+    assert old in s
+    s = s.replace(old, "  modal(h);\n  $('#modal').classList.add('campaign-mode');\n  const on = $('#modal .campaign-scen.on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 40;\n}\nfunction showMenu()")
+    old = "    case 'diff': A.newDiff = v; showNewGame(); break;"
+    assert old in s
+    s = s.replace(old, old + "\n    case 'scen': A.newScen = v; showNewGame(); break;")
+    old = "case 'new': startGame(newGame(D, 'S190', v,"
+    assert old in s
+    s = s.replace(old, "case 'new': startGame(newGame(D, D.scenarios[A.newScen] ? A.newScen : 'S190', v,")
+    # css for the scenario row (same lacquer/gold buttons as the difficulty row)
+    css = """
+    #modal .campaign-scens{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 6px;-webkit-overflow-scrolling:touch}
+    #modal .campaign-scen{flex:0 0 auto;min-width:92px;max-width:120px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 8px;border:1px solid #b08a4a;border-radius:6px;background:#f3e6c8;color:#4a2a14;font:inherit;text-align:left}
+    #modal .campaign-scen i{font-style:normal;font-size:11px;color:#8a5a2b}
+    #modal .campaign-scen b{font-size:12.5px;line-height:1.2}
+    #modal .campaign-scen.on{background:linear-gradient(#9b1d16,#6e130f);color:#fbe9b8;border-color:#e3c06a}
+    #modal .campaign-scen.on i{color:#f3d58a}
+    #modal .campaign-desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    #modal .campaign-desc.full{display:block}
+    """
+    i = s.find('</style>')
+    s = s[:i] + css + s[i:]
+
 if len(sys.argv) > 4:
     s, nv = re.subn(r"GAME_VER = '[^']*'", f"GAME_VER = '{sys.argv[4]}'", s); assert nv == 1
 open(dst, 'w', encoding='utf-8').write(s)

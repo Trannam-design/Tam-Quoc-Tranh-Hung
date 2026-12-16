@@ -8,7 +8,7 @@ officers against history. Officer life data (b, d, de) come from the game itself
 """
 import json, sys, os, hashlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scen_defs import SCEN, CITYMAP, EXCLUDE, CONSORT, DEATH_FIX
+from scen_defs import SCEN, CITYMAP, EXCLUDE, CONSORT, DEATH_FIX, REL
 
 def h01(s):
     return int(hashlib.md5(s.encode()).hexdigest()[:8], 16) / 0xffffffff
@@ -141,9 +141,15 @@ def build(sid, S190, offs, bal, src):
         food = max(bal['foodMin'], round(troops / 1000 * bal['upkeepFood'] * bal['foodMonths'] / 100) * 100)
         factions.append({'id': fkey[f['key']], 'name': f['name'], 'rulerId': oid(f['ruler']), 'capital': f['capital'],
                          'cities': f['cities'], 'color': f.get('color', ''), 'gold': gold, 'food': food})
+    KIND = {'foe': {'att': -80, 'foe': 1}, 'tense': {'att': -40}, 'friend': {'att': 40},
+            'ally': {'att': 60, 'ally': 24}, 'truce': {'att': 20, 'truce': 12}}
+    rels = []
+    for a, b, k in REL.get(sid, []):
+        assert a in fkey and b in fkey, (sid, a, b)
+        rels.append({'a': fkey[a], 'b': fkey[b], **KIND[k]})
     scen = {'version': '0.1.0', 'scenarioId': sid, 'name': {'vi': D['name']}, 'start': {'year': year, 'month': month},
             'desc': D['desc'], 'source': 'scenarios47.v0.13.json + history fixes (scen_defs.py)',
-            'factions': factions, 'cityState': cs, 'officers': out}
+            'factions': factions, 'relations': rels, 'cityState': cs, 'officers': out}
     return scen, notes
 
 def review(sid, scen, offs):
