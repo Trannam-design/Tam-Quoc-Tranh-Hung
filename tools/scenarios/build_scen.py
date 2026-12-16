@@ -8,7 +8,7 @@ officers against history. Officer life data (b, d, de) come from the game itself
 """
 import json, sys, os, hashlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scen_defs import SCEN, CITYMAP, EXCLUDE, CONSORT
+from scen_defs import SCEN, CITYMAP, EXCLUDE, CONSORT, DEATH_FIX
 
 def h01(s):
     return int(hashlib.md5(s.encode()).hexdigest()[:8], 16) / 0xffffffff
@@ -20,6 +20,8 @@ def load_game(path):
     S190 = dec.raw_decode(s[s.find('{', i + 12):])[0]['S190']
     a = s.rfind('"officers":', 0, s.find('{"id":"O0233"'))
     offs = dec.raw_decode(s[s.find('[', a):])[0]
+    for o in offs:
+        if o['n'] in DEATH_FIX: o['d'] = DEATH_FIX[o['n']]
     bal = {}
     for k in ('goldBase', 'goldPerCity', 'foodMonths', 'foodMin'):
         j = s.find('"%s":' % k)

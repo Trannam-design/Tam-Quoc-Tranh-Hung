@@ -24,6 +24,13 @@ while True:
     pos = k + end + len(add); n += 1
 assert n >= 1, 'scenarios block not found'
 
+# 1b. death years fixed to history in the officer data
+sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+from scen_defs import DEATH_FIX
+for name, d in DEATH_FIX.items():
+    s, nv = re.subn(r'(\{"id":"O\d{4}","n":"%s","zh":"[^"]*","f":\d,"b":\d+,"d":)\d+' % name, lambda m: m.group(1) + str(d), s)
+    assert nv >= 1, name
+
 # 2. tech sets for the new factions
 SET = {'tao': 'tao', 'nguy': 'tao', 'luu': 'luu', 'thuc': 'luu', 'ton': 'ton', 'ngo': 'ton', 'vien': 'vien',
        'bieu': 'bieu', 'chuong': 'yen', 'lo': 'lo', 'ma': 'ma', 'han': 'toai', 'cong': 'do',

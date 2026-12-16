@@ -14,6 +14,9 @@ EXCLUDE = {'O0014', 'O0136', 'O0309', 'O0802', 'O0897', 'O1135', 'O1380'}
 # consorts and court ladies: never faction officers; placed tại dã where the source makes them active
 CONSORT = {'O0021', 'O0042', 'O0044', 'O0051', 'O0133', 'O0193', 'O0427', 'O0578', 'O0579', 'O0688', 'O0695', 'O0711', 'O0963', 'O1072'}
 
+# death years fixed to history (Nam's rule; game data had RTK-style later years)
+DEATH_FIX = {'Mã Siêu': 222, 'Hoàng Trung': 220, 'Thái Sử Từ': 206}
+
 C = {'tao': '#2f6fd6', 'luu': '#2e9e4f', 'ton': '#d33b2c', 'vien': '#d9b42a', 'bieu': '#2aa3a3',
      'chuong': '#8aa62c', 'lo': '#c9a0dc', 'ma': '#8c5a3c', 'han': 'hsl(263,45%,55%)', 'cong': 'hsl(328,45%,55%)'}
 
@@ -110,7 +113,7 @@ SCEN['S208'] = {
         'Triệu Phạm': ('free', 'lingling'), 'Hình Đạo Vinh': ('do', 'lingling'), 'Lưu Hiền': ('do', 'lingling'),
         'Bàng Thống': ('free', 'jiangling'), 'Mã Lương': ('free', 'xiangyang'), 'Mã Tắc': ('free', 'xiangyang'),
         'Bàng Đức': ('ma', 'wuwei'), 'Mã Đái': ('ma', 'anding'), 'Dương Thu': ('han', 'tianshui'), 'Thành Công Anh': ('han', 'tianshui'), 'Mã Vân Lộc': ('ma', 'wuwei'),
-        'Hoàng Nguyệt Anh': ('free', 'jiangxia'), 'Thái Sử Từ': ('ton', 'chaisang'),
+        'Hoàng Nguyệt Anh': ('free', 'jiangxia'),
         'Cam Ninh': ('ton', 'chaisang'), 'Tôn Quyền': ('ton', 'chaisang'), 'Chu Du': ('ton', 'chaisang'),
         'Lỗ Túc': ('ton', 'chaisang'), 'Trình Phổ': ('ton', 'chaisang'), 'Hoàng Cái': ('ton', 'chaisang'),
         'Gia Cát Cẩn': ('ton', 'wu'), 'Lục Tốn': ('ton', 'wu'), 'Bộ Chất': ('ton', 'wu'), 'Từ Thịnh': ('ton', 'jianye'),
