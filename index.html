@@ -4323,10 +4323,12 @@ function createMap(host, { onSelect }) {
   // v0.36: no per-image visibility toggling. Fortress artwork remains attached
   // to its city in the SVG coordinate system; only the map viewport clips the map.
   const applyVb = () => {
+    clamp();
     svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
     svg.classList.toggle('far', vb.w > MAP_W * 0.75);
   };
-  applyVb();
+  requestAnimationFrame(() => applyVb());
+  window.addEventListener('resize', () => applyVb());
 
   // pan / zoom
   let drag = null, moved = false;
@@ -4337,10 +4339,16 @@ function createMap(host, { onSelect }) {
     const ox = (r.width * k - vb.w) / 2, oy = (r.height * k - vb.h) / 2;
     return [vb.x - ox + (cx - r.left) * k, vb.y - oy + (cy - r.top) * k, k];
   };
-  const clamp = () => {
-    vb.x = Math.min(MAP_W - vb.w * 0.3, Math.max(-vb.w * 0.7, vb.x));
-    vb.y = Math.min(MAP_H - vb.h * 0.3, Math.max(-vb.h * 0.7, vb.y));
-  };
+  // v0.68: keep the visible area inside the map picture (no empty edges)
+  function clamp() {
+    const r = svg.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2;
+    let k = Math.min(vb.w / r.width, vb.h / r.height);          // map units per screen px ('slice')
+    k = Math.min(k, MAP_W / r.width, MAP_H / r.height);          // zoom out only until the picture fills the screen
+    const w = r.width * k, h = r.height * k;
+    vb = { x: Math.min(MAP_W - w, Math.max(0, cx - w / 2)), y: Math.min(MAP_H - h, Math.max(0, cy - h / 2)), w, h };
+  }
   const zoom = (f, cx, cy) => {
     const nw = Math.min(MAP_W * 1.1, Math.max(220, vb.w * f));
     const f2 = nw / vb.w;
@@ -6412,7 +6420,7 @@ function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; $
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '0.67';
+const GAME_VER = '0.68';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
