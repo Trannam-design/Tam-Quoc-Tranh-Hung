@@ -2963,6 +2963,18 @@ img.gi.rd { border-radius: 50%; filter: drop-shadow(0 1px 1.5px #3a1f06aa); }
   .tk.off { opacity: .45; filter: grayscale(.85); box-shadow: none; }
   .tk.off small { color: #7a5a3a !important; }
 }
+
+/* v0.95: minimise notifications */
+@media (max-width: 899px) {
+  #modal .box > .tz-h, #modal .box > .ribbon { position: relative; }
+  #modal .mn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #f0cf7a; background: linear-gradient(#a3321f, #5e1a0e);
+    color: #ffeab0; display: grid; place-items: center; padding: 0; z-index: 2; box-shadow: 0 1px 3px #0008; }
+  #modal .mn svg { width: 18px; height: 18px; }
+  #modal .mx + .mn { right: 50px; }
+  body:not(.wide) #mapwrap .ntfbtn { top: 358px; animation: ntfp 1.6s ease-in-out infinite; }
+  body:not(.wide) #mapwrap .ntfbtn[hidden] { display: none; }
+  @keyframes ntfp { 0%, 100% { box-shadow: 0 0 0 0 #ffcf5a00; } 50% { box-shadow: 0 0 0 5px #ffcf5a88; } }
+}
 </style>
 </head>
 <body>
@@ -2974,6 +2986,7 @@ img.gi.rd { border-radius: 50%; filter: drop-shadow(0 1px 1.5px #3a1f06aa); }
   <button class="mbtn xbtn" data-a="trade" aria-label="Trao đổi"><img id="xico" alt=""><span>Trao đổi</span></button>
   <button class="mbtn dipbtn" data-a="page" data-v="diplo" aria-label="Ngoại giao"><img id="dpico" alt=""><span>Ngoại giao</span><i id="dpn" hidden></i></button>
   <button class="mbtn apbtn2" data-a="autoplay" aria-label="Tự chơi"><img id="apico" alt=""><span>Tự chơi</span></button>
+  <button class="mbtn ntfbtn" id="ntfbtn" data-a="modal-max" aria-label="Thông báo" hidden><img src='data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff2b0%22/%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23f0bf45%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239c6414%22/%3E%3C/linearGradient%3E%3CradialGradient%20id%3D%22r%22%20cx%3D%22.5%22%20cy%3D%22.38%22%20r%3D%22.65%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23e2412c%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235c0b06%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2227%22%20fill%3D%22url%28%23r%29%22%20stroke%3D%22url%28%23g%29%22%20stroke-width%3D%224%22/%3E%3Cpath%20d%3D%22M27.5%2014%20h9%20l-2%2024%20h-5%20z%22%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%235a3404%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2246%22%20r%3D%224.6%22%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%235a3404%22%20stroke-width%3D%221.5%22/%3E%3C/svg%3E' alt=""><span>Thông báo</span></button>
   <div class="zoom"><button data-a="zoom-in" aria-label="Phóng to">＋<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="#fff0c9" stroke-width="3" stroke-linecap="round"/></svg></button><button data-a="zoom-out" aria-label="Thu nhỏ">－<svg viewBox="0 0 24 24"><path d="M5 12h14" stroke="#fff0c9" stroke-width="3" stroke-linecap="round"/></svg></button><button data-a="recenter" aria-label="Về thủ phủ">◎<svg viewBox="0 0 24 24"><path d="M5 20V9l7-5 7 5v11M9.5 20v-6h5v6" fill="none" stroke="#fff0c9" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg></button></div>
   <div id="layers"></div>
   <div id="qcity" hidden></div>
@@ -8993,6 +9006,8 @@ function onClick(e) {
     case 'assign': if (!v) break; A.asg = null; openAssign(v, b.dataset.t || null); break;
     case 'asg-nav': A.asg = null; openAssign(v); break;
     case 'asg-no': toast(v); break;
+    case 'modal-min': modalMin(); break;
+    case 'modal-max': modalMax(); break;
     case 'asg-pick': if (PHONE() && v !== 'persuade') { A.asg.type = v; A.asgChain = true; confirmAssign(); break; } if (A.asg.type === v && v !== 'persuade') { confirmAssign(); break; } A.asg.type = v; if (v === 'persuade') { A.atkSel = null; openTargets(A.asg.oid, v); } else openAssign(A.asg.oid, v); break;
     case 'asg-ok': confirmAssign(); break;
     case 'back-asg': openAssign(v, A.asg?.type); break;
@@ -9184,12 +9199,23 @@ function modal(html) {
   m.innerHTML = `<div class="box paper">${html}</div>`; m.hidden = false;
   if (PHONE() && m.querySelector('.box > .ribbon') && m.querySelector('[data-a=close]')) m.querySelector('.box > .ribbon').insertAdjacentHTML('beforeend', '<button class="mx" data-a="close" aria-label="Đóng">✕</button>');
   if (fresh) { m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); }
+  ntfHide(); queueMicrotask(minBtn);
 }
-function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; $('#modal').classList.remove('campaign-mode', 'cc2', 'tau', 'asg2'); }
+// v0.95: notification popups (monthly report, envoys, recommendations, battle and duel results) get a minimise button
+function minBtn() {
+  const m = $('#modal'); if (!PHONE() || m.hidden || m.querySelector('.mn')) return;
+  if (!(m.classList.contains('tau') || m.querySelector('[data-a=offer], .battle, .report, .du-res'))) return;
+  const hd = m.querySelector('.box > .tz-h, .box > .ribbon'); if (!hd) return;
+  hd.insertAdjacentHTML('beforeend', '<button class="mn" data-a="modal-min" aria-label="Thu nhỏ"><svg viewBox="0 0 24 24"><path d="M6 12h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>');
+}
+function ntfHide() { const b = document.getElementById('ntfbtn'); if (b) b.hidden = true; }
+function modalMin() { const m = $('#modal'); m.hidden = true; const b = document.getElementById('ntfbtn'); if (b) b.hidden = false; }
+function modalMax() { const m = $('#modal'); ntfHide(); if (m.innerHTML) { m.hidden = false; m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); } }
+function closeModal() { ntfHide(); $('#modal').hidden = true; $('#modal').innerHTML = ''; $('#modal').classList.remove('campaign-mode', 'cc2', 'tau', 'asg2'); }
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.classList.toggle('pg', PHONE() && !$('#sheet').hidden); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '0.94';
+const GAME_VER = '0.95';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
