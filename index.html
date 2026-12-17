@@ -3818,6 +3818,7 @@ function worldMonth(D, st, say) {
   aiDiplomacy(D, st, say);
   prisonMonth(D, st, say);
   itemsCheck(st, true);
+  strayFix(D, st, say);
 }
 
 // ---------- computer factions propose truces/alliances to their neighbours ----------
@@ -4233,8 +4234,10 @@ function resolveTask(D, st, oid) {
         const wasCaptive = x.st === 'captive';
         if (wasCaptive) { delete x.heldBy; delete x.capT; delete x.ransomAt; delete x.escAt; st.offers = (st.offers || []).filter(q => q.oid !== x.id); }
         x.st = 'active'; x.fac = o.fac; x.loy = Math.min(100, B.loyalty.persuadedStart + (TE.newLoy || 0)); x.known = []; x.cd = {};
-        if (wasCaptive) { msg = `${who} thuyết phục được tù binh ${name(D, x.id)} quy hàng`; break; }
-        msg = `${who} thuyết phục được ${name(D, x.id)} gia nhập`;
+        if (wasCaptive) { if (st.cities[x.city]?.owner !== o.fac) x.city = o.city; msg = `${who} thuyết phục được tù binh ${name(D, x.id)} quy hàng`; break; }
+        const away = st.cities[x.city]?.owner !== o.fac;
+        if (away) x.city = o.city;
+        msg = `${who} thuyết phục được ${name(D, x.id)} gia nhập${away ? `, về ${cname(D, o.city)}` : ''}`;
       } else {
         if (spec.cooldownTurns) x.cd[o.fac] = st.turn + spec.cooldownTurns;
         msg = `${who} thuyết phục ${name(D, x.id)} thất bại`;
@@ -8839,7 +8842,20 @@ function initSheetDrag() {
 }
 // screen spot left free by the city sheet (bottom sheet on phones, right panel on wide screens)
 const sheetFy = () => (window.innerWidth < 900 ? [0.5, Math.max(0.15, (1 - SNAPS[A.snap ?? 1]) / 2)] : [(window.innerWidth - 440) / 2 / window.innerWidth, 0.5]);
+// v0.87: officers of a faction must stand in its own cities (old saves had recruits stuck in neutral or enemy cities)
+function strayFix(D, st, say) {
+  const own = {};
+  for (const c of Object.values(st.cities)) if (c.owner) (own[c.owner] = own[c.owner] || []).push(c.key);
+  for (const x of Object.values(st.officers)) {
+    if (x.st !== 'active' || !x.fac || st.cities[x.city]?.owner === x.fac || !own[x.fac]) continue;
+    const [px, py] = D.cities[x.city]?.pos || [0, 0];
+    const to = own[x.fac].slice().sort((a, b) => Math.hypot(D.cities[a].pos[0] - px, D.cities[a].pos[1] - py) - Math.hypot(D.cities[b].pos[0] - px, D.cities[b].pos[1] - py))[0];
+    x.city = to; if (x.task && !x.task.done) x.task = null;
+    if (say) say(x.fac, `${D.officers[x.id].n} về ${D.cities[to].name.vi}`);
+  }
+}
 function startGame(st) {
+  strayFix(A.D, st);
   facColorsSt(st);
   if (A.D.balance.tech) techMigrate(A.D, st);
   itemsInit(st);
@@ -9073,7 +9089,7 @@ function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; $
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.classList.toggle('pg', PHONE() && !$('#sheet').hidden); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '0.87';
+const GAME_VER = '0.88';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
