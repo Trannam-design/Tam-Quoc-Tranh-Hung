@@ -8382,7 +8382,7 @@ function doAttackNow() {
   if (!r.ok) { toast(r.reason); return; }
   itemsCheck(st);
   A.atk = null;
-  if (PHONE() && A.sheet?.kind === 'city' && !officersIn(st, A.sheet.key, st.player).some(x => !x.task)) { A.sheet = null; A.sheetBack = null; }   // v0.92
+  sheetDone();
   const L = st.lastBattle || {};
   st.log.push(`${st.year}/${st.month}: ${r.text}`);
   saveGame(st, 'auto');
@@ -8464,6 +8464,15 @@ function showIdleList() {
   modal(h + `</div><div class="actions"><button class="parch-btn" data-a="close">Đóng</button></div>`);
 }
 
+// v0.92 (Nam): phone city sheet with no idle officer left → back to the main map
+function sheetDone() {
+  const st = A.st;
+  if (!PHONE() || !st || !A.sheet) return false;
+  if (A.sheet.kind === 'city') { if (officersIn(st, A.sheet.key, st.player).some(x => !x.task)) return false; }
+  else if (A.sheet.kind === 'officers') { if (Object.values(st.officers).some(x => x.st === 'active' && x.fac === st.player && !x.task)) return false; }
+  else return false;
+  A.sheet = null; A.sheetBack = null; A.asgChain = false; return true;
+}
 function doAssign(oid, t) {
   const r = assignTask(A.D, A.st, oid, t);
   if (!r.ok) { toast(r.reason); return; }
@@ -8478,7 +8487,7 @@ function doAssign(oid, t) {
   A.selOff = next ? next.id : oid;
   if (A.sheet) A.sheet.keepScroll = true;
   // v0.92 (Nam): the city has no idle officer left → back to the main map
-  if (!next && PHONE() && A.sheet?.kind === 'city') { A.sheet = null; A.sheetBack = null; A.asgChain = false; }
+  if (!next) sheetDone();
   draw();
   const chain = A.asgChain; A.asgChain = false;
   if (chain && PHONE() && next && !A.st.over) openAssign2(next.id);
@@ -9029,14 +9038,14 @@ function onClick(e) {
     case 'cl-go': {
       let n = 0; const to = A.cl.to;
       for (const id of A.cl.ids) if (assignTask(D, st, id, { type: 'move', target: to }).ok) n++;
-      toast(`${n} tướng sẽ đến ${D.cities[to].name.vi} khi hết lượt`); A.cl = null; closeModal(); draw(); break;
+      toast(`${n} tướng sẽ đến ${D.cities[to].name.vi} khi hết lượt`); A.cl = null; closeModal(); sheetDone(); draw(); break;
     }
     case 'mv-to': A.mv.to = v; openMove(A.mv.from); break;
     case 'mv-all': A.mv.ids = officersIn(st, A.mv.from, st.player).filter(o => !o.task).map(o => o.id); openMove(A.mv.from); break;
     case 'mv-go': {
       let n = 0;
       for (const id of A.mv.ids) if (assignTask(D, st, id, { type: 'move', target: A.mv.to }).ok) n++;
-      toast(`${n} tướng sẽ đến ${D.cities[A.mv.to].name.vi} khi hết lượt`); A.mv = null; closeModal(); draw(); break;
+      toast(`${n} tướng sẽ đến ${D.cities[A.mv.to].name.vi} khi hết lượt`); A.mv = null; closeModal(); sheetDone(); draw(); break;
     }
     case 'atk-sel': { A.atkSel = b.dataset.g; for (const x of document.querySelectorAll('.opt.on')) x.classList.remove('on'); b.classList.add('on');
       const trp = document.getElementById('trp'); const fc = document.getElementById('fc'); fc.innerHTML = battleHtml(v, A.atkSel, trp ? +trp.value : 0); document.getElementById('atkgo').disabled = false;
@@ -9163,7 +9172,7 @@ function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; $
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.classList.toggle('pg', PHONE() && !$('#sheet').hidden); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '0.92';
+const GAME_VER = '0.93';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
