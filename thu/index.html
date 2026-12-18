@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#3a0f0a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Tam quốc tranh hùng</title>
 <meta name="claude:search" content="Game chiến lược Tam quốc theo lượt, chơi một mình trên điện thoại hoặc máy tính. Người chơi chọn một thế lực năm 190, giao việc cho các tướng để phát triển thành, tuyển quân và đánh chiếm 47 thành trên bản đồ Trung Hoa vẽ tay. Giao diện gỗ sơn đỏ và giấy cũ, kiểu game mobile chiến thuật.">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Tam Quốc">
 <style>
 /* v0.3 theme: red lacquered wood + old paper (own design) */
@@ -3170,6 +3170,16 @@ html, body { top: var(--vsh); }
 html.ios26 { --sab: 0px; }
 @media (max-width: 899px) {
   #title .tver { left: max(18px, env(safe-area-inset-left)); right: auto; bottom: calc(var(--sab, env(safe-area-inset-bottom)) + 16px) !important; text-align: left; margin: 0; display: block !important; }
+}
+
+/* ===== v1.05 ===== */
+@media (max-width: 899px) {
+  body:not(.wide) #mapwrap .dgbtn, body:not(.wide) #mapwrap .lybtn, body:not(.wide) #mapwrap .mbtn { left: 13px; }
+  body:not(.wide) #mapwrap .zoom { right: 13px; }
+  body:not(.wide) #bottom { padding-left: 14px !important; padding-right: 14px !important; }
+  body:not(.wide) #top { padding-left: 8px !important; padding-right: 8px !important; }
+  #modal.cc2 .box { padding-left: 10px !important; padding-right: 10px !important; }
+  html.opq #gframe .gl { border-top-left-radius: 14px; border-top-right-radius: 14px; }
 }
 </style>
 </head>
@@ -6566,14 +6576,16 @@ async function boot() {
     const sa = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
     const sh = window.innerWidth < window.innerHeight ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
     const short = !!(sa && PHONE() && sh - window.innerHeight >= 20 && sh - window.innerHeight < 140);
-    document.documentElement.classList.toggle('ios26', short);
     document.documentElement.style.setProperty('--appH', h + 'px');
     const sv = false;
     document.body.classList.toggle('shortvp', sv);
     let pr = document.getElementById('saprobe');
     if (!pr) { pr = document.createElement('div'); pr.id = 'saprobe'; pr.style.cssText = 'position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)'; document.body.appendChild(pr); }
-    document.body.classList.toggle('sbx', !!(sa && PHONE()));
-    const cs = getComputedStyle(pr), use = h - (parseFloat(cs.paddingTop) || 0) - (sv || short ? 0 : parseFloat(cs.paddingBottom) || 0) - (sa && PHONE() ? 34 : 0);
+    const stp = parseFloat(getComputedStyle(pr).paddingTop) || 0, tr = !!(sa && PHONE() && stp > 20);
+    document.body.classList.toggle('sbx', tr);
+    document.documentElement.classList.toggle('ios26', short && tr);
+    document.documentElement.classList.toggle('opq', !!(sa && PHONE() && !tr));
+    const cs = getComputedStyle(pr), use = h - (parseFloat(cs.paddingTop) || 0) - (sv || (short && tr) ? 0 : parseFloat(cs.paddingBottom) || 0) - (tr ? 34 : 0);
     document.body.classList.toggle('vpS', PHONE() && use < 860);
     document.body.classList.toggle('vpXS', PHONE() && use < 760);
   };
@@ -9501,7 +9513,7 @@ function closeModal() { ntfHide(); $('#modal').hidden = true; $('#modal').innerH
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.classList.toggle('pg', PHONE() && !$('#sheet').hidden); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '1.04';
+const GAME_VER = '1.05';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
