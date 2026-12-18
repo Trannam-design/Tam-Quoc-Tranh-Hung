@@ -2,7 +2,7 @@
 from PIL import Image, ImageFilter
 import numpy as np
 from collections import deque
-def cutout(im, box, bgtest, pad=0):
+def cutout(im, box, bgtest, pad=0, keep_size=False):
     c = im.crop(box).convert('RGB'); a = np.asarray(c).astype(int); H, W = a.shape[:2]
     bg = bgtest(a)
     seen = np.zeros((H, W), bool); q = deque()
@@ -19,7 +19,7 @@ def cutout(im, box, bgtest, pad=0):
             if 0 <= ny < H and 0 <= nx < W and bg[ny, nx] and not seen[ny, nx]: seen[ny, nx] = 1; q.append((ny, nx))
     al = Image.fromarray(((~seen) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
     out = c.convert('RGBA'); out.putalpha(al)
-    return out.crop(out.getbbox())
+    return out if keep_size else out.crop(out.getbbox())
 def dark_bg(a):  # artboard's dark brown backdrop: not gold, fairly dark or greyish
     L = a.mean(2); sat = a.max(2) - a.min(2)
     gold = (a[..., 0] > 150) & (a[..., 1] > 95) & (a[..., 0] - a[..., 2] > 55)
