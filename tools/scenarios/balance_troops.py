@@ -24,7 +24,10 @@ for a, b in D['cities']['roads']:
     adj.setdefault(a, set()).add(b); adj.setdefault(b, set()).add(a)
 up = D['balance']['economy']['upkeepFoodPer1000']
 r100 = lambda x: int(round(x / 100) * 100)
+import os
+ONLY = os.environ.get('SCEN_IDS')
 for sid, S in D['scenarios'].items():
+    if ONLY and sid not in ONLY.split(','): continue
     cs = S['cityState']
     own = {c: f['id'] for f in S['factions'] for c in f['cities']}
     base = {c: cs[c]['troops'] for c in cs}

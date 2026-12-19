@@ -6,7 +6,9 @@ import json, sys, re
 
 src, sdir, dst = sys.argv[1:4]
 s = open(src, encoding='utf-8').read()
-IDS = ['S184', 'S200', 'S208', 'S219', 'S221', 'S225', 'S228']
+import os
+IDS = os.environ.get('SCEN_IDS', 'S184,S200,S208,S219,S221,S225,S228').split(',')
+IDRX = '(?:' + '|'.join(IDS) + ')'
 SC = {i: json.load(open(f'{sdir}/{i}.json', encoding='utf-8')) for i in IDS}
 
 # 1. scenario data next to S190 (both copies of the data blob, if any); earlier copies are removed first
@@ -44,9 +46,9 @@ s, nv = re.subn(r'("scenarioId":"S190","name":\{"vi":")Quần hùng thảo Đổ
 SET = {'tao': 'tao', 'nguy': 'tao', 'luu': 'luu', 'thuc': 'luu', 'ton': 'ton', 'ngo': 'ton', 'vien': 'vien',
        'bieu': 'bieu', 'chuong': 'yen', 'lo': 'lo', 'ma': 'ma', 'han': 'toai', 'cong': 'do',
        'tien': 'kn', 'huyen': 'kn', 'toan': 'kn', 'do': 'kn', 'man': 'chung',
-       'trieu': 'chung', 'hc': 'chung', 'yen': 'yen', 'kien': 'ton', 'dinh': 'qd', 'dong': 'dong', 'toai': 'toai', 'mao': 'gd'}
+       'trieu': 'chung', 'hc': 'chung', 'hatien': 'chung', 'dong': 'dong', 'ngu': 'ngu', 'khiem': 'khiem', 'yen': 'yen', 'kien': 'ton', 'dinh': 'qd', 'dong': 'dong', 'toai': 'toai', 'mao': 'gd'}
 fs = {f['id']: SET[f['id'].split('_', 1)[1]] for i in IDS for f in SC[i]['factions']}
-s = re.sub(r'"S(?!190)\d{3}_[a-z]+":"[a-z_]+",', '', s)
+s = re.sub(r'"' + IDRX + r'_[a-z]+":"[a-z_]+",', '', s)
 m = re.search(r'"factionSet":\{', s)
 assert m
 s = s[:m.end()] + ','.join(f'"{k}":"{v}"' for k, v in fs.items()) + ',' + s[m.end():]
@@ -69,7 +71,7 @@ def lab(h):
     t = lambda v: v ** (1 / 3) if v > .008856 else 7.787 * v + 16 / 116
     return (116 * t(Y) - 16, 500 * (t(X) - t(Y)), 200 * (t(Y) - t(Z)))
 dist = lambda a, b: math.dist(lab(P[a]), lab(P[b]))
-FIX = {'tao': 'blue', 'nguy': 'blue', 'luu': 'green', 'thuc': 'green', 'ton': 'red', 'ngo': 'red', 'vien': 'gold', 'kien': 'red', 'hc': 'gold', 'trieu': 'blue'}
+FIX = {'tao': 'blue', 'nguy': 'blue', 'luu': 'green', 'thuc': 'green', 'ton': 'red', 'ngo': 'red', 'vien': 'gold', 'kien': 'red', 'hc': 'gold', 'trieu': 'blue', 'hatien': 'blue'}
 fc = {}
 for sid in IDS:
     S = SC[sid]
@@ -92,7 +94,7 @@ for sid in IDS:
         asg[f] = best[1]
     for f in names: fc[f] = P[asg[f]]
     print(sid, {f: asg[f] for f in names})
-s = re.sub(r'"S(?!190)\d{3}_[a-z]+": "#[0-9a-f]+", ', '', s)
+s = re.sub(r'"' + IDRX + r'_[a-z]+": "#[0-9a-f]+", ', '', s)
 m = re.search(r'const FAC_COL = \{', s)
 assert m
 s = s[:m.end()] + ', '.join(f'"{k}": "{v}"' for k, v in fc.items()) + ', ' + s[m.end():]

@@ -308,3 +308,61 @@ REL = {
     'S225': [('thuc', 'man', 'foe'), ('thuc', 'ngo', 'ally'), ('thuc', 'nguy', 'foe'), ('ngo', 'nguy', 'foe')],
     'S228': [('thuc', 'nguy', 'foe'), ('ngo', 'nguy', 'foe'), ('thuc', 'ngo', 'ally'), ('cong', 'nguy', 'friend')],
 }
+
+SCEN['S189'] = {
+    'name': 'Hà Tiến loạn kinh', 'start': (189, 5), 'base': 'S184',
+    'desc': ('Tháng tư năm Trung Bình thứ sáu, Linh Đế băng. Đại tướng quân Hà Tiến lập cháu là Lưu Biện, nắm cả triều đình, '
+             'cùng Viên Thiệu mưu diệt Thập thường thị, ngầm gọi quân các trấn về kinh: Đổng Trác từ Lương Châu, Đinh Nguyên từ '
+             'Tịnh Châu. Lạc Dương như nồi nước sôi. Ai sẽ vào kinh trước, nắm lấy Thiên tử?'),
+    'factions': [
+        {'key': 'hatien', 'name': 'Hà Tiến', 'ruler': 'Hà Tiến', 'capital': 'luoyang', 'color': C['tao'],
+         'cities': ['luoyang', 'changan', 'chenliu']},
+        {'key': 'dong', 'name': 'Đổng Trác', 'ruler': 'Đổng Trác', 'capital': 'anding', 'cities': ['anding', 'tianshui']},
+        {'key': 'dinh', 'name': 'Đinh Nguyên', 'ruler': 'Đinh Nguyên', 'capital': 'jinyang', 'cities': ['jinyang']},
+        {'key': 'toai', 'name': 'Hàn Toại', 'ruler': 'Hàn Toại', 'capital': 'jincheng', 'color': C['han'], 'cities': ['jincheng', 'wuwei']},
+        {'key': 'ngu', 'name': 'Lưu Ngu', 'ruler': 'Lưu Ngu', 'capital': 'ji', 'cities': ['ji']},
+        {'key': 'toan', 'name': 'Công Tôn Toản', 'ruler': 'Công Tôn Toản', 'capital': 'beiping', 'cities': ['beiping']},
+        {'key': 'cong', 'name': 'Công Tôn Độ', 'ruler': 'Công Tôn Độ', 'capital': 'xiangping', 'color': C['cong'], 'cities': ['xiangping']},
+        {'key': 'yen', 'name': 'Lưu Yên', 'ruler': 'Lưu Yên', 'capital': 'chengdu', 'color': C['chuong'], 'cities': ['chengdu', 'zitong', 'jiangzhou']},
+        {'key': 'kien', 'name': 'Tôn Kiên', 'ruler': 'Tôn Kiên', 'capital': 'changsha', 'color': C['ton'], 'cities': ['changsha']},
+        {'key': 'khiem', 'name': 'Đào Khiêm', 'ruler': 'Đào Khiêm', 'capital': 'xiapi', 'cities': ['xiapi']},
+    ],
+    'cityMul': {'luoyang': 1.5, 'anding': 3.0, 'tianshui': 2.0, 'jinyang': 1.5},
+    'officers': {
+        # He Jin's party in the capital
+        'Hà Tiến': ('hatien', 'luoyang'), 'Viên Thiệu': ('hatien', 'luoyang'), 'Viên Thuật': ('hatien', 'luoyang'),
+        'Tào Tháo': ('hatien', 'luoyang'), 'Phùng Kỷ': ('hatien', 'luoyang'), 'Hứa Du': ('hatien', 'luoyang'),
+        'Tuân Du': ('hatien', 'luoyang'), 'Lư Thực': ('hatien', 'luoyang'), 'Vương Doãn': ('hatien', 'luoyang'),
+        'Chu Tuấn': ('hatien', 'luoyang'), 'Bào Tín': ('hatien', 'chenliu'), 'Vương Khuông': ('hatien', 'chenliu'),
+        'Trương Mạc': ('hatien', 'chenliu'), 'Kiều Mạo': ('hatien', 'chenliu'), 'Hoàng Phủ Tung': ('hatien', 'changan'),
+        'Thuần Vu Quỳnh': ('hatien', 'luoyang'), 'Lưu Biểu': ('hatien', 'luoyang'), 'Hàn Phức': ('hatien', 'luoyang'),
+        'Lưu Đái': ('hatien', 'luoyang'), 'Khổng Trụ': ('hatien', 'luoyang'),
+        # Dong Zhuo's Liang army
+        'Đổng Trác': ('dong', 'anding'), 'Đổng Mân': ('dong', 'anding'), 'Lý Thôi': ('dong', 'anding'),
+        'Quách Dĩ': ('dong', 'anding'), 'Ngưu Phụ': ('dong', 'anding'), 'Lý Nho': ('dong', 'anding'),
+        'Phàn Trù': ('dong', 'tianshui'), 'Trương Tế': ('dong', 'tianshui'), 'Hoa Hùng': ('dong', 'anding'),
+        'Từ Vinh': ('dong', 'anding'), 'Hồ Chẩn': ('dong', 'tianshui'), 'Trương Tú': ('dong', 'tianshui'),
+        'Giả Hủ': ('dong', 'anding'),
+        # Ding Yuan in Bing province
+        'Đinh Nguyên': ('dinh', 'jinyang'), 'Lữ Bố': ('dinh', 'jinyang'), 'Trương Liêu': ('dinh', 'jinyang'),
+        'Cao Thuận': ('dinh', 'jinyang'), 'Trương Dương': ('dinh', 'jinyang'), 'Hầu Thành': ('dinh', 'jinyang'),
+        'Tống Hiến': ('dinh', 'jinyang'), 'Ngụy Tục': ('dinh', 'jinyang'),
+        # Liang rebels: Han Sui with Ma Teng (allied since 187)
+        'Hàn Toại': ('toai', 'jincheng'), 'Diêm Hành': ('toai', 'jincheng'), 'Mã Đằng': ('toai', 'wuwei'),
+        'Bàng Đức': ('toai', 'wuwei'), 'Thành Công Anh': ('toai', 'jincheng'),
+        'Lưu Ngu': ('ngu', 'ji'), 'Lưu Hòa': ('ngu', 'ji'), 'Điền Trù': ('ngu', 'ji'),
+        'Công Tôn Toản': ('toan', 'beiping'), 'Lưu Bị': ('free', 'beiping'), 'Quan Vũ': ('free', 'beiping'),
+        'Trương Phi': ('free', 'beiping'), 'Giản Ung': ('free', 'beiping'),
+        'Công Tôn Độ': ('cong', 'xiangping'), 'Công Tôn Cung': ('cong', 'xiangping'), 'Công Tôn Khang': ('cong', 'xiangping'),
+        'Lưu Yên': ('yen', 'chengdu'), 'Lưu Chương': ('yen', 'chengdu'), 'Ngô Ý': ('yen', 'chengdu'),
+        'Ngô Ban': ('yen', 'chengdu'), 'Nghiêm Nhan': ('yen', 'jiangzhou'), 'Trương Nhậm': ('yen', 'zitong'),
+        'Hoàng Quyền': ('yen', 'zitong'),
+        'Tôn Kiên': ('kien', 'changsha'), 'Trình Phổ': ('kien', 'changsha'), 'Hoàng Cái': ('kien', 'changsha'),
+        'Hàn Đương': ('kien', 'changsha'), 'Tổ Mậu': ('kien', 'changsha'), 'Chu Trị': ('kien', 'changsha'),
+        'Tôn Bôn': ('kien', 'changsha'),
+        'Đào Khiêm': ('khiem', 'xiapi'), 'Mi Trúc': ('khiem', 'xiapi'),
+        'Trần Khuê': ('khiem', 'xiapi'), 'Trần Đăng': ('khiem', 'xiapi'), 'Tang Bá': ('khiem', 'xiapi'),
+    },
+}
+REL['S189'] = [('hatien', 'dong', 'tense'), ('hatien', 'dinh', 'friend'), ('dong', 'dinh', 'foe'), ('hatien', 'toai', 'foe'),
+               ('dong', 'toai', 'foe'), ('ngu', 'toan', 'tense'), ('hatien', 'kien', 'friend')]

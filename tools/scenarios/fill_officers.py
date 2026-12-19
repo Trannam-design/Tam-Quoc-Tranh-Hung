@@ -23,6 +23,7 @@ HOME = {
     '王肱': 'puyang', '万潜': 'puyang', '许钦': 'xuchang',
     '公孙范': 'beiping', '公孙越': 'beiping', '严纲': 'beiping', '田楷': 'beiping', '关靖': 'beiping',
     '邹丹': 'beiping', '单经': 'beiping',
+    '何苗': 'luoyang', '吴匡': 'luoyang', '陈琳': 'luoyang', '郑泰': 'luoyang', '何颙': 'luoyang', '伍琼': 'luoyang',
     '桓阶': 'changsha', '张怿': 'changsha', '刘磐': 'changsha',
 }
 # scenario -> faction id -> [(officer zh name, city)]
@@ -44,6 +45,10 @@ ADD = {
     'S219': {'S219_cong': [('阳仪', 'xiangping'), ('公孙模', 'xiangping'), ('贾范', 'xiangping')]},
     'S221': {'S221_cong': [('阳仪', 'xiangping'), ('公孙模', 'xiangping'), ('贾范', 'xiangping')]},
     'S225': {'S225_cong': [('阳仪', 'xiangping'), ('公孙模', 'xiangping'), ('贾范', 'xiangping')]},
+    'S189': {'S189_ngu': [('鲜于辅', 'ji'), ('魏攸', 'ji'), ('齐周', 'ji')],
+             'S189_cong': [('柳毅', 'xiangping'), ('阳仪', 'xiangping')],
+             'S189_hatien': [('何苗', 'luoyang'), ('吴匡', 'luoyang'), ('陈琳', 'luoyang'), ('郑泰', 'luoyang'),
+                           ('何颙', 'luoyang'), ('伍琼', 'luoyang')]},
     'S228': {'S228_cong': [('阳仪', 'xiangping'), ('公孙模', 'xiangping'), ('贾范', 'xiangping')]},
 }
 DROP = json.loads(sys.argv[4]) if len(sys.argv) > 4 else []   # faction ids to remove
@@ -57,13 +62,17 @@ k = 'window.__TQ_DATA__='; i0 = s.index(k) + len(k)
 Dt, end = dec.raw_decode(s[i0:])
 offs = Dt['officers']['officers']
 G = {o['id']: o for o in offs}
+# years fixed to history where the source guessed: Trịnh Thái died 192 aged 41; Ngũ Quỳnh killed by Đổng Trác 190;
+# Hà Ngung died in prison about 190
+YEARFIX = {'郑泰': (151, 192), '伍琼': (None, 190), '何颙': (None, 190)}
 added = []
 for zh in sorted(HOME):
     oid = BYZH[zh]
     if oid in G: continue
     o = F[oid]
     st = o['stats']
-    rec = {'id': oid, 'n': o['name']['vi'], 'zh': zh, 'f': 1 if o['gender'] == 'female' else 0, 'b': o['born'], 'd': o['died'],
+    b, d = YEARFIX.get(zh, (None, None))
+    rec = {'id': oid, 'n': o['name']['vi'], 'zh': zh, 'f': 1 if o['gender'] == 'female' else 0, 'b': b or o['born'], 'd': d or o['died'],
            'de': o['debut'], 's': [st['CMD'], st['STR'], st['INT'], st['GOV'], st['CHA']], 'r': [],
            'bg': {0: 0, 1: 1, 2: 2, 3: 2, 4: 4}.get(o['codes']['identity'], 2)}
     offs.append(rec); G[oid] = rec; added.append(rec['n'])
