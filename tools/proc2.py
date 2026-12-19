@@ -12,7 +12,7 @@ def ok(path):
     try: Image.open(path).convert('RGB'); return True
     except Exception: bad.append(path); return False
 for r in d['items']:
-    if '/TamQuoc_' in r['path']: continue   # the separate women set waits for Nam's answer
+    if '/TamQuoc_' in r['path'] and not os.environ.get('WOMEN'): continue   # women set: only with WOMEN=1 (Nam OK 06:33)
     if not ok(r['path']): continue
     k = (r['id'], r['k'])
     if k not in best or r['mt'] > best[k]['mt']: best[k] = r
@@ -76,7 +76,7 @@ os.makedirs(out + '/p', exist_ok=True); os.makedirs(out + '/b', exist_ok=True); 
 done = {}
 for (oid, k), r in sorted(best.items()):
     old = oid in has or oid in haveIc
-    if (k == 'i' and oid in haveIc) or (k in 'pb' and k in has.get(oid, '')): rep['kept'] += 1; continue
+    if not os.environ.get('REPLACE') and ((k == 'i' and oid in haveIc) or (k in 'pb' and k in has.get(oid, ''))): rep['kept'] += 1; continue
     im = trim(Image.open(r['path']).convert('RGB'))
     if k != 'i' and im.size[0] / im.size[1] < .6:   # panel squeezed sideways when the sheet was cut: give it back its width
         im = im.resize((round(im.size[1] * 2 / 3), im.size[1]), Image.LANCZOS)
