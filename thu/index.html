@@ -3251,6 +3251,12 @@ svg .tbord .frt { display: none; }
 
 /* v1.25 roster */
 .roster .rrow { cursor: pointer; } .roster .rrow:active { background: #f3e2b4; }
+.ro { position: relative; touch-action: pan-y; }
+.ro.sl { animation: roL .22s ease-out; } .ro.sr { animation: roR .22s ease-out; }
+@keyframes roL { from { transform: translateX(40px); opacity: .3; } } @keyframes roR { from { transform: translateX(-40px); opacity: .3; } }
+.ro-arts { position: relative; }
+.ro-nav { position: absolute; top: calc(50% - 32px); z-index: 2; width: 30px; height: 46px; border: 0; border-radius: 6px; background: #2a160acc; color: #f3d58a; font: 700 26px/1 var(--serif); padding: 0; }
+.ro-nav.p { left: -4px; } .ro-nav.n { right: -4px; }
 #modal.rodm .box { max-height: calc(var(--appH, 100vh) - 40px); overflow-y: auto; }
 .ro-arts { display: flex; gap: 8px; justify-content: center; }
 .ro-f { margin: 0; flex: 1 1 0; max-width: 170px; text-align: center; }
@@ -9605,6 +9611,7 @@ function showRoster() {
   const D = A.D, g = A.ros || (A.ros = { s: 0, q: '' });
   const ids = Object.keys(D.officers).filter(id => D.officers[id]?.s);
   ids.sort((a, b) => D.officers[b].s[g.s] - D.officers[a].s[g.s] || D.officers[a].n.localeCompare(D.officers[b].n, 'vi'));
+  g.ids = ids;
   let h = `<div class="ribbon"><b>Danh sách tướng</b><span>${ids.length} tướng</span></div>`;
   h += `<div class="ros-top"><div class="sort2">${STATS_VI.map((l, i) => `<button class="${g.s === i ? 'on' : ''}" data-a="ros-s" data-v="${i}">${l}${g.s === i ? ' ▾' : ''}</button>`).join('')}</div>
     <input id="rosq" type="search" placeholder="Tìm tên tướng…" value="${esc(g.q)}" autocomplete="off"></div><div class="roster">`;
@@ -9622,21 +9629,35 @@ function showRoster() {
   if (g.y) { const r = document.querySelector('.roster'); if (r) r.scrollTop = g.y; g.y = 0; }
 }
 // v1.28 (Nam): tap an officer in Danh sách tướng = portrait, battle picture, items and skill
-function rosOff(id) {
+function rosList() {
+  const D = A.D, g = A.ros || {}, f = fold((g.q || '').trim());
+  return (g.ids || []).filter(id => !f || fold(D.officers[id].n).includes(f));
+}
+function rosOff(id, dir = 0) {
   const D = A.D, d = D.officers[id], st = A.st, sk = skillOf(D.balance, D, id);
+  const L = rosList(), pos = L.indexOf(id);
   const r = document.querySelector('.roster'); if (A.ros && r) A.ros.y = r.scrollTop;
   const p = artUrl(id, 'p'), b = (ART_HAS[id] || '').includes('b') && d.s[1] >= 50 ? `${ART_BASE}b/${id}.webp${ART_REV[id] ? '?v=' + ART_REV[id] : ''}` : null;
   const pic = (u, cap) => `<figure class="ro-f">${u ? `<span class="ro-i">${portrait(id, 'pt ro-pt')}<img src="${u}" alt="" onerror="this.remove()"></span>` : `<span class="ro-i none">${portrait(id, 'pt ro-pt')}<i>Chưa có tranh</i></span>`}<figcaption>${cap}</figcaption></figure>`;
   const its = (st && st.items ? Object.keys(st.items).filter(k => st.items[k] === id) : ITEMS.filter(x => x.o === id).map(x => x.id)).filter(k => ITEM_BY[k]);
   const itH = its.length ? its.map(k => { const x = ITEM_BY[k]; return `<div class="ro-it"><span class="itc t${x.t}"><img src="${ITEM_IMG[k]}" alt=""></span><b>${esc(x.n)}<small>${esc(x.s || '')} · +${ITEM_PLUS[x.t]} ${ITEM_STATN[x.k] || ''}</small></b></div>`; }).join('')
     : '<p class="ro-no">Không có binh khí hay bảo vật riêng.</p>';
-  let h = `<div class="ribbon"><b>${esc(d.n)}</b><span>${d.b ?? '?'}–${d.d ?? '?'}</span></div><div class="ro">
-    <div class="ro-arts">${pic(p, 'Chân dung')}${pic(b, 'Chiến đấu')}</div>
+  let h = `<div class="ribbon"><b>${esc(d.n)}</b><span>${d.b ?? '?'}–${d.d ?? '?'}${pos >= 0 ? ` · ${pos + 1}/${L.length}` : ''}</span><button class="mx" data-a="roster" aria-label="Về danh sách">✕</button></div><div class="ro${dir ? (dir > 0 ? ' sl' : ' sr') : ''}">
+    <div class="ro-arts">${pos >= 0 && L.length > 1 ? `<button class="ro-nav p" data-a="ros-off" data-v="${L[(pos - 1 + L.length) % L.length]}" data-d="-1" aria-label="Tướng trước">‹</button><button class="ro-nav n" data-a="ros-off" data-v="${L[(pos + 1) % L.length]}" data-d="1" aria-label="Tướng sau">›</button>` : ''}${pic(p, 'Chân dung')}${pic(b, 'Chiến đấu')}</div>
     <div class="ro-st">${ITEM_STATN.map((l, i) => `<div><span>${l}</span><b>${d.s[i]}</b></div>`).join('')}</div>
     <h4 class="ro-h">Kỹ năng</h4>${sk ? `<p class="ro-sk"><b>✦ ${esc(sk.name)}</b>${esc(sk.desc)}</p>` : '<p class="ro-no">Không có kỹ năng đặc biệt.</p>'}
     <h4 class="ro-h">${st ? 'Trang bị đang giữ' : 'Binh khí, bảo vật'}</h4><div class="ro-its">${itH}</div></div>
-    <div class="actions"><button class="parch-btn" data-a="roster">Quay lại</button><button class="parch-btn" data-a="close">Đóng</button></div>`;
+`;   // Nam 23:03: only the ✕ (back to the list), no Quay lại / Đóng
   modal(h); $('#modal').classList.add('rodm');
+  // swipe: left = next officer, right = previous
+  const box = document.querySelector('#modal .ro'); if (!box || pos < 0 || L.length < 2) return;
+  let x0 = null, y0 = 0;
+  box.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });
+  box.addEventListener('touchend', e => {
+    if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const k = dx < 0 ? 1 : -1; rosOff(L[(pos + k + L.length) % L.length], k);
+  });
 }
 function showSlots(mode) {
   let h = `<div class="ribbon"><b>${mode === 'save' ? 'Lưu chiến dịch' : 'Mở bản lưu'}</b><span>${mode === 'save' ? 'chọn ô để ghi' : 'chọn bản lưu'}</span></div>`;
@@ -9891,7 +9912,7 @@ function onClick(e) {
     case 'howto': showHowTo(); break;
     case 'photos': showPhotos(); break;
     case 'roster': showRoster(); break;
-    case 'ros-off': rosOff(v); break;
+    case 'ros-off': rosOff(v, +(b.dataset.d || 0)); break;
     case 'ros-s': A.ros.s = +v; showRoster(); { const r = document.querySelector('.roster'); if (r) r.scrollTop = 0; } break;
     case 'reportpref': prefSet('report', prefGet('report') === 'full' ? 'short' : 'full'); A.sheet.keepScroll = true; draw(); break;
     case 'dispatch': $('#dispatch').hidden = true; A.sheet = { kind: 'log' }; draw(); $('#sheetbody').scrollTop = 0; break;
@@ -9976,7 +9997,7 @@ function closeModal() { ntfHide(); $('#modal').hidden = true; $('#modal').innerH
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.classList.toggle('pg', PHONE() && !$('#sheet').hidden); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '1.29';
+const GAME_VER = '1.30';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
