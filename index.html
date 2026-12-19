@@ -6680,7 +6680,7 @@ function fireFx(cv) {
   const spawn = hot => {
     const big = Math.random() < .75;
     P.push({ x: Math.random() * W, y: H * (1.02 + Math.random() * .06), vx: (Math.random() - .5) * H * .006,
-      vy: -(.5 + Math.random() * .7) * H * .022 * (big ? 1 : 1.5) * (hot > 1 ? 1.15 : 1),
+      vy: -(.4 + Math.random() * .5) * H * .018 * (big ? 1 : 1.5) * (hot > 1 ? 1.15 : 1),
       r: (big ? .16 + Math.random() * .14 : .05) * H, life: 0, max: big ? .55 + Math.random() * .5 : .9 + Math.random() * .6, spark: !big });
   };
   const col = (t, a) => t < .18 ? `rgba(255,210,110,${a})` : t < .42 ? `rgba(255,140,20,${a})` : t < .72 ? `rgba(220,50,0,${a * .8})` : `rgba(110,15,0,${a * .4})`;
@@ -6688,8 +6688,8 @@ function fireFx(cv) {
     if (!cv.isConnected) return;
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     size();
-    const hot = cv.closest('.on') ? 1.5 : 1;
-    for (let i = 0, n = Math.round(60 * hot * dt * 10); i < n; i++) spawn(hot);
+    const hot = cv.closest('.on') ? 1.25 : 1;
+    for (let i = 0, n = Math.round(40 * hot * dt * 10); i < n; i++) spawn(hot);
     g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
     P = P.filter(p => (p.life += dt) < p.max && p.y > -p.r);
     for (const p of P) {
@@ -6699,7 +6699,7 @@ function fireFx(cv) {
       const r = p.r * (1 - t * .65);
       g.save(); g.translate(p.x, p.y); g.scale(.7, 1.45);
       const gr = g.createRadialGradient(0, 0, 0, 0, 0, r);
-      gr.addColorStop(0, col(t, .3 * (1 - t * .7) * hot)); gr.addColorStop(.6, col(Math.min(1, t + .25), .18 * (1 - t))); gr.addColorStop(1, col(1, 0));
+      gr.addColorStop(0, col(t, .2 * (1 - t * .7) * hot)); gr.addColorStop(.6, col(Math.min(1, t + .25), .18 * (1 - t))); gr.addColorStop(1, col(1, 0));
       g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.fill(); g.restore();
     }
     // keep the name readable: fade the fire where the text sits, and towards the top
