@@ -1,6 +1,6 @@
 // Offline cache for Tam Quốc Tranh Hùng. Bump VERSION with every release so phones pick up the new game.
 // v0.41: the game page is fetched network-first (new version as soon as there is signal), cached copy when offline.
-const VERSION = 'tq-v1.30';
+const VERSION = 'tq-v1.31';
 const ART = 'tqart-1';   // v0.86: officer pictures (art/) kept across releases, cache-first
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const PAGE_TIMEOUT = 4000; // weak signal: fall back to the cached game after 4 s
