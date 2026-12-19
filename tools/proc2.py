@@ -4,7 +4,7 @@ import sys, json, os, re, numpy as np, cv2
 from PIL import Image
 mp, html, out = sys.argv[1:4]
 d = json.load(open(mp))
-s = open(html, encoding='utf-8').read()
+s = open(os.environ.get('BASE_HTML') or html, encoding='utf-8').read()
 has = json.loads(re.search(r'const ART_HAS = (\{[^}]*\})', s).group(1))
 haveIc = set(re.findall(r'"(O\d{4})":"data:image', s[s.index('const ART_IC = {'):s.index('const ART_HAS')]))
 best = {}; bad = []
@@ -27,7 +27,7 @@ def face_x(im):
     c, bx = sess.run(None, {inp: x}); pr = c[0, :, 1]; i = pr.argmax()
     if pr[i] < .5: return None
     b = bx[0, i] * np.array([320, 240, 320, 240]) / sc
-    return (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H, (b[2] - b[0]) / W
+    return (b[0] + b[2]) / 2 / W, (b[1] + b[3]) / 2 / H, (b[2] - b[0]) / W, float(pr[i]), b[1] / H
 def seams(prof):
     # bright 1-6px separator lines anywhere -> cut points
     out = []; n = len(prof); i = 0
@@ -80,6 +80,12 @@ for (oid, k), r in sorted(best.items()):
     im = trim(Image.open(r['path']).convert('RGB'))
     if k != 'i' and im.size[0] / im.size[1] < .6:   # panel squeezed sideways when the sheet was cut: give it back its width
         im = im.resize((round(im.size[1] * 2 / 3), im.size[1]), Image.LANCZOS)
+    if k != 'i' and .6 <= im.size[0] / im.size[1] < .75:
+        # some packs squeezed square panels into 2:3; if the face reads better 1.5x wider, use that
+        wide = im.resize((round(im.size[0] * 1.5), im.size[1]), Image.LANCZOS)
+        f0, f1 = face_x(im), face_x(wide)
+        force = os.environ.get('WIDE_PACKS') and re.search(os.environ['WIDE_PACKS'], r['path'])
+        if force or (f1 and (not f0 or f1[3] > f0[3] + .15)): im = wide; rep.setdefault('unsqueezed', []).append(oid + k)
     need = (90, 90) if k == 'i' else (260, 330)
     if im.size[0] < need[0] or im.size[1] < need[1] * (.8 if im.size[0] > im.size[1] else 1): rep.setdefault('small', []).append(f'{oid}{k} {im.size}'); continue
     if k == 'i':
@@ -94,7 +100,7 @@ for (oid, k), r in sorted(best.items()):
             f = face_x(im)
             if k == 'p' and f and f[2] < .16:   # small head in a full-figure picture: zoom in on the upper body
                 W, H = im.size; w = W * min(1, max(.62, f[2] / .2)); h = w * 1.5
-                x = min(max(0, f[0] * W - w / 2), W - w); y = min(max(0, f[1] * H - .24 * h), H - h)
+                x = min(max(0, f[0] * W - w / 2), W - w); y = min(max(0, min(f[1] * H - .3 * h, f[4] * H - .08 * h)), H - h)
                 im = im.crop((int(x), int(y), int(x + w), int(y + h)))
             elif k == 'p' and not f:   # no face found (profile, looking up): these are full figures with the head high, so take the upper middle
                 W, H = im.size; w = W * .72; im = im.crop((int((W - w) / 2), 0, int((W + w) / 2), int(min(H, w * 1.5))))
