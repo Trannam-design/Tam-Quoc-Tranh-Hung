@@ -9,7 +9,7 @@ def norm(t):
 byname = collections.defaultdict(list)
 for i, n in offs.items(): byname[norm(n)].append(i)
 def kind(fn):
-    f = fn.lower()
+    f = unicodedata.normalize('NFD', unicodedata.normalize('NFC', fn).replace('đ', 'd').replace('Đ', 'D')); f = ''.join(c for c in f if unicodedata.category(c) != 'Mn').lower()
     if 'variation' in f or 'ethereal' in f or 'seductive' in f or 'lower' in f or 'higher' in f or 'moderate' in f: return None
     if 'battle' in f or 'chien_dau' in f or 'chiendau' in f: return 'b'
     if 'portrait' in f or 'chân_dung' in unicodedata.normalize('NFC', fn).lower() or 'chan_dung' in f: return 'p'
