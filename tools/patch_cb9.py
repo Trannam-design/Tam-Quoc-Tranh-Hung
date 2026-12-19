@@ -3,8 +3,8 @@
   are kin fight harder: +8% attack power per related pair, at most +20% (attacker only).
 - Kin of the ruler: loyalty aims 10 higher than before (kinBonus 25 -> 35), drifts down at half speed, and unpaid pay,
   hunger, capture and the urge to leave hit them half as hard.
-- Coming of age: a not-yet-debuted officer with a kin or sworn relative serving a faction joins that faction by himself in
-  January of the year he turns 15, in the relative's city (no search or recommendation needed).
+- Coming of age (Nam 21:21: direct line only, brothers may serve rivals): a not-yet-debuted officer whose parent or
+  grandparent serves a faction joins it by himself in January of the year he turns 15, in that relative's city.
 - Growth (each stat at most +10 / -10 from deeds): every 3 battles won -> Thống +1; every 2 duels won -> Võ +1; every
   2 duels lost -> Võ -1; finding talent or intel / bribing (8 points) -> Trí +1; every 10 development tasks -> Chính +1;
   every 4 successful persuasions or embassies -> Uy +1.
@@ -45,6 +45,9 @@ function kinMap(D) {
   return (D._kin = M);
 }
 const kinOf = (D, a, b) => kinMap(D).get(a)?.get(b) || null;
+// parents and grandparents (direct line only)
+function parentsOf(D, id) { const me = D.officers[id], out = new Set((me?.r || []).filter(([t]) => t === 'father' || t === 'mother').map(([, x]) => x)); for (const o of Object.values(D.officers)) if ((o.r || []).some(([t, x]) => t === 'child' && x === id)) out.add(o.id); return [...out].filter(x => D.officers[x]); }
+const ancestorsOf = (D, id) => { const p = parentsOf(D, id); return [...new Set([...p, ...p.flatMap(x => parentsOf(D, x))])]; };
 const isKinR = (D, a, b) => !!kinOf(D, a, b);   // any tie, the spouse too (for the ruler's people)
 // v1.25 (Nam): kin or sworn brothers in one army fight harder
 const BOND = { per: 0.08, max: 0.2 };
@@ -119,10 +122,10 @@ sub("      if (x.loy != null) x.loy = Math.max(0, x.loy - B.loyalty.capturedLoss
 
 # ---------- coming of age: kin join by themselves at 15
 sub("""    if (o.st === 'future' && st.month === 1 && d.de != null && d.de <= st.year) {""",
-"""    // v1.25 (Nam): someone whose kin or sworn brother already serves a faction joins it by himself at 15
+"""    // v1.25 (Nam): a child or grandchild of someone serving a faction joins it by himself at 15 (brothers may serve rivals)
     if (o.st === 'future' && st.month === 1 && d.b != null && st.year >= d.b + 15) {
-      const rels = [...(kinMap(D).get(o.id) || new Map())].filter(([id, t]) => t !== 'spouse' && st.officers[id]?.st === 'active' && st.factions[st.officers[id].fac]?.alive)
-        .map(([id]) => st.officers[id]).sort((p, q) => (st.factions[q.fac].ruler === q.id) - (st.factions[p.fac].ruler === p.id) || (D.officers[q.id].r.some(([t, x]) => t === 'child' && x === o.id)) - (D.officers[p.id].r.some(([t, x]) => t === 'child' && x === o.id)));
+      const rels = ancestorsOf(D, o.id).map(id => st.officers[id]).filter(x => x?.st === 'active' && st.factions[x.fac]?.alive)
+        .sort((p, q) => (st.factions[q.fac].ruler === q.id) - (st.factions[p.fac].ruler === p.id));
       const rl = rels[0];
       if (rl) {
         const f = st.factions[rl.fac], own = st.cities[rl.city]?.owner === f.id ? rl.city : (factionCities(st, f.id).find(c => c.key === f.capital) || factionCities(st, f.id)[0])?.key;
