@@ -1,7 +1,8 @@
 # v1.33: import an officer art set redrawn by ChatGPT to Nam's standard (icon 512², portrait/battle 2:3).
 # Files in a folder, named O####_<Name>_icon.* / O####_<Name>_portrait*.* / O####_<Name>_battle*.*
 # portrait/battle: centre-cropped to 2:3 if needed, resized to 400x600 (no re-framing, the source is already waist-up);
-# icon: re-cut to the old icons' face framing (face ~43% wide, centred), 112px -> ART_IC.
+# icon: re-cut to the old icons' face framing (face ~43% wide, centred), 112px -> ART_IC;
+# if the icon is drawn so close that the head can't fit, the icon is cut from the set's portrait instead.
 # usage: python3 import137.py in.html out.html ver srcdir
 import sys, re, os, json, base64, io
 import numpy as np, onnxruntime as ort
@@ -19,9 +20,12 @@ def tall(path):
         if W / H > 2 / 3: w = H * 2 / 3; im = im.crop((int((W - w) / 2), 0, int((W + w) / 2), H))
         else: h = W * 1.5; im = im.crop((0, 0, W, int(h)))
     return im.resize((400, 600), Image.LANCZOS)
-def icon(path):
+def icon(path, alt=None):
     im = Image.open(path).convert('RGB'); W, H = im.size; x1, y1, x2, y2 = face(im)
-    S = min(W, H, (x2 - x1) / .43); cx = (x1 + x2) / 2; cy = (y1 + y2) / 2
+    S = (x2 - x1) / .43; cx = (x1 + x2) / 2; cy = (y1 + y2) / 2
+    if S > min(W, H) and alt:  # icon drawn too close (v1.34, Trương Giác: top of the hair cut) -> cut it from the same set's portrait
+        return icon(alt)
+    S = min(W, H, S)
     l = min(max(0, cx - S / 2), W - S); t = min(max(0, cy - S * .47), H - S)
     b = io.BytesIO(); im.crop((int(l), int(t), int(l + S), int(t + S))).resize((112, 112), Image.LANCZOS).save(b, 'WEBP', quality=82)
     return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
@@ -38,7 +42,7 @@ ic, has, rev = jget('ART_IC'), jget('ART_HAS'), jget('ART_REV')
 for k, d in sets.items():
     if 'portrait' in d: tall(d['portrait']).save(f'art/p/{k}.webp', quality=82)
     if 'battle' in d: tall(d['battle']).save(f'art/b/{k}.webp', quality=82)
-    if 'icon' in d: ic[k] = icon(d['icon'])
+    if 'icon' in d: ic[k] = icon(d['icon'], d.get('portrait'))
     hv = has.get(k, '') + ('p' if 'portrait' in d else '') + ('b' if 'battle' in d else '')
     has[k] = ''.join(c for c in 'pb' if c in hv); rev[k] = rev.get(k, 1) + 1; print(k, sorted(d))
 jset('ART_IC', ic, separators=(',', ':')); jset('ART_HAS', has); jset('ART_REV', rev)
