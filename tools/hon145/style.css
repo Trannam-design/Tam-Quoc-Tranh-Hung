@@ -1,0 +1,22 @@
+/* v1.45: biographies, ties, Hậu cung */
+.ro-bio { margin: 0; font-size: 13.5px; line-height: 1.42; color: #2e1406; }
+.ro-tr { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; color: #5a3a1e; } .ro-tr b { color: #a3245a; font: 700 13.5px var(--serif); }
+.ro-rel { display: flex; flex-direction: column; gap: 3px; }
+.ro-rel > div { display: flex; gap: 8px; align-items: baseline; } .ro-rel .rb { white-space: nowrap; } .flt2:has([data-v=harem]) button:first-child { flex-grow: 1.4; }
+.ro-rel .k { flex: none; width: 74px; font: 600 12px var(--ui); color: #7d6444; }
+.ro-rel p { margin: 0; line-height: 1.75; } .ro-rel button { border: 1px solid #c9a24f; border-radius: 5px; background: #fffaf0; color: #7a1408; font: 700 13px var(--serif); padding: 3px 7px; margin: 0 1px; }
+.ro-rel i { font-size: 11px; color: #8a6a4a; margin-right: 4px; }
+.oc-more { margin-top: 8px; }
+.or2.wd { height: auto; min-height: 62px; padding: 5px 0; } .or2.wd > .p { padding: 0; background: none; } .or2.wd .t small { font-size: 12.5px; line-height: 1.35; color: #5a3a1e; }
+.or2.wd .rt .mini { min-height: 40px; min-width: 64px; }
+.or2 .fate { color: #a3245a; }
+.hr-top { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; padding: 8px; border: 1.5px solid #c9a24f; border-radius: 8px; background: #fffaf0cc; }
+.hr-top > .pt { width: 64px; height: 64px; flex: none; border-radius: 8px; overflow: hidden; border: 2px solid #b4893d; }
+.hr-top b { display: block; font: 800 19px/1.1 var(--serif); color: #8c1e10; } .hr-top small { font-size: 12.5px; color: #5a3a1e; }
+.hr-top p { margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 4px; } .hr-top i { font: 600 11.5px var(--ui); color: #7a1408; background: #f6dfae; border: 1px solid #d9b468; border-radius: 10px; padding: 1px 7px; }
+.wd-l { max-height: 58vh; overflow-y: auto; }
+.wd-p { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 10px 0 6px; text-align: center; } .wd-p > div { width: 116px; }
+.wd-p .pt { display: block; width: 92px; height: 92px; margin: 0 auto 4px; border: 2px solid #b4893d; border-radius: 10px; overflow: hidden; }
+.wd-p b { display: block; font: 700 16px/1.2 var(--serif); color: #8c1e10; } .wd-p small { font-size: 12px; color: #5a3a1e; } .wd-p > i { font-size: 26px; color: #b8321f; font-style: normal; }
+.wd-e { margin: 6px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.5; color: #2e1406; } .wd-e em { color: #b8321f; font-style: normal; font-weight: 700; }
+#modal.ocm .box { padding-top: 12px; max-height: calc(var(--appH, 100vh) - 40px); }
