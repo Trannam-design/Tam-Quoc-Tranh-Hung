@@ -3276,6 +3276,10 @@ svg .tbord .frt { display: none; }
 .ro-it b { font: 700 13.5px var(--serif); color: #2e1406; display: flex; flex-direction: column; } .ro-it small { font: 500 11px var(--ui); color: #7d6444; }
 #modal.rosm .box { display: flex; flex-direction: column; max-height: calc(var(--appH, 100vh) - 40px); }
 .ros-top { display: flex; flex-direction: column; gap: 6px; padding: 6px 2px; }
+.ros-gq { display: flex; gap: 6px; align-items: center; }
+.ros-gq .sort2 { flex: none; flex-wrap: nowrap; }
+.ros-gq .sort2 small { font-weight: 400; opacity: .75; }
+.ros-gq input { flex: 1; min-width: 0; }
 .ros-top input { width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid #c9a24f; background: #fffaf0; font-size: 16px; }
 .roster { flex: 1 1 auto; overflow-y: auto; min-height: 0; -webkit-overflow-scrolling: touch; }
 .roster .rrow { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-bottom: 1px solid #d9c08a; }
@@ -9609,12 +9613,15 @@ function showMenu() {
 // v1.25 (Nam): the whole officer roster with stats, from the title screen
 function showRoster() {
   const D = A.D, g = A.ros || (A.ros = { s: 0, q: '' });
-  const ids = Object.keys(D.officers).filter(id => D.officers[id]?.s);
+  // v1.40 (Nam): filter by sex (Tất cả / Nam / Nữ)
+  const all = Object.keys(D.officers).filter(id => D.officers[id]?.s), nW = all.filter(id => D.officers[id].f).length;
+  const ids = all.filter(id => !g.gd || (g.gd === 'w') === !!D.officers[id].f);
   ids.sort((a, b) => D.officers[b].s[g.s] - D.officers[a].s[g.s] || D.officers[a].n.localeCompare(D.officers[b].n, 'vi'));
   g.ids = ids;
   let h = `<div class="ribbon"><b>Danh sách tướng</b><span>${ids.length} tướng</span></div>`;
   h += `<div class="ros-top"><div class="sort2">${STATS_VI.map((l, i) => `<button class="${g.s === i ? 'on' : ''}" data-a="ros-s" data-v="${i}">${l}${g.s === i ? ' ▾' : ''}</button>`).join('')}</div>
-    <input id="rosq" type="search" placeholder="Tìm tên tướng…" value="${esc(g.q)}" autocomplete="off"></div><div class="roster">`;
+    <div class="ros-gq"><div class="sort2">${[['', 'Tất cả', all.length], ['m', 'Nam', all.length - nW], ['w', 'Nữ', nW]].map(([k, l, n]) => `<button class="${(g.gd || '') === k ? 'on' : ''}" data-a="ros-g" data-v="${k}">${l} <small>${n}</small></button>`).join('')}</div>
+    <input id="rosq" type="search" placeholder="Tìm tên…" value="${esc(g.q)}" autocomplete="off"></div></div><div class="roster">`;
   for (const id of ids) {
     const d = D.officers[id], sk = skillOf(D.balance, D, id);
     h += `<div class="rrow" data-a="ros-off" data-v="${id}" data-n="${esc(fold(d.n))}">${portrait(id)}<span class="t"><b>${esc(d.n)}${sk ? ` <i class="sk">✦ ${esc(sk.name)}</i>` : ''}</b><small>${d.b ?? '?'}–${d.d ?? '?'}</small>
@@ -9913,6 +9920,7 @@ function onClick(e) {
     case 'photos': showPhotos(); break;
     case 'roster': showRoster(); break;
     case 'ros-off': rosOff(v, +(b.dataset.d || 0)); break;
+    case 'ros-g': A.ros.gd = v || ''; showRoster(); { const r = document.querySelector('.roster'); if (r) r.scrollTop = 0; } break;
     case 'ros-s': A.ros.s = +v; showRoster(); { const r = document.querySelector('.roster'); if (r) r.scrollTop = 0; } break;
     case 'reportpref': prefSet('report', prefGet('report') === 'full' ? 'short' : 'full'); A.sheet.keepScroll = true; draw(); break;
     case 'dispatch': $('#dispatch').hidden = true; A.sheet = { kind: 'log' }; draw(); $('#sheetbody').scrollTop = 0; break;
@@ -9997,7 +10005,7 @@ function closeModal() { ntfHide(); $('#modal').hidden = true; $('#modal').innerH
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.classList.toggle('pg', PHONE() && !$('#sheet').hidden); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '1.39';
+const GAME_VER = '1.40';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
