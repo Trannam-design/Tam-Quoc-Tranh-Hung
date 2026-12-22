@@ -23,7 +23,10 @@ def tall(path):
     return im
 def icon(path, alt=None):
     im = Image.open(path).convert('RGB'); W, H = im.size; f = face(im)
+    sq = abs(W - H) < .1 * max(W, H)
+    if f is None and sq: f = (W * .285, H * .3, W * .715, H * .6)   # square close-up icon: use it whole
     if f is None: return icon(alt) if alt else None
+    if sq and (f[2] - f[0]) / .43 > min(W, H): alt = None
     x1, y1, x2, y2 = f; S = (x2 - x1) / .43; cx = (x1 + x2) / 2; cy = (y1 + y2) / 2
     if S > min(W, H) and alt: return icon(alt)
     S = min(W, H, S); l = min(max(0, cx - S / 2), W - S); t = min(max(0, cy - S * .47), H - S)
@@ -58,7 +61,10 @@ for nm in sorted(os.listdir(root)):
     for k, L in (('p', P), ('b', B)):
         for n, f in enumerate(L):
             sfx = '' if n == 0 else f'_{n + 1}'; im = tall(f)
-            im.resize((768, 1152), Image.LANCZOS).save(f'art/f{k}/{oid}{sfx}.webp', quality=78)
+            src = Image.open(f).convert('RGB')
+            if n and src.width / src.height > .8:   # wide/square extra: full view shows it whole (viewer uses contain)
+                src.thumbnail((1152, 1152), Image.LANCZOS); src.save(f'art/f{k}/{oid}{sfx}.webp', quality=78)
+            else: im.resize((768, 1152), Image.LANCZOS).save(f'art/f{k}/{oid}{sfx}.webp', quality=78)
             if k == 'b' and n: im.resize((400, 600), Image.LANCZOS).save(f'art/b/{oid}{sfx}.webp', quality=82)
     full[oid] = ''.join(c for c in 'pb' if c in full.get(oid, '') + ('p' if P else '') + ('b' if B else ''))
     var[oid] = [len(P), len(B)]; rev[oid] = rev.get(oid, 1) + 1
