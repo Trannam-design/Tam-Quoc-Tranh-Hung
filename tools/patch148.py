@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Nam 2026-12-22: every woman is in every scenario, even after the year she died in history.
 Not yet grown up = 'future' (comes at her debut year); otherwise with husband / family when they are there, else free at home.
-Adds the three women left out in v1.38. usage: patch147.py <index.html in> <out> <version>"""
+Adds the three women left out in v1.38. usage: patch148.py <index.html in> <out> <version>"""
 import json
 import re
 import sys
