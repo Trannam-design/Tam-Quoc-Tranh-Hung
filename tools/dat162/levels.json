@@ -1,0 +1,32 @@
+{
+ "easy": {
+  "guard": 0.1
+ },
+ "normal": {
+  "guard": 0.2
+ },
+ "hard": {
+  "guard": 0.25,
+  "smart": 1,
+  "joint": 3,
+  "rich": 12000,
+  "coalition": 0.6,
+  "desc": "AI tính toán tốt hơn: dồn quân và tướng ra biên giới, chọn mục tiêu đáng giá, giữ quân ở nhà. Khi ta giữ 60% bản đồ, các chư hầu lập liên minh chống ta. 8 tháng đầu không đánh thành của người chơi.",
+  "troopShare": 0.38,
+  "recruitMult": 0.65,
+  "playerBias": -0.03
+ },
+ "veryhard": {
+  "guard": 0.3,
+  "smart": 1,
+  "joint": 4,
+  "rich": 8000,
+  "coalition": 0.5,
+  "attackOdds": 0.62,
+  "aiOdds": 0.62,
+  "playerBias": 0,
+  "troopShare": 0.43,
+  "desc": "AI tính toán kỹ, đánh chắc, hợp binh nhiều nơi, nuôi nhiều quân, +10% thu nhập. Khi ta giữ nửa bản đồ, các chư hầu lập liên minh chống ta. 8 tháng đầu không đánh thành của người chơi.",
+  "recruitMult": 0.72
+ }
+}
