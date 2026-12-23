@@ -4,7 +4,7 @@
 Years, family ties and stats are estimates; family taken from the banners in Nam's pictures
 (呂 → Lữ Bố, 孫/吳 → Tôn family, yin-yang Taoist dress → Trương Lỗ's Ngũ Đấu Mễ, Đổng → Đổng Trác).
 Placement follows patch148: not grown up = future, else with the kin's faction when present, else free at home.
-Old saves get them through womenFill(). usage: patch154.py <in> <out>"""
+Old saves get them through womenFill(). usage: women154.py <in> <out>"""
 import json
 import sys
 
