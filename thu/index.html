@@ -3327,6 +3327,7 @@ svg .tbord .frt { display: none; }
 .wd-p b { display: block; font: 700 16px/1.2 var(--serif); color: #8c1e10; } .wd-p small { font-size: 12px; color: #5a3a1e; } .wd-p > i { font-size: 26px; color: #b8321f; font-style: normal; }
 .wd-e { margin: 6px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.5; color: #2e1406; } .wd-e em { color: #b8321f; font-style: normal; font-weight: 700; }
 #modal.ocm .box { padding-top: 12px; max-height: calc(var(--appH, 100vh) - 40px); }
+.sc-s{display:flex;gap:10px;align-items:center;margin:8px 0}.sc-s>:first-child{flex:none;width:52px;height:52px}.sc-s p{flex:1;margin:0;padding:8px 10px;border:1px solid #b98d4a;border-radius:4px 12px 12px 12px;background:rgba(255,250,232,.6);line-height:1.45}.sc-s p b{display:block;color:#7a1f12}.sc-n{margin:8px 0;font-style:italic;text-align:center}.sc-r{margin:10px 0;padding-top:8px;border-top:1px solid #b98d4a;font-weight:700;text-align:center}
 </style>
 </head>
 <body>
@@ -4081,13 +4082,13 @@ function techE0(D, st, fid) {
 }
 const TE2 = new Map();
 function techE(D, st, fid) {
-  const E = techE0(D, st, fid), S = st?.items ? itemSetsOf(st, fid) : [], H = harem(D, st, fid);
-  if (!S.length && !H.key) return E;
-  const key = S.join(',') + '|' + H.key, hit = TE2.get(fid);
+  const E = techE0(D, st, fid), S = st?.items ? itemSetsOf(st, fid) : [], H = harem(D, st, fid), G = giftE(D, st, fid);
+  if (!S.length && !H.key && !G.key) return E;
+  const key = S.join(',') + '|' + H.key + '|' + G.key, hit = TE2.get(fid);
   if (hit && hit.E0 === E && hit.key === key) return hit.E;
   const E2 = { ...E };
   for (const n of S) for (const [k, v] of Object.entries(ITEM_SETS[n].e)) E2[k] = (E2[k] || 0) + v;
-  for (const [k, v] of Object.entries(H.E)) if (v) E2[k] = (E2[k] || 0) + v;
+  for (const X of [H.E, G.E]) for (const [k, v] of Object.entries(X)) if (v) E2[k] = (E2[k] || 0) + v;
   TE2.set(fid, { E0: E, key, E: E2 });
   return E2;
 }
@@ -4271,12 +4272,12 @@ function worldMonth(D, st, say) {
     const rc = (D.officers[f.ruler]?.s[4] ?? 50) + rulerPlus(D, st, f.ruler, 4);
     for (const o of factionOfficers(st, f.id)) {
       if (o.id === f.ruler) continue;
-      if (husbandOf(st, o.id) === f.ruler) { o.loy = 100; continue; }   // v1.45 (Nam): the ruler's wives never waver
+      if (husbandOf(st, o.id) === f.ruler) { o.loy = wifeLoy(st, o); continue; }   // v1.45 (Nam): the ruler's wives never waver
       const kin = isKinR(D, o.id, f.ruler);
       const TE = techE(D, st, f.id);
       if (TE.sworn && D.officers[o.id].r.some(([t, id]) => t === 'sworn_brother' && id === f.ruler)) { o.loy = 100; continue; }   // v0.53 Đào viên
       const target = Math.min(100, L.driftBase + L.driftCha * rc + (kin ? L.kinBonus : 0) + (TE.loy || 0) + wedLoy(D, st, o));
-      if (o.loy > target) o.loy = Math.max(target, o.loy - L.driftStep * (kin ? 0.5 : 1));
+      if (o.loy > target) o.loy = Math.max(target, o.loy - (L.driftStep + (o.gr ? 1 : 0)) * (kin ? 0.5 : 1));
       else if (o.loy < target) o.loy = Math.min(target, o.loy + L.driftStep);
       o.loy = Math.round(o.loy * 10) / 10;
     }
@@ -4286,6 +4287,8 @@ function worldMonth(D, st, say) {
   prisonMonth(D, st, say);
   itemsCheck(st, true);
   wedMonth(D, st, say);
+  lendMonth(D, st, say);
+  rebelMonth(D, st, say);
   strayFix(D, st, say);
   joinMonth(D, st, say);
 }
@@ -4300,7 +4303,7 @@ function neighbours(D, st, fid) {
 }
 function aiDiplomacy(D, st, say) {
   const B = D.balance, P = B.diplomacy;
-  st.offers = (st.offers || []).filter(x => x.turn >= st.turn - 1);
+  st.offers = (st.offers || []).filter(x => x.turn >= st.turn - 1 || x.kind === 'lend');
   for (const f of Object.values(st.factions)) {
     if (!f.alive || f.id === st.player || rand(st) >= P.aiOfferChance) continue;
     const ns = neighbours(D, st, f.id).filter(n => !atPeace(st, f.id, n));
@@ -4390,6 +4393,11 @@ function joinCourt(D, st, x, fac, by) {
 function answerOffer(D, st, i, yes) {
   const B = D.balance, x = st.offers?.[i];
   if (!x) return null;
+  if (x.kind === 'lend') {
+    const a = lendAnswer(D, st, x, yes);
+    if (!a.keep) st.offers.splice(i, 1);
+    return { ...x, msg: a.msg, said: a.said };
+  }
   if (x.kind === 'join') {
     const o = st.officers[x.oid]; st.offers.splice(i, 1);
     if (!o || o.st !== 'free') return { ...x, msg: 'Người này đã rời đi' };
@@ -4429,6 +4437,7 @@ function answerOffer(D, st, i, yes) {
 // v0.59: what an envoy asks for, in words
 function offerText(D, st, o) {
   const P = D.balance.diplomacy;
+  if (o.kind === 'lend') return askText(D, o);
   if (o.kind === 'join') return `${o.by ? `${D.officers[o.by].n} tiến cử` : 'tự tiến cử:'} ${D.officers[o.oid].n}`;
   if (o.kind === 'tribute') return `đòi ta nộp ${o.gold.toLocaleString('vi')} lượng, đổi lại đình chiến ${P.truce.turns} tháng`;
   const base = `xin ${P[o.kind].name.toLowerCase()} ${P[o.kind].turns} tháng`;
@@ -4831,11 +4840,11 @@ function resolveTask(D, st, oid) {
       const lf = x.fac, p = bribeChance(D, st, oid, x.id);
       if (rand(st) < p) {
         if (x.task) cancelTask(D, st, x.id);
-        const from = x.city;
-        x.fac = o.fac; x.city = c.key; x.loy = B.loyalty.bribedStart;
-        ensureGovernor(D, st, st.cities[from]);
-        msg = `${who} mua chuộc được ${name(D, x.id)} của ${st.factions[lf].name} (${Math.round(p * 100)}%)`;
-        other = { fac: lf, text: `${name(D, x.id)} bị ${f.name} mua chuộc, bỏ sang địch` };
+        const from = x.city, fc = st.cities[from], town = fc.owner === lf && fc.gov === x.id && x.loy < REBEL.below && !rulerIn(st, fc) && factionCities(st, lf).length > 1;
+        if (town) turnCity(D, st, fc, x, o.fac);
+        else { x.fac = o.fac; x.city = c.key; x.loy = B.loyalty.bribedStart; ensureGovernor(D, st, fc); }
+        msg = `${who} mua chuộc được ${name(D, x.id)} của ${st.factions[lf].name} (${Math.round(p * 100)}%)${town ? `, ${cname(D, from)} theo về ta` : ''}`;
+        other = { fac: lf, text: `${name(D, x.id)} bị ${f.name} mua chuộc, bỏ sang địch${town ? `, mất ${cname(D, from)}` : ''}` };
         hostile(B, st, o.fac, lf);
       } else {
         x.loy = Math.min(100, x.loy + spec.failLoy);
@@ -5557,10 +5566,12 @@ function planPlayer(D, st) {
     const budget = Math.floor(gold0 * d.cities.length / mine.length);
     // v0.54 (Nam): the manager also puts the cleverest spare officer in charge of each academy it runs
     if (B.tech) aiScholars(D, st, P, new Set(d.cities));
+    if (st.lendOk !== false) lendAuto(D, st, P, new Set(d.cities), 2, D.officers[d.officer].n);
     planFaction(D, st, P, { ...B.delegation.focus[d.focus] }, { cities: new Set(d.cities), quality: quality(D, d.officer), target: d.target, budget });
   }
   if (st.auto?.on) {
     const rest = mine.filter(c => !taken.has(c.key)).map(c => c.key);
+    if (rest.length && st.lendOk !== false) lendAuto(D, st, P, new Set(rest), 2, 'Tự động');
     if (rest.length && B.tech) aiScholars(D, st, P, new Set(rest));
     if (rest.length) planFaction(D, st, P, { ...B.delegation.focus[st.auto.focus || 'develop'] }, { cities: new Set(rest), quality: 1, target: st.auto.target });
   }
@@ -5685,7 +5696,7 @@ function endTurn(D, st, opts = {}) {
       say(f.id, 'Thiếu lương: lính bỏ trốn');
     }
     for (const o of factionOfficers(st, f.id)) {
-      if (o.id === f.ruler || o.loy >= B.loyalty.leaveBelow) continue;
+      if (o.id === f.ruler || o.loy >= B.loyalty.leaveBelow || mayRebel(st, o)) continue;
       if (rand(st) < (B.loyalty.leaveBelow - o.loy) / B.loyalty.leaveChanceDiv * (isKinR(D, o.id, f.ruler) ? 0.5 : 1)) {
         // v0.9: a discontented officer in a border city may defect to the neighbour, taking some troops
         const home = st.cities[o.city];
@@ -5814,9 +5825,9 @@ function checkEnd(D, st) {
 // ---- js/engine/wed.js
 // v1.45 (Nam): marriages, the ruler's harem, marriages granted to officers, sworn brotherhood and children.
 // st.mar {wife: husband}, st.swo [[a, b]], st.kids [officer data], o.gr {v, t} = a grudge until turn t.
-const WED = { age: 18, ruler: 1000, grant: 500, oath: 300, oathLoy: 90, oathMax: 3, grudge: 24, kidP: 0.012, kidPer: 3, kidMax: 40, momMax: 42, aiP: 0.02, aiWives: 4 };
+const WED = { age: 19, ruler: 1000, grant: 500, oath: 300, oathLoy: 90, oathMax: 3, grudge: 24, kidP: 0.012, kidPer: 3, kidMax: 40, momMax: 42, aiP: 0.02, aiWives: 4 };
 const isFem = (D, id) => !!D.officers[id]?.f;
-const ageOf = (D, st, id) => (D.officers[id]?.b == null ? 30 : st.year - D.officers[id].b);
+const ageOf = (D, st, id) => (D.officers[id]?.b == null ? 0 : st.year - D.officers[id].b);
 const miOf = (D, id) => D.officers[id].s[STAT.CHA] + (CUR_ST?.officers?.[id]?.g?.[STAT.CHA] || 0);
 // Nam 2026-12-22: every woman is in every game; saves made before get the missing ones
 function womenFill(D, st) {
@@ -5831,7 +5842,7 @@ function womenFill(D, st) {
     if (o.st === 'future' && d.de < st.year) o.st = 'free';
     st.officers[p.id] = o;
     const m = (D.marriages || []).find(x => x[1] === p.id && S.start.year >= x[2] && S.start.year < x[3]);
-    if (m && st.mar && !st.mar[p.id] && S.start.year - d.b >= WED.age) st.mar[p.id] = m[0];
+    if (m && st.mar && !st.mar[p.id] && [m[0], m[1]].every(x => D.officers[x]?.b != null && S.start.year - D.officers[x].b >= WED.age)) st.mar[p.id] = m[0];
   }
 }
 function wedInit(D, st) {
@@ -5841,7 +5852,7 @@ function wedInit(D, st) {
     const y = D.scenarios[st.scenarioId]?.start.year ?? st.year;
     for (const [h, w, y0, y1] of D.marriages || []) {
       const W = st.officers[w];
-      if (y >= y0 && y < y1 && y - D.officers[w].b >= WED.age && W && W.st !== 'dead' && D.officers[h]) st.mar[w] = h;   // a husband no longer alive leaves a widow
+      if (y >= y0 && y < y1 && [h, w].every(x => D.officers[x]?.b != null && y - D.officers[x].b >= WED.age) && W && W.st !== 'dead') st.mar[w] = h;   // a husband no longer alive leaves a widow
     }
   }
   st.swo = st.swo || []; st.kids = st.kids || []; st.wedV = st.wedV || 1;
@@ -5915,7 +5926,7 @@ function harem(D, st, fid) {
 }
 const rulerPlus = (D, st, oid, i) => { if (!st?.mar) return 0; const f = st.factions[st.officers[oid]?.fac]; return f && f.ruler === oid ? harem(D, st, f.id).s[i] : 0; };
 // chance bonus of finding treasures: the ruler's harem and the searcher herself
-const treasureMul = (D, st, oid) => (1 + harem(D, st, st.officers[oid].fac).tre) * (hasTrait(D, oid, 'tai') ? 1.6 : 1);
+const treasureMul = (D, st, oid) => (1 + harem(D, st, st.officers[oid].fac).tre + (giftE(D, st, st.officers[oid].fac).E.tre || 0) / 100) * (hasTrait(D, oid, 'tai') ? 1.6 : 1);
 // share of the capture chance that luck takes away
 function luckEsc(D, st, oid) {
   if (!st?.mar) return 0;
@@ -5923,7 +5934,7 @@ function luckEsc(D, st, oid) {
   return Math.min(0.5, (hasTrait(D, oid, 'phuc') ? 0.25 : 0) + (fid && st.factions[fid] ? harem(D, st, fid).esc : 0));
 }
 // v1.45 (Nam): women who fight make the army bolder
-const valorMul = (D, ids) => 1 + Math.min(0.06, 0.03 * (ids || []).filter(id => hasTrait(D, id, 'anh')).length);
+const valorMul = (D, ids) => 1 + Math.min(0.06, 0.03 * (ids || []).filter(id => hasTrait(D, id, 'anh')).length) + Math.min(GIFT_LEAD, (ids || []).reduce((a, id) => a + (giftOf(D, id)?.[2].lead || 0), 0)) / 100;
 // computer commanders like to send their women fighters to the front
 const eager = (D, id) => (hasTrait(D, id, 'anh') ? 8 : 0);
 // monthly loyalty target: married people at the same court are steadier, a spouse taken away is remembered
@@ -5933,6 +5944,7 @@ function wedLoy(D, st, o) {
   if (isFem(D, o.id)) { const h = husbandOf(st, o.id); if (h) v += st.officers[h].fac === o.fac && st.officers[h].st === 'active' ? 10 : -5; }
   else { const w = wivesOf(st, o.id); if (w.length) v += w.some(x => st.officers[x].fac === o.fac && st.officers[x].st === 'active') ? Math.round(4 + miOf(D, w[0]) / 10) : -5; }
   if (o.gr) { if (st.turn < o.gr.t) v -= o.gr.v; else delete o.gr; }
+  v -= heartLack(D, st, o);
   return v;
 }
 // how much a husband resents losing his wife, by her Mị
@@ -5969,51 +5981,586 @@ function doWed(D, st, h, w) {
   const add = (o, v) => { if (o.loy != null) o.loy = Math.max(0, Math.min(100, o.loy + v)); };
   if (p.exLoss) { const x = st.officers[p.ex]; add(x, -p.exLoss); x.gr = { v: Math.min(20, Math.round(p.exLoss * 0.7)), t: st.turn + WED.grudge }; }
   if (p.exAtt) { const r = rel(st, H.fac, st.officers[p.ex].fac); r.att = Math.max(-100, r.att - p.exAtt); }
+  if (p.ex) W.exh = p.ex;
+  H.metT = st.turn;
   st.mar[w] = h; st.wedV = (st.wedV || 0) + 1; if (!p.ruler) st.wedT = st.turn;   // v1.52 (Nam): the ruler marries as often as he likes
   if (p.ruler) { W.loy = 100; delete W.gr; } else { add(H, p.groom); add(W, p.bride); if (p.bride < 0) W.gr = { v: Math.min(10, -p.bride), t: st.turn + WED.grudge }; }
   return p;
 }
-// v1.52 (Nam): the ruler sends one of his wives to an officer for a month as a reward; she is back the month after.
-// st.lend [[wife, officer]] = away this month, o.rw = how many times she was sent
-const LEND = { loy: 3, per: 3 };
+// ---- v1.58 (Nam): faithful and greedy men, requests, wishes of the women, rest after a stay.
+// Everyone involved must be a grown-up at the current date (WED.age, checked through ageOf in lendCheck / wedCheck).
+const FAITHFUL = new Set(['Quan Vũ', 'Triệu Vân', 'Gia Cát Lượng', 'Chu Du', 'Tuân Úc', 'Tuân Du', 'Lỗ Túc', 'Từ Thứ', 'Tôn Sách', 'Lục Tốn', 'Khương Duy', 'Trương Liêu', 'Hoàng Trung', 'Điền Phong', 'Trần Cung', 'Cao Thuận',
+  'Quan Bình', 'Từ Hoảng', 'Thái Sử Từ', 'Mãn Sủng', 'Điển Vi', 'Hứa Chử', 'Trương Chiêu', 'Tưởng Uyển', 'Phí Y', 'Đổng Doãn', 'Bàng Đức', 'Mã Siêu', 'Quan Sách', 'Tào Nhân']);
+const GREEDY = new Set(['Tào Tháo', 'Lữ Bố', 'Đổng Trác', 'Viên Thuật', 'Viên Thiệu', 'Tào Phi', 'Tào Hồng', 'Lý Thôi', 'Quách Dĩ', 'Trương Tế', 'Trương Phi', 'Cam Ninh', 'Ngụy Diên', 'Chung Hội', 'Hoa Hùng', 'Phan Chương',
+  'Lưu Bị', 'Tôn Quyền', 'Mạnh Hoạch', 'Hạ Hầu Đôn', 'Quách Gia', 'Mã Đằng', 'Hàn Toại', 'Nhan Lương', 'Trương Tú', 'Mạnh Đạt', 'Lý Nho', 'Hứa Du']);
+const isFaithful = (D, id) => { const d = D.officers[id]; return !!d && !d.f && (FAITHFUL.has(d.n) || (!GREEDY.has(d.n) && hash01(id + 'tinh') < 0.5)); };
+// a faithful man has one woman in his heart: his wife, or else the first one he was with
+const lovedBy = (D, st, h) => (isFaithful(D, h) ? wivesOf(st, h)[0] || (aliveIn(st, st.officers[h]?.love) ? st.officers[h].love : null) : null);
+const LEND = { loy: 3, again: 1, per: 3, strong: 80, rest: 3, low: 70, keep: 85, refuse: 6, sulk: 12, sulkMax: 45, cd: 4, askP: 0.3, wishP: 0.2, aiAskP: 0.25, aiWishP: 0.1, aiLendP: 0.25, aiYes: 0.55, grudge: 15, need: 24, long: 18 };
 const lendOf = (st, w) => (st?.lend || []).find(x => x[0] === w)?.[1] || null;
-function lendWifeCheck(D, st, w) {
+const restLeft = (st, w) => Math.max(0, (st?.officers?.[w]?.rest || 0) - st.turn);
+function lendWifeCheck(D, st, w, wish) {
   const W = st.officers[w], f = st.factions[W?.fac], no = reason => ({ ok: false, reason });
-  if (!f || W.st !== 'active' || husbandOf(st, w) !== f.ruler || st.officers[f.ruler].fac !== f.id) return no('Nàng không ở trong hậu cung');
+  if (!f || W.st !== 'active' || !isFem(D, w)) return no('Nàng không ở trong hậu cung');
+  const h = husbandOf(st, w);
+  if (wish ? h && h !== f.ruler : h !== f.ruler || st.officers[f.ruler].fac !== f.id) return no('Nàng không ở trong hậu cung');
   if (ageOf(D, st, w) < WED.age) return no('Chưa đến tuổi');
   if (lendOf(st, w)) return no('Tháng sau mới về');
+  if (restLeft(st, w)) return no(`Đang tĩnh dưỡng, còn ${restLeft(st, w)} tháng`);
   if (W.task) return no('Tháng này đã có việc');
   return { ok: true };
 }
-function lendCheck(D, st, w, h) {
-  const c = lendWifeCheck(D, st, w), H = st.officers[h], no = reason => ({ ok: false, reason });
+function lendCheck(D, st, w, h, wish) {
+  const c = lendWifeCheck(D, st, w, wish), H = st.officers[h], no = reason => ({ ok: false, reason });
   if (!c.ok) return c;
   const R = st.factions[st.officers[w].fac].ruler;
   if (!H || H.st !== 'active' || H.fac !== st.officers[w].fac || h === R || isFem(D, h)) return no('Phải là tướng của ta');
   if (ageOf(D, st, h) < WED.age) return no('Tướng chưa đến tuổi');
   if (kinMap(D).get(h)?.get(w) === 'blood' || ancestorsOf(D, w).includes(h) || ancestorsOf(D, h).includes(w)) return no('Hai người là thân tộc');
-  if (ancestorsOf(D, h).includes(R) || ancestorsOf(D, R).includes(h)) return no('Trái luân thường');
-  if ((H.loy ?? 0) >= 100) return no('Trung thành đã tối đa');
+  if (husbandOf(st, w) === R && (ancestorsOf(D, h).includes(R) || ancestorsOf(D, R).includes(h))) return no('Trái luân thường');
+  const love = lovedBy(D, st, h);
+  if (love && love !== w) return no(`Chung thủy, chỉ một lòng với ${D.officers[love].n}`);
   return { ok: true };
 }
+// a greedy man is less pleased with the same woman twice in a row
+const lendGain = (D, st, w, h) => (!isFaithful(D, h) && st.officers[h].was?.[0] === w ? LEND.again : LEND.loy);
+const topStat = (D, h) => Math.max(...['CMD', 'STR', 'INT', 'GOV', 'CHA'].map(k => stat(D, h, k)));
+// every LEND.per stays: +1 to +4 in a random stat, more after an outstanding officer
+const lendPts = (D, h) => { const t = topStat(D, h); return t >= 95 ? 4 : t >= 90 ? 3 : t >= 80 ? 2 : 1; };
+const gainStat = (D, W, i, n) => { W.g = W.g || [0, 0, 0, 0, 0]; const v = Math.max(0, Math.min(n, 100 - D.officers[W.id].s[i] - W.g[i])); W.g[i] += v; return v; };
 function doLend(D, st, w, h) {
-  const W = st.officers[w], H = st.officers[h], r = { loy: 0, si: -1 }, was = H.loy ?? 0;
-  H.loy = Math.min(100, was + LEND.loy); r.loy = Math.round((H.loy - was) * 10) / 10;
+  const W = st.officers[w], H = st.officers[h], r = { loy: 0, si: -1, pts: 0 }, was = H.loy ?? 0;
+  H.loy = Math.min(100, was + lendGain(D, st, w, h)); r.loy = Math.round((H.loy - was) * 10) / 10;
   (st.lend = st.lend || []).push([w, h]);
   W.task = { type: 'lend', target: h, from: W.city, done: true };
   W.rw = (W.rw || 0) + 1;
+  if (isFaithful(D, h) && !H.love) H.love = w;
+  if (H.was?.[0] !== w) H.metT = st.turn;
+  H.was = [w, ...(H.was || []).filter(x => x !== w)].slice(0, 6);
+  W.was = [h, ...(W.was || []).filter(x => x !== h)].slice(0, 6);
   if (W.rw % LEND.per === 0) {
-    W.g = W.g || [0, 0, 0, 0, 0];
-    const can = [0, 1, 2, 3, 4].filter(i => D.officers[w].s[i] + W.g[i] < 100);
-    if (can.length) { r.si = can[Math.floor(rand(st) * can.length)]; W.g[r.si]++; }
+    const can = [0, 1, 2, 3, 4].filter(i => D.officers[w].s[i] + (W.g?.[i] || 0) < 100);
+    if (can.length) { r.si = can[Math.floor(rand(st) * can.length)]; r.pts = gainStat(D, W, r.si, lendPts(D, h)); }
   }
   st.wedV = (st.wedV || 0) + 1;
   return r;
 }
+const lendText = (D, r, w, h) => `${D.officers[w].n} sang phủ ${D.officers[h].n} một tháng${r.loy > 0 ? `, trung thành ${D.officers[h].n} +${r.loy}` : ''}` + (r.pts ? `; ${D.officers[w].n} ${STATN_VI[r.si]} +${r.pts}` : '');
+// back home; after a stay with a very strong officer she may need three months of rest, and is stronger for it
 function lendBack(D, st, say) {
   if (!st.lend?.length) return;
-  for (const [w] of st.lend) { const W = st.officers[w]; if (W?.st === 'active' && W.fac && husbandOf(st, w) === st.factions[W.fac]?.ruler) say(W.fac, `${D.officers[w].n} đã trở về hậu cung`); }
+  for (const [w, h] of st.lend) {
+    const W = st.officers[w]; if (W?.st !== 'active' || !W.fac) continue;
+    const n = D.officers[w].n, str = stat(D, h, 'STR');
+    let t = husbandOf(st, w) === st.factions[W.fac]?.ruler ? `${n} đã trở về hậu cung` : `${n} đã rời phủ ${D.officers[h].n}`;
+    if (str >= LEND.strong && rand(st) < Math.min(0.6, 0.25 + (str - LEND.strong) * 0.0175)) {
+      W.rest = st.turn + LEND.rest;
+      const v = gainStat(D, W, 1, 3 + Math.floor((Math.min(100, str) - LEND.strong) / 7));
+      t += `, kiệt sức nên phải tĩnh dưỡng ${LEND.rest} tháng${v ? `, bù lại Võ +${v}` : ''}`;
+    }
+    if (W.fac === st.player && (W.rest > st.turn || husbandOf(st, w) === st.factions[W.fac].ruler)) t += `. Nàng nói: ${lineOf(D, st, W.rest > st.turn ? 'tired' : 'back', { w, h })}`;
+    say(W.fac, t);
+  }
   st.lend = []; st.wedV = (st.wedV || 0) + 1;
+}
+// an unhappy wife of the ruler: her loyalty is held below 100 for a while
+const wifeLoy = (st, o) => { if (o.gr && st.turn >= o.gr.t) delete o.gr; return 100 - (o.gr?.v || 0); };
+// ---- requests: mode 'ask' (an officer asks for one of the ruler's wives), 'wed' (a faithful bachelor asks to marry), 'wish' (she asks to be with an officer)
+function lendRefuse(D, st, q) {
+  const o = st.officers[q.mode === 'wish' ? q.w : q.h]; if (!o || o.st !== 'active') return 0;
+  if (husbandOf(st, o.id) === st.factions[o.fac]?.ruler) { o.gr = { v: Math.min(LEND.sulkMax, (o.gr?.v || 0) + LEND.refuse), t: st.turn + LEND.sulk }; o.loy = wifeLoy(st, o); }
+  else { o.loy = Math.max(0, (o.loy ?? 0) - LEND.refuse); o.gr = { v: Math.min(LEND.sulkMax, (o.gr?.v || 0) + LEND.grudge), t: st.turn + LEND.long }; }   // and he broods on it: his loyalty keeps sinking for a while
+  return LEND.refuse;
+}
+const askCheck = (D, st, q) => (q.mode === 'wed' ? (husbandOf(st, q.w) ? { ok: false, reason: 'Nàng đã có chồng' } : wedCheck(D, st, q.h, q.w)) : lendCheck(D, st, q.w, q.h, true));
+// returns { ok, msg }
+function lendAnswer(D, st, q, yes) {
+  const n = id => D.officers[id].n, who = q.mode === 'wish' ? q.w : q.h, c = askCheck(D, st, q);
+  if (!c.ok) return { ok: false, msg: `Không thành: ${c.reason}` };
+  const said = yes ? yesLines(D, st, q) : noLines(D, st, q);
+  if (!yes) { const v = lendRefuse(D, st, q); return { ok: true, said, msg: `Từ chối ${n(who)}, trung thành ${n(who)} −${v}` }; }
+  if (q.mode === 'wed') {
+    const f = st.factions[st.officers[q.h].fac];
+    if (f.gold < WED.grant) return { ok: false, keep: true, msg: `Thiếu ngân lượng (cần ${WED.grant})` };
+    f.gold -= WED.grant;
+    const t = st.wedT, p = doWed(D, st, q.h, q.w); st.wedT = t; st.officers[q.h].love = q.w;
+    return { ok: true, said, msg: `${n(q.h)} cưới ${n(q.w)}, trung thành ${n(q.h)} +${p.groom}` };
+  }
+  const r = doLend(D, st, q.w, q.h);
+  if (q.mode === 'wish' && husbandOf(st, q.w) !== st.factions[st.officers[q.w].fac].ruler) { const W = st.officers[q.w]; W.loy = Math.min(100, (W.loy ?? 0) + LEND.loy); }
+  return { ok: true, said, msg: lendText(D, r, q.w, q.h) };
+}
+const askText = (D, q) => { const w = D.officers[q.w].n, h = D.officers[q.h].n; return q.mode === 'wed' ? `${h} một lòng với ${w}, xin được cưới nàng` : q.mode === 'wish' ? `${w} đem lòng mến ${h}, xin sang phủ ${h} một tháng` : `${h} xin mượn ${w} một tháng`; };
+// who decides for the player in this city: the Đô đốc, the automatic mode, or null = the player himself
+function lendJudge(D, st, key) {
+  if (st.lendOk === false) return null;
+  const d = (st.delegations || []).find(x => x.cities.includes(key));
+  return d ? D.officers[d.officer].n : st.auto?.on ? 'Tự động' : null;
+}
+// what his heart lacks: a greedy man wants someone new every LEND.need months, a faithful bachelor misses a wife
+function heartLack(D, st, o) {
+  if (isFem(D, o.id) || ageOf(D, st, o.id) < WED.age) return 0;
+  if (isFaithful(D, o.id)) return wivesOf(st, o.id).length || o.love ? 0 : 4;
+  return 8 * Math.min(3, Math.floor((st.turn - (o.metT ?? -Math.floor(hash01(o.id + 'need') * LEND.need))) / LEND.need));
+}
+const pickOf = (st, L) => L[Math.floor(rand(st) * L.length)];
+function findAsk(D, st, f) {
+  const L = factionOfficers(st, f.id), men = L.filter(o => o.id !== f.ruler && !isFem(D, o.id) && ageOf(D, st, o.id) >= WED.age && (o.askT || 0) <= st.turn && !(o.loy >= 98));
+  if (!men.length) return null;
+  // governors and men already turned down once speak up more often
+  const pool = men.flatMap(o => Array((st.cities[o.city].gov === o.id ? 3 : 1) + (o.gr ? 4 : 0)).fill(o)), wives = L.filter(o => lendWifeCheck(D, st, o.id).ok), o = pickOf(st, pool), byMi = (a, b) => miOf(D, b.id) - miOf(D, a.id);
+  if (isFaithful(D, o.id)) {
+    if (wivesOf(st, o.id).length) return null;
+    const single = L.filter(w => isFem(D, w.id) && !husbandOf(st, w.id) && wedCheck(D, st, o.id, w.id).ok && (!o.love || o.love === w.id)).sort((a, b) => fatedPair(D, o.id, b.id) - fatedPair(D, o.id, a.id) || byMi(a, b));
+    if (single.length) return { mode: 'wed', h: o.id, w: single[0].id };
+  }
+  const can = wives.filter(w => lendCheck(D, st, w.id, o.id).ok).sort((a, b) => (o.was || []).includes(a.id) - (o.was || []).includes(b.id) || byMi(a, b));
+  return can.length ? { mode: 'ask', h: o.id, w: can[0].id } : null;
+}
+// her choice: the strong ones she already knows first; a former husband gets no preference
+function findWish(D, st, f) {
+  const L = factionOfficers(st, f.id), women = L.filter(o => (o.askT || 0) <= st.turn && lendWifeCheck(D, st, o.id, true).ok);
+  if (!women.length) return null;
+  const w = pickOf(st, women), score = o => stat(D, o.id, 'STR') + ((w.was || []).includes(o.id) && w.exh !== o.id ? 30 : 0) + hash01(w.id + o.id) * 20;
+  const men = L.filter(o => !isFem(D, o.id) && lendCheck(D, st, w.id, o.id, true).ok).sort((a, b) => score(b) - score(a));
+  return men.length ? { mode: 'wish', h: men[0].id, w: w.id } : null;
+}
+function lendMonth(D, st, say) {
+  // a request left without an answer counts as refused
+  for (const q of (st.offers || []).filter(x => x.kind === 'lend' && x.turn < st.turn)) { const a = lendAnswer(D, st, q, false); if (a.ok) say(st.player, a.msg); }
+  st.offers = (st.offers || []).filter(x => x.kind !== 'lend' || x.turn >= st.turn);
+  for (const f of Object.values(st.factions)) {
+    if (!f.alive) continue;
+    const me = f.id === st.player;
+    for (const [p, find] of [[me ? LEND.askP : LEND.aiAskP, findAsk], [me ? LEND.wishP : LEND.aiWishP, findWish]]) {
+      if (rand(st) >= p) continue;
+      const q = find(D, st, f); if (!q) continue;
+      const by = st.officers[q.mode === 'wish' ? q.w : q.h]; by.askT = st.turn + LEND.cd;
+      const judge = me ? lendJudge(D, st, by.city) : f.name;
+      if (!judge) { st.offers.push({ from: f.id, kind: 'lend', ...q, turn: st.turn }); say(f.id, askText(D, q)); continue; }
+      const yes = me ? q.mode !== 'ask' || (by.loy ?? 0) < LEND.keep : rand(st) < LEND.aiYes, a = lendAnswer(D, st, q, yes && (q.mode !== 'wed' || f.gold >= WED.grant));
+      if (a.ok && me) say(f.id, `${judge} quyết định: ${a.msg}`);
+    }
+    if (!me && rand(st) < LEND.aiLendP) lendAuto(D, st, f.id, null, 1);
+  }
+}
+// a ruler, a Đô đốc or the automatic mode keeps wavering officers with the help of the ruler's wives; governors first
+function lendAuto(D, st, fid, keys, max, judge) {
+  const L = factionOfficers(st, fid).filter(o => !keys || keys.has(o.city)), prio = o => (o.loy ?? 0) - (st.cities[o.city].gov === o.id ? 15 : 0);
+  const men = L.filter(o => !isFem(D, o.id) && o.id !== st.factions[fid].ruler && (o.loy ?? 100) < LEND.low).sort((a, b) => prio(a) - prio(b));
+  let n = 0;
+  for (const o of men) {
+    if (n >= max) break;
+    const w = L.filter(x => lendCheck(D, st, x.id, o.id).ok).sort((a, b) => lendGain(D, st, b.id, o.id) - lendGain(D, st, a.id, o.id) || (a.rw || 0) - (b.rw || 0))[0];
+    if (!w) continue;
+    const r = doLend(D, st, w.id, o.id); n++;
+    if (judge) (st.nowLog = st.nowLog || []).push({ fac: fid, text: `${judge} quyết định: ${lendText(D, r, w.id, o.id)}` });
+  }
+}
+
+// ---- v1.58 (Nam): a governor below 50 loyalty may be bought by an enemy, with his city, or make himself a lord; a Đô đốc takes all his cities along
+const REBEL = { below: 50, p: 0.3, from: 12, cd: 9, price: 1000, solo: 0.5, follow: 55, troops: 0.7, pop: 0.05, share: 0.5, warn: 6, env: 0.03, envCity: 3, envLoy: 38 };
+const REB_COL = ['#8e44ad', '#16a085', '#c0392b', '#2c82c9', '#d4a017', '#7f8c1f', '#e67e22', '#5d6d7e', '#ad1457', '#00838f', '#6d4c41', '#558b2f', '#3949ab', '#ef6c91'];
+const rgbOf = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+function freeColor(st) {
+  const used = Object.values(st.factions).filter(f => f.alive && /^#[0-9a-f]{6}/i.test(f.color)).map(f => rgbOf(f.color));
+  const far = c => Math.min(999, ...used.map(u => Math.hypot(...rgbOf(c).map((v, i) => v - u[i]))));
+  return [...REB_COL].sort((a, b) => far(b) - far(a))[0];
+}
+// the city changes sides with its governor; part of the people, troops and officers stay true and leave
+function turnCity(D, st, c, lead, to) {
+  const B = D.balance, from = c.owner, lf = st.factions[from], tf = st.factions[to], own = factionCities(st, from), others = own.filter(x => x.key !== c.key), g = REBEL.share / own.length;
+  const dest = others.find(x => D.adj[c.key].includes(x.key)) || others.find(x => x.key === lf.capital) || others[0], with_ = [];
+  for (const x of captivesOf(st, from, c.key)) {
+    if (x.fac === to) { delete x.heldBy; delete x.capT; delete x.ransomAt; delete x.escAt; x.st = 'active'; x.loy = Math.max(x.loy ?? 0, B.prison.returnLoyMin); }
+    else releaseCaptive(D, st, x);
+  }
+  for (const x of officersIn(st, c.key, from)) {
+    if (x.task) cancelTask(D, st, x.id);
+    if (x.id === lead.id || (husbandOf(st, x.id) !== lf.ruler && !isKinR(D, x.id, lf.ruler) && ((x.loy ?? 0) < REBEL.follow || rand(st) < 0.2))) { x.fac = to; x.loy = B.loyalty.bribedStart; x.known = []; x.cd = {}; delete x.gr; if (x.id !== lead.id) with_.push(x.id); }
+    else x.city = dest.key;
+  }
+  const men = Math.round(c.troops * (1 - REBEL.troops)), ppl = Math.round(c.pop * REBEL.pop);
+  c.troops -= men; dest.troops += men; c.pop -= ppl; dest.pop += ppl;
+  for (const k of ['gold', 'food']) { const v = Math.max(0, Math.round(lf[k] * g)); lf[k] -= v; tf[k] += v; }
+  c.owner = to; c.gov = null; if (c.sch) c.sch = null;
+  c.stability = Math.min(c.stability, B.stability.afterCapture);
+  if (lf.capital === c.key) lf.capital = others.reduce((a, b) => (b.pop > a.pop ? b : a)).key;
+  for (const x of others) ensureGovernor(D, st, x);
+  ensureGovernor(D, st, c);
+  return with_;
+}
+// such a man acts as a rebel, not as an ordinary deserter
+const mayRebel = (st, o) => st.turn >= REBEL.from && factionCities(st, o.fac).length > 1 && (st.cities[o.city]?.gov === o.id || (o.fac === st.player && (st.delegations || []).some(d => d.officer === o.id)));
+const rulerIn = (st, c) => st.officers[st.factions[c.owner].ruler]?.city === c.key;
+function newLord(D, st, o, keys) {
+  const from = o.fac, id = `R${st.turn}_${keys[0]}`, old = techState(st, from), common = new Set((D.balance.tech?.common || []).map(t => t.id));
+  if (st.factions[id]) return null;
+  st.factions[id] = { id, name: D.officers[o.id].n, ruler: o.id, color: freeColor(st), capital: keys[0], alive: true, gold: 1500, food: 15000 };
+  techState(st, id).done = Object.fromEntries(Object.entries(old.done || {}).filter(([k]) => common.has(k)));
+  o.city = keys[0];
+  const with_ = keys.flatMap(k => turnCity(D, st, st.cities[k], o, id));
+  o.fac = id; o.loy = 100; o.city = keys[0]; delete o.gr;
+  for (const k of keys) ensureGovernor(D, st, st.cities[k]);
+  const r = rel(st, from, id); r.att = -60; r.foe = 1;
+  return { id, with_ };
+}
+const rebelP = (D, st, o, ruler) => (REBEL.below - (o.loy ?? 100)) / REBEL.below * REBEL.p * (isKinR(D, o.id, ruler) ? 0.5 : 1);
+function rebelMonth(D, st, say) {
+  const nm = id => D.officers[id].n, cn = k => D.cities[k].name.vi, tail = L => (L.length ? `, kéo theo ${L.map(nm).join(', ')}` : '');
+  for (const f of Object.values(st.factions)) {
+    if (!f.alive || st.turn < REBEL.from || factionCities(st, f.id).length < 2) continue;
+    const me = f.id === st.player, tell = t => { say(f.id, t); if (!me) say('world', t); };
+    const bad = o => o && o.st === 'active' && o.fac === f.id && o.id !== f.ruler && husbandOf(st, o.id) !== f.ruler && (o.loy ?? 100) < REBEL.below;
+    const cs = factionCities(st, f.id);
+    if (me) for (const o of new Set([...(st.delegations || []).map(d => d.officer), ...cs.map(c => c.gov)].map(id => st.officers[id]).filter(bad))) if ((o.wnT || 0) <= st.turn) {
+      o.wnT = st.turn + REBEL.warn; say(f.id, `${nm(o.id)} (${cn(o.city)}) trung thành chỉ còn ${Math.round(o.loy)}, dễ bị mua chuộc hoặc tự lập`);
+    }
+    if ((f.rebT || 0) > st.turn) continue;
+    // at a computer lord's court a greedy governor may fall out with his ruler (the player's men only sour for reasons he can see)
+    if (!me && cs.length >= REBEL.envCity && rand(st) < REBEL.env) {
+      const L = cs.filter(c => !rulerIn(st, c)).map(c => st.officers[c.gov]).filter(o => o && o.st === 'active' && o.id !== f.ruler && !isFem(D, o.id) && !isFaithful(D, o.id) && !isKinR(D, o.id, f.ruler) && !wedLink(st, o.id, f.ruler));
+      if (L.length) { const o = pickOf(st, L); o.loy = Math.min(o.loy ?? 100, REBEL.envLoy); o.gr = { v: LEND.sulkMax, t: st.turn + LEND.sulk }; }
+    }
+    let done = false;
+    if (me) for (const d of [...(st.delegations || [])]) {
+      const o = st.officers[d.officer], keys = d.cities.filter(k => st.cities[k].owner === f.id && !rulerIn(st, st.cities[k]));
+      if (!bad(o) || !keys.length || keys.length >= cs.length || rand(st) >= rebelP(D, st, o, f.ruler)) continue;
+      keys.sort((a, b) => (b === o.city) - (a === o.city) || st.cities[b].pop - st.cities[a].pop);
+      const r = newLord(D, st, o, keys); if (!r) continue;
+      tell(`Đô đốc ${nm(o.id)} làm phản, chiếm ${keys.map(cn).join(', ')} tự lập thế lực${tail(r.with_)}`); done = true; break;
+    }
+    if (!done) for (const c of cs) {
+      const o = st.officers[c.gov];
+      if (!bad(o) || rulerIn(st, c) || rand(st) >= rebelP(D, st, o, f.ruler)) continue;
+      const buyers = [...new Set(D.adj[c.key].map(k => st.cities[k].owner))].filter(x => x && x !== f.id && x !== st.player && st.factions[x].alive && !atPeace(st, f.id, x) && st.factions[x].gold >= 2 * REBEL.price);
+      if (buyers.length) {
+        const to = st.factions[pickOf(st, buyers)]; to.gold -= REBEL.price;
+        const L = turnCity(D, st, c, o, to.id); hostile(D.balance, st, to.id, f.id);
+        tell(`Thái thú ${nm(o.id)} bị ${to.name} mua chuộc, dâng ${cn(c.key)}${tail(L)}`); done = true; break;
+      }
+      if (rand(st) >= REBEL.solo) continue;
+      const r = newLord(D, st, o, [c.key]); if (!r) continue;
+      tell(`Thái thú ${nm(o.id)} chiếm ${cn(c.key)} tự lập thế lực${tail(r.with_)}`); done = true; break;
+    }
+    if (done) f.rebT = st.turn + REBEL.cd;
+  }
+}
+
+// v1.58 (Nam: "mỗi nữ tướng có 1 buff khác biệt, không ai giống ai"): the gift of each woman serves her faction, stronger when she is the ruler's wife
+const GIFTS = {"O0006": ["Thách đấu kén chồng", "Võ nghệ nổi danh, quân sĩ theo nàng đều hăng", {"lead": 6, "recruit": 4}], "O0014": ["Mẫu nghi cần kiệm", "Bớt xén xa hoa, trong ngoài yên ổn", {"goldAll": 20, "stab": 2}], "O0021": ["Khoan hòa", "Không ghen tuông, ai cũng quý mến", {"loy": 4, "popg": 4}], "O0024": ["Thế tộc Kinh Tương", "Dòng dõi họ Thái, nói một câu cả châu nghe", {"persuade": 5, "market": 3}], "O0027": ["Mẹ hiền dạy con", "Khéo dạy dỗ kẻ hậu sinh", {"rp": 5, "newLoy": 3}], "O0029": ["Hồ già thập bát phách", "Tiếng đàn lay động, chép lại sách đã mất", {"rp": 8, "diplo": 3}], "O0042": ["Quý nhân giữ lễ", "Lễ nghi chu toàn, dân noi theo", {"stab": 2, "farm": 5}], "O0044": ["Ném ngọc tỷ", "Khí tiết khiến người nể phục", {"loy": 4, "def": 3}], "O0051": ["Lá ngọc cành vàng", "Lời nói có trọng lượng nơi triều đình", {"diplo": 6, "commerce": 4}], "O0133": ["Bế nguyệt", "Đẹp đến mức trăng cũng nấp sau mây", {"persuade": 10, "diplo": 5}], "O0136": ["Khung cửi không rời", "Chăm dệt vải, nghề tằm tơ thịnh", {"commerce": 8, "farm": 4}], "O0141": ["Vị Dương Quân", "Kiêu sang, thu gom của cải", {"goldAll": 25, "recruit": 3}], "O0145": ["Mật chiếu trong đai", "Kín đáo tìm người trung nghĩa", {"talent": 8, "loy": 2}], "O0161": ["Danh truyền Hạ Bì", "Tiếng tăm nhan sắc lan khắp vùng Từ Châu", {"persuade": 7, "popg": 2}], "O0174": ["Chén rượu Quế Dương", "Dâng rượu mời khách, khéo giữ người", {"newLoy": 5, "market": 3}], "O0185": ["Thư gửi phụ thân", "Lời lẽ thấu tình, kết giao kẻ sĩ", {"talent": 6, "rp": 3}], "O0193": ["Thần trí phu nhân", "Coi việc nhà đâu ra đấy, da trắng như ngọc", {"stab": 3, "harvest": 3}], "O0216": ["Bạch mã", "Cưỡi ngựa trắng, thúc quân như gió", {"lead": 6, "train": 5}], "O0231": ["Hổ nữ", "Con gái hổ há lại gả cho chó", {"lead": 7, "def": 2}], "O0244": ["Nữ trung vương", "Mưu trí đoạt ngôi, tính kế đường dài", {"rp": 5, "atk": 2}], "O0278": ["Thái hậu lâm triều", "Quyền uy hoàng gia, bốn phương triều cống", {"goldAll": 20, "diplo": 4}], "O0305": ["Man nữ xông trận", "Quen rừng núi, dẫn quân Nam Man", {"lead": 5, "borderT": 15}], "O0309": ["Mẹ của thần đồng", "Sinh dưỡng con trẻ thông minh", {"popg": 5, "talent": 4}], "O0323": ["Mộc ngưu lưu mã", "Khéo chế máy móc, cày cấy ít tốn sức", {"harvest": 6, "siege": 6}], "O0427": ["Gối đầu thổ thẻ", "Lời to nhỏ bên tai, khiến kẻ khác tìm đến", {"persuade": 5, "borderT": 10}], "O0502": ["Kích pháp gia truyền", "Thừa hưởng dũng lực của Lữ Bố", {"lead": 9, "atk": 2}], "O0528": ["Tây Lương thương", "Thương pháp họ Mã, kỵ binh khâm phục", {"lead": 8, "siege": 4}], "O0544": ["Của hồi môn họ Mi", "Nhà phú thương nâng đỡ lúc cùng khốn", {"market": 5, "recruit": 5}], "O0578": ["Quốc sắc Giang Đông", "Dung nhan yên lòng tướng sĩ", {"loy": 5, "market": 2}], "O0579": ["Khúc Chu lang", "Hiểu âm luật, nghe đàn biết ý", {"loy": 3, "rp": 4}], "O0589": ["Tấu sớ cung đình", "Tai mắt trong phủ, chẳng gì giấu được", {"stab": 2, "talent": 5}], "O0688": ["Toàn công chúa", "Bày mưu lập kế, gom bè kết cánh", {"persuade": 6, "rp": 2}], "O0689": ["Chu công chúa", "Hiền lành, khuyên can điều phải", {"stab": 3, "loy": 2}], "O0692": ["Trăm thị nữ đeo đao", "Đội nữ binh giữ thành không rời đao", {"lead": 6, "wall": 6}], "O0695": ["Nối tình Tôn Lục", "Hôn nhân kết hai họ lớn", {"diplo": 5, "harvest": 3}], "O0711": ["Điệu múa tiễn biệt", "Khúc múa cuối khiến ba quân rơi lệ", {"loy": 3, "recruit": 4}], "O0765": ["Chín kế giữ Ký Thành", "Mặc giáp cùng chồng giữ thành", {"def": 6, "wall": 8}], "O0802": ["Quốc mẫu Đông Ngô", "Một lời định đại sự", {"loy": 4, "diplo": 3}], "O0808": ["Tướng mạo đại quý", "Thầy tướng đoán nàng sẽ cực sang", {"tre": 20, "goldAll": 8}], "O0818": ["Thủ tiết nuôi con", "Một mình cày cấy qua loạn lạc", {"farm": 7, "popg": 3}], "O0831": ["Nhặt củi gặp Trương Phi", "Nối tình giữa hai nước thù", {"diplo": 4, "popg": 3}], "O0847": ["Nhìn người biết vận", "Đoán việc như thần, hiến kế giữ mình", {"def": 4, "rp": 5}], "O0850": ["Nuôi dạy thái tử", "Dưỡng thành người nối nghiệp hiền đức", {"newLoy": 4, "stab": 2}], "O0897": ["Níu áo chinh phu", "Khuyên chồng giữ thành, chớ ra ngoài", {"def": 5, "stab": 1}], "O0963": ["Khiêm nhường từ ngôi", "Từ chối ngôi hậu, ai cũng kính", {"loy": 3, "harvest": 3}], "O0988": ["Nghiêm mẫu", "Dạy con đọc sách từ thuở lên bốn", {"rp": 4, "train": 5}], "O0993": ["Tâm cơ sâu kín", "Ra tay dứt khoát, việc mật không lọt", {"def": 4, "persuade": 4}], "O1018": ["Truyền nhân Ngũ Đấu Mễ", "Phát gạo cứu đói, dân theo về", {"popg": 6, "harvest": 3}], "O1053": ["Mười năm mài dao", "Báo thù cho cha giữa ban ngày", {"lead": 5, "stab": 2}], "O1055": ["Ba điều tuyệt diệu", "Dệt, thêu, vẽ địa đồ các nước", {"siege": 6, "commerce": 5}], "O1068": ["Cứu chồng thoát ngục", "Một mình ở lại cho chồng trốn thoát", {"loy": 2, "borderT": 12}], "O1070": ["Tơ lụa Trung Sơn", "Buôn tơ dệt lụa khắp Hà Bắc", {"market": 5, "commerce": 4}], "O1071": ["Trưởng nữ họ Chân", "Thay mẹ trông coi điền sản", {"farm": 6, "market": 3}], "O1072": ["Lạc Thần", "Đẹp như thần sông Lạc, thơ còn truyền tụng", {"persuade": 8, "stab": 2}], "O1073": ["Mở kho cứu đói", "Khuyên nhà phát thóc cho dân làng", {"popg": 5, "stab": 2}], "O1074": ["Nết na", "Dịu dàng, trong nhà ngoài ngõ hòa thuận", {"stab": 2, "market": 3}], "O1113": ["Thừa hoàng thăng tiên", "Tu đạo thành công, thông thiên văn", {"rp": 6, "harvest": 4}], "O1129": ["Phi đao hỏa thần", "Năm mũi phi đao trăm phát trăm trúng", {"lead": 9, "train": 4, "borderT": 6}], "O1135": ["Sóng gió Uyển Thành", "Vì nàng mà đại quân lơi phòng bị", {"persuade": 6, "atk": 2}], "O0182": ["Danh hoa Hoài Nam", "Nhan sắc nổi tiếng khắp Tư Lệ và Hoài Nam", {"goldAll": 15, "persuade": 5}], "O0882": ["Bút phấn thề nguyền", "Danh môn Dĩnh Xuyên, kẻ sĩ ngưỡng mộ", {"talent": 7, "newLoy": 3}], "O0374": ["Rỉ tai dò tin", "Moi được chuyện kín của nhà quyền quý", {"talent": 6, "market": 2}], "O9701": ["Khoái kiếm họ Lữ", "Kiếm nhanh gọn, đánh úp như chớp", {"lead": 6, "atk": 2.5, "siege": 2}], "O9702": ["Đao khiên Giang Đông", "Đi đầu phá trận, khiên đỡ tên bay", {"lead": 5, "atk": 1, "def": 3}], "O9703": ["Ngọn thương yêu kiều", "Dáng vẻ mềm mại, ra tay quyết liệt", {"lead": 5, "persuade": 3}], "O9704": ["Bùa trấn trạch", "Vẽ bùa yên dân, tà khí lui xa", {"stab": 3, "rp": 3}], "O9705": ["Trượng âm dương", "Đọc mây xem gió, giúp mùa màng", {"harvest": 5, "tre": 10}], "O9706": ["Nữ hiệp Lạc Dương", "Hào kiệt giang hồ nghe danh tìm tới", {"lead": 4, "talent": 5}], "O9707": ["Lời vàng ý ngọc", "Ăn nói khéo léo, việc sứ giả trôi chảy", {"diplo": 7, "persuade": 3, "market": 1}], "O9708": ["Thiết kỵ Lương Châu", "Múa kích trên lưng ngựa, luyện quân gắt gao", {"train": 7, "atk": 2}], "O9710": ["Quạt kiếm song hành", "Tay quạt bày mưu, tay kiếm giữ thân", {"rp": 5, "lead": 3}], "O9711": ["Khuê các kinh kỳ", "Quen biết khắp nhà quyền quý Lạc Dương", {"goldAll": 15, "talent": 4}], "O9712": ["Trường thương họ Lữ", "Thương nặng đâm thủng cổng thành", {"lead": 6, "siege": 4, "train": 3}], "O9713": ["Lưỡi sắc hơn kiếm", "Văn võ song toàn, lời nói khiến địch chùn tay", {"lead": 5, "diplo": 4}], "O9714": ["Hỏa khí Giang Đông", "Tính như lửa, khích lệ trai tráng nhập ngũ", {"recruit": 6, "atk": 2}], "O9715": ["Đèn sách Kiến Nghiệp", "Đọc khắp binh thư, bày cách giữ thành", {"rp": 5, "wall": 8}], "O9716": ["Tuyết trắng sa trường", "Lạnh lùng quyết đoán, trận càng khó càng vững", {"lead": 5, "def": 3, "stab": 1}], "O9717": ["Kích rồng Hà Bắc", "Giáp vàng đi trước, danh gia theo sau", {"lead": 6, "newLoy": 3}], "O9709": ["Kiếm phù Hán Trung", "Kiếm và bùa đều tinh, giữ núi rất giỏi", {"def": 4, "tre": 10}]};
+const GIFT_TXT = {"lead": "đạo quân có nàng sức đánh *", "atk": "sức đánh toàn quân *", "def": "sức thủ *", "siege": "sức phá tường *", "wall": "đắp tường *", "train": "huấn luyện *", "recruit": "tuyển quân *", "market": "thu chợ *", "harvest": "thu hoạch *", "commerce": "mở chợ *", "farm": "khai khẩn *", "popg": "dân số *", "stab": "trị an *", "loy": "trung thành các tướng *", "persuade": "sức chiêu hiền *", "talent": "cơ may tìm nhân tài *", "diplo": "ngoại giao *", "rp": "nghiên cứu *", "goldAll": "tiền các thành nộp về *", "borderT": "quân giữ biên ải *", "newLoy": "người mới theo thêm trung thành", "tre": "cơ may gặp bảo vật *"};
+const GIFT_MORE = ["Lan tâm huệ chất", "Tuyết trung mai", "Nguyệt hạ hương", "Thanh phong", "Minh châu", "Hồng trần tri kỷ", "Bích ngọc", "Vân thường", "Thu thủy", "Xuân phong", "Kim liên", "Tử yên", "Phù dung", "Hải đường", "Mẫu đơn", "Lưu ly", "Bạch lộ", "Tường vi", "Cẩm tú", "Sương mai", "Hàn mai", "Ngọc lan", "Phong linh", "Tịnh thủy", "Hoàng oanh", "Yến tử", "Tố nga", "Hằng nga", "Lạc hà", "Trường hận ca", "Thanh loan", "Chu tước", "Linh lung", "Đan thanh", "Vô ưu", "Tương tư", "Diệu âm", "Phượng hoàng", "Thái vân", "Tinh hà"];
+const GIFT_CAP = { atk: 6, def: 10, siege: 15, wall: 20, train: 20, recruit: 15, market: 12, harvest: 12, commerce: 20, farm: 20, popg: 15, stab: 6, loy: 8, persuade: 20, talent: 25, diplo: 15, rp: 18, goldAll: 60, borderT: 40, newLoy: 10, tre: 50 };
+const GIFT_DIM = [1, 0.6, 0.4, 0.25], GIFT_WIFE = 1.5, GIFT_LEAD = 12;
+// women not in the table (added later, or daughters born in this game): a pair of effects no woman in the table has
+let GIFT_FREE = null;
+function giftOf(D, id) {
+  const d = D.officers[id];
+  if (!d?.f) return null;
+  if (GIFTS[id]) return GIFTS[id];
+  if (d._gf) return d._gf;
+  if (!GIFT_FREE) {
+    const K = ['lead', ...Object.keys(GIFT_CAP)], pair = L => [...L].sort().join('+'), used = new Set(Object.values(GIFTS).map(g => pair(Object.keys(g[2]))));
+    GIFT_FREE = [];
+    for (let step = 1; step <= K.length / 2; step++) for (let i = 0; i < K.length; i++) { const L = [K[i], K[(i + step) % K.length]]; if (!used.has(pair(L))) { used.add(pair(L)); GIFT_FREE.push(L); } }
+  }
+  const kid = /^K\d+_(\d+)$/.exec(id), n = kid ? +kid[1] : GIFT_FREE.length - 1 - Object.keys(D.officers).filter(x => D.officers[x].f && !GIFTS[x] && x[0] !== 'K').sort().indexOf(id);
+  const L = GIFT_FREE[((n % GIFT_FREE.length) + GIFT_FREE.length) % GIFT_FREE.length], big = { goldAll: 12, borderT: 10, tre: 12, stab: 2, loy: 3, atk: 2 };
+  const g = [GIFT_MORE[n % GIFT_MORE.length] + (n >= GIFT_MORE.length ? ` của ${d.n}` : ''), '', Object.fromEntries(L.map(k => [k, big[k] || 5]))];
+  Object.defineProperty(d, '_gf', { value: g, enumerable: false, configurable: true });
+  return g;
+}
+const giftText = g => `${g[1] ? `${g[1]}. ` : ''}${Object.entries(g[2]).map(([k, v], i) => { const t = GIFT_TXT[k].replace('*', v >= (['goldAll', 'borderT', 'tre'].includes(k) ? 15 : ['stab', 'atk'].includes(k) ? 3 : 6) ? 'tăng mạnh' : 'tăng'); return i ? t : t[0].toUpperCase() + t.slice(1); }).join(', ')}`;
+let GC = { st: null, turn: -1, v: -1, m: null };
+function giftE(D, st, fid) {
+  if (GC.st !== st || GC.turn !== st.turn || GC.v !== st.wedV) {
+    GC = { st, turn: st.turn, v: st.wedV, m: {} };
+    const all = {};
+    for (const o of Object.values(st.officers)) if (o.st === 'active' && o.fac && D.officers[o.id]?.f && !lendOf(st, o.id)) (all[o.fac] = all[o.fac] || []).push(o.id);
+    for (const f in all) {
+      const by = {}, R = st.factions[f]?.ruler;
+      for (const id of all[f].sort()) for (const [k, v] of Object.entries(giftOf(D, id)[2])) if (k !== 'lead') (by[k] = by[k] || []).push(v * (husbandOf(st, id) === R ? GIFT_WIFE : 1));
+      const E = {};
+      for (const k in by) E[k] = Math.round(Math.min(GIFT_CAP[k], by[k].sort((a, b) => b - a).reduce((a, v, i) => a + v * (GIFT_DIM[i] ?? 0.15), 0)) * 10) / 10;
+      GC.m[f] = { E, key: JSON.stringify(E) };
+    }
+  }
+  return GC.m[fid] || { E: {}, key: '' };
+}
+// ---- v1.58 (Nam): many lines and little scenes for lending, wishes and requests; romantic or jealous, never explicit.
+// They are only spoken by people who passed lendCheck / wedCheck (grown-ups). {w} woman, {h} officer, {r} ruler, {x} a third person.
+const LINES = {
+  // ---- an officer asks for one of the ruler's wives
+  askNew: [
+    'Từ hôm thấy {w} rót rượu trong tiệc, mạt tướng ăn không ngon, ngủ không yên. Xin chúa công cho nàng sang phủ một tháng!',
+    'Mạt tướng không cần vàng bạc, chỉ xin được bầu bạn cùng {w} một tháng. Trận tới xin đi đầu!',
+    'Người ta ban ngựa quý, ban gươm báu. Còn mạt tướng chỉ xin chúa công một người: {w}.',
+    'Nghe {w} đàn một khúc mà lòng rối như tơ. Chúa công rộng lượng, hẳn không nỡ từ chối?',
+    'Mạt tướng thô lỗ nói thẳng: mạt tướng mê {w} mất rồi. Cho mượn một tháng thôi, xong mạt tướng trả!',
+    'Hoa đẹp trong vườn chúa công nhiều quá, cho mạt tướng ngắm riêng một đóa {w}, được chăng?',
+    'Đêm qua mơ thấy {w}, sáng ra múa thương trật cả nhịp. Chúa công cứu mạt tướng với!',
+    'Mạt tướng đã dọn sẵn phủ đệ, treo đèn hoa, chỉ thiếu {w}. Mong chúa công chuẩn cho.',
+  ],
+  askAgain: [
+    'Tháng ở cùng {w} sao ngắn quá. Xin chúa công cho nàng sang thêm lần nữa!',
+    'Phủ vắng {w}, rượu cũng nhạt. Mạt tướng lại đến làm phiền chúa công đây.',
+    'Chiếc khăn {w} để quên, mạt tướng vẫn giữ. Cho mạt tướng được trả tận tay nàng.',
+    '{w} hứa sẽ dạy mạt tướng nốt khúc đàn dang dở. Xin chúa công cho nàng giữ lời.',
+    'Mạt tướng tưởng nguôi rồi, nào ngờ gặp lại {w} một thoáng lại bồi hồi như trước.',
+  ],
+  askLove: [
+    'Đời này mạt tướng chỉ động lòng vì một mình {w}. Không dám giành với chúa công, chỉ xin một tháng.',
+    'Thiên hạ bao nhiêu giai nhân, mắt mạt tướng chỉ thấy có {w}. Xin chúa công thương tình.',
+    'Mạt tướng thề không cưới ai khác. Chỉ mong lâu lâu được gặp {w}, nghe nàng cười.',
+    'Bao năm chinh chiến, thứ mạt tướng nhớ nhất là bóng {w} dưới trăng. Mong chúa công cho gặp lại.',
+  ],
+  askLow: [
+    'Mạt tướng liều chết bao phen mà chưa từng được đoái hoài. Lần này chỉ xin {w} một tháng, chúa công cũng tiếc ư?',
+    'Bên kia có người hứa hẹn với mạt tướng nhiều lắm. Chúa công cho {w} sang, mạt tướng sẽ không nghe họ nữa.',
+    'Nói thật, lòng mạt tướng đã nguội. Họa chăng có {w} mới sưởi ấm lại được.',
+    'Kẻ khác lập công thì được thưởng, còn mạt tướng thì sao? Cho {w} sang phủ, coi như chúa công còn nhớ tới mạt tướng.',
+  ],
+  askBook: [
+    'Thần có bài thơ mới làm, chỉ {w} mới hiểu được. Xin cho nàng sang phủ cùng thần luận thơ một tháng.',
+    'Sách vở đầy nhà mà lòng trống trải. Thần mạo muội xin {w} sang bầu bạn.',
+    'Thần tính được thiên hạ, chỉ không tính được nụ cười của {w}. Mong chúa công tác thành.',
+    'Kế hay cần tâm tĩnh, mà từ khi gặp {w}, tâm thần chẳng còn tĩnh nữa.',
+  ],
+  // ---- a faithful bachelor asks to marry
+  wed: [
+    'Mạt tướng một đời chỉ muốn nắm tay một người, người ấy là {w}. Xin chúa công tác hợp!',
+    'Vàng bạc, chức tước mạt tướng không cầu. Chỉ cầu chúa công cho cưới {w}.',
+    'Mạt tướng đã hứa với {w}, hết trận này sẽ rước nàng về. Xin chúa công làm chủ hôn!',
+    'Mạt tướng chưa có gia thất, lòng này cũng chưa từng trao ai. Nay xin trao cả cho {w}.',
+    '{w} khâu cho mạt tướng tấm áo trận. Từ hôm ấy mạt tướng đã biết phải cưới ai.',
+    'Nếu được cùng {w} nên nghĩa phu thê, mạt tướng nguyện một lòng, không nhìn ai khác.',
+  ],
+  wedWidow: [
+    '{w} đã chịu nhiều mất mát. Mạt tướng muốn che chở cho nàng đến cuối đời.',
+    'Người đời ngại nàng từng có chồng, mạt tướng thì không. Xin cho mạt tướng cưới {w}.',
+    'Nàng lẻ bóng, mạt tướng cũng cô đơn. Xin chúa công cho hai mái nhà thành một.',
+  ],
+  // ---- a woman asks to be with an officer
+  wishSoft: [
+    'Thiếp mạo muội… mỗi lần {h} ra trận, lòng thiếp đi theo mất một nửa. Xin cho thiếp sang phủ chàng một tháng.',
+    'Thiếp đã thêu xong túi hương, muốn tự tay đeo cho {h}. Mong chúa công đừng cười.',
+    'Nghe tiếng vó ngựa của {h} về, tim thiếp đập loạn. Thiếp không giấu nổi nữa rồi.',
+    'Thiếp chỉ xin một tháng, nấu cho {h} bát canh nóng, thắp cho chàng ngọn đèn khuya.',
+    'Đêm qua mưa lạnh, thiếp cứ lo {h} có đủ chăn ấm không. Hay để thiếp sang xem?',
+    '{h} nhặt giúp thiếp cây trâm rơi, từ đó thiếp đánh rơi luôn cả lòng mình.',
+  ],
+  wishBold: [
+    'Thiếp thích {h}, thích thì nói, không vòng vo. Cho thiếp sang phủ chàng một tháng!',
+    '{h} thắng thiếp một hiệp trên thao trường. Thiếp muốn đấu lại, lần này ở phủ chàng.',
+    'Nam nhi trong thiên hạ, chỉ {h} dám nhìn thẳng vào mắt thiếp. Thiếp chọn chàng!',
+    'Chúa công chớ cản. Người như {h}, thiếp không lên tiếng trước thì kẻ khác giành mất.',
+    'Cưỡi ngựa cùng {h} một vòng mà thiếp chưa muốn xuống. Xin một tháng để cưỡi cho thỏa.',
+  ],
+  wishWise: [
+    'Thiếp đọc hết binh thư, hiểu hết mưu kế, chỉ chưa hiểu vì sao cứ nhớ {h}. Xin một tháng để tìm lời giải.',
+    'Quân cờ thiếp đi nước nào cũng tính trước. Riêng với {h}, thiếp tình nguyện thua.',
+    '{h} mượn sách của thiếp mãi chưa trả. Thiếp muốn sang đòi, tiện thể ở lại một tháng.',
+    'Người hiểu ý thiếp không nhiều. Trò chuyện với {h} một đêm hơn đọc sách mười năm.',
+  ],
+  wishAgain: [
+    'Tháng trước ở phủ {h}, thiếp cười nhiều hơn cả năm. Cho thiếp sang lần nữa, được không?',
+    'Thiếp về rồi mà lòng còn để bên {h}. Chúa công cho thiếp sang lấy lại nhé?',
+    'Tay {h} thô ráp mà ấm lắm. Thiếp vẫn nhớ.',
+    '{h} gửi thư, chỉ có một chữ "nhớ". Thiếp cũng vậy, xin chúa công cho thiếp đi.',
+    'Vườn nhà {h} có gốc mai thiếp trồng. Thiếp muốn sang xem hoa nở, và xem người.',
+  ],
+  wishWidow: [
+    'Thiếp đã khóc đủ rồi. Bên {h}, lần đầu tiên thiếp muốn cười trở lại.',
+    'Phòng không lạnh lẽo bao năm, chỉ ánh mắt {h} khiến thiếp thấy ấm.',
+    'Người cũ là chuyện cũ. Nay lòng thiếp hướng về {h}, xin chúa công chuẩn cho.',
+  ],
+  wishWife: [
+    'Thiếp là người của chúa công, không dám giấu: thiếp có lòng mến {h}. Xin một tháng rồi thiếp lại về bên người.',
+    'Hậu cung đông vui, chúa công bận trăm việc. Cho thiếp sang phủ {h} một tháng, người đừng ghen nhé?',
+    'Chúa công quý {h} như tay chân, thiếp cũng thấy chàng đáng quý. Để thiếp thay người chăm sóc {h} một tháng.',
+    'Thiếp nói ra, chúa công giận cũng đành: ánh mắt {h} khiến thiếp xao xuyến mãi không thôi.',
+  ],
+  // ---- she is sent / the request is granted: her words
+  goFirst: [
+    'Ý chúa công, thiếp đã rõ. Thiếp cũng tò mò không biết {h} ngoài chiến trường là người thế nào.',
+    '{h} nổi tiếng gan dạ, để xem chàng có dám nhìn thẳng thiếp không.',
+    'Thiếp đi một tháng, chúa công nhớ giữ sức khỏe. Đừng quên thiếp đấy.',
+    'Thiếp mang theo cây đàn. Phủ {h} chắc lâu rồi không có tiếng nhạc.',
+    'Chàng ấy đỏ mặt khi thấy thiếp, chúa công có thấy không? Đáng yêu lắm.',
+    'Thiếp sẽ khiến {h} một lòng vì chúa công. Người cứ tin ở thiếp.',
+  ],
+  goAgain: [
+    'Lại sang phủ {h} à? Thiếp… không có ý kiến gì đâu ạ.',
+    'Đường sang phủ {h}, thiếp nhắm mắt cũng đi được.',
+    '{h} vẫn để dành phòng có cửa sổ trông ra vườn cho thiếp. Thiếp đi nhé.',
+    'Lần này thiếp mang thêm áo ấm. Lần trước chàng cứ khoác áo choàng cho thiếp mãi.',
+  ],
+  goSulk: [
+    'Chúa công lại để thiếp đi nữa ư? Thôi được, nhưng khi về người phải tự tay chải tóc cho thiếp.',
+    'Thiếp đi. Biết đâu vắng thiếp một tháng, chúa công mới biết nhớ.',
+    'Hậu cung đông người, vắng thiếp chắc người cũng chẳng hay. Thiếp sang phủ {h} đây.',
+  ],
+  goFight: [
+    'Tốt! Thiếp đang thiếu người tập võ cùng. {h} đừng có nương tay.',
+    'Thiếp mang theo cả đao. {h} mà lười luyện tập thì biết tay thiếp.',
+    'Một tháng này, {h} đánh thắng thiếp thì thiếp rót rượu, thua thì chàng rót.',
+  ],
+  // ---- his words when she comes
+  getNew: [
+    'Tạ ơn chúa công! Từ nay chúa công chỉ đâu, đao này chém đó!',
+    'Chúa công trao cả người thân yêu, mạt tướng còn tiếc gì cái mạng này!',
+    'Ha ha! Mang rượu ngon ra đây! Đêm nay phủ ta có khách quý!',
+    'Nàng đẹp hơn cả lời đồn… Mạt tướng, mạt tướng nói năng lộn xộn rồi.',
+    'Người đâu, quét dọn sân vườn, thay rèm mới! Không được để {w} chê phủ ta quê mùa!',
+    'Có {w} bên cạnh một tháng, mạt tướng đánh thêm mười trận cũng không mệt!',
+  ],
+  getAgain: [
+    '{w} lại đến! Mạt tướng đếm từng ngày đấy.',
+    'Phòng cũ vẫn để nguyên cho {w}, trà cũng đúng loại nàng thích.',
+    'Chúa công hiểu lòng mạt tướng quá. Ơn này xin trả bằng thành trì!',
+  ],
+  getBored: [
+    'Vẫn là {w} à? Cũng vui… nhưng hậu cung chúa công còn nhiều người khác mà.',
+    'Mạt tướng cảm tạ. Lần sau, hay là chúa công cho đổi người khác được không?',
+    'Hoa đẹp ngắm mãi cũng quen. Dù sao cũng tạ ơn chúa công.',
+  ],
+  getLove: [
+    'Chỉ cần là {w}, đợi bao lâu mạt tướng cũng đợi được.',
+    'Một tháng này mạt tướng không nhận tiệc tùng gì cả. Chỉ ở nhà với {w}.',
+    'Chúa công cho mạt tướng gặp người trong lòng. Ơn này khắc cốt ghi tâm.',
+    'Mạt tướng vụng về, chỉ biết đứng nhìn {w} cười. Thế là đủ rồi.',
+  ],
+  getLow: [
+    'Hóa ra chúa công vẫn còn nhớ đến mạt tướng… Trước đây mạt tướng đã nghĩ sai rồi.',
+    'Thư dụ dỗ của bên kia, mạt tướng đốt rồi. Chúa công yên lòng.',
+    'Mạt tướng vốn định bỏ đi. Có {w} giữ lại, mạt tướng ở.',
+  ],
+  getBook: [
+    'Trăng thanh, trà nóng, có {w} họa thơ. Đời thần còn mong gì hơn.',
+    'Thần sẽ chép tặng {w} một tập thơ. Còn kế sách, thần dâng chúa công.',
+    'Có {w} mài mực, bài hịch này thần viết một mạch là xong.',
+  ],
+  // ---- wedding granted
+  wedYes: [
+    'Mạt tướng xin lạy tạ chúa công! {w}, từ nay nhà của ta là nhà của nàng.',
+    'Có {w} làm vợ, mạt tướng không cầu gì thêm. Mạng này là của chúa công!',
+    'Rượu mừng hôm nay, mạt tướng kính chúa công chén đầu tiên!',
+  ],
+  wedBride: [
+    'Thiếp đợi câu này của chàng lâu lắm rồi.',
+    'Chàng mà nhìn cô nào khác, thiếp sẽ không tha đâu đấy.',
+    'Từ nay chàng ra trận, nhớ rằng có người đợi ở nhà.',
+    'Thiếp nguyện cùng chàng đi hết loạn thế này.',
+  ],
+  // ---- refused
+  noAsk: [
+    'Hừ! Chúa công tiếc một người đẹp mà không tiếc lòng tướng sĩ!',
+    'Mạt tướng hiểu rồi… Mạt tướng xin cáo lui.',
+    'Rượu hôm nay sao đắng thế này. Người đâu, rót nữa!',
+    'Thôi, coi như mạt tướng chưa nói gì. Nhưng mạt tướng sẽ nhớ.',
+    'Chúa công giữ kỹ quá. Mạt tướng có ăn mất nàng đâu!',
+  ],
+  noAskAgain: [
+    'Lại không được! Lần trước cũng thế, lần này cũng thế. Chúa công coi mạt tướng là gì?',
+    'Mạt tướng xin đã mấy lần, chúa công từ chối cả mấy lần. Lòng người có hạn thôi.',
+  ],
+  noLow: [
+    'Được lắm. Nơi này không giữ mạt tướng, ắt có nơi khác giữ.',
+    'Chúa công đã nói vậy, sau này đừng trách mạt tướng vô tình.',
+    'Bên kia mở cửa đón, còn ở đây cửa đóng then cài. Mạt tướng đã biết phải nghĩ gì.',
+  ],
+  noLove: [
+    'Mạt tướng không trách chúa công. Chỉ là… đêm nay chắc khó ngủ.',
+    'Không được ở bên {w}, thì mạt tướng vẫn đợi. Đợi cả đời cũng được.',
+    'Mạt tướng xin nhận lệnh. Mong chúa công đối xử tốt với {w}.',
+  ],
+  noWish: [
+    'Thiếp biết rồi. Túi hương này, thiếp cất đi vậy.',
+    'Chúa công nỡ lòng nào… Thiếp đã phải lấy hết can đảm mới dám nói.',
+    'Không sao, thiếp chỉ khóc một lúc là hết thôi.',
+    'Thiếp đứng từ xa nhìn {h} vậy. Nhìn thôi thì chúa công không cấm chứ?',
+  ],
+  noWishBold: [
+    'Chúa công cấm được chân thiếp, không cấm được lòng thiếp!',
+    'Hừ! Ra thao trường thôi. Hôm nay ai đứng gần thiếp thì liệu hồn!',
+    'Không cho thì thôi. Nhưng đừng mong thiếp cười với người trong tháng này.',
+  ],
+  noWishWife: [
+    'Chúa công ghen ư? Vậy thì tối nay người phải ở lại cung của thiếp.',
+    'Người giữ thiếp bên mình mà lại chẳng mấy khi ghé qua. Thiếp giận đấy.',
+    'Thiếp nghe lời chúa công. Nhưng đêm nay xin người đừng đến gõ cửa.',
+  ],
+  // ---- coming home (one short remark in the monthly report)
+  back: [
+    '"Chúa công có nhớ thiếp không?"', '"Phủ {h} vui lắm, nhưng thiếp vẫn nhớ nhà."', '"{h} nói sẽ vì chúa công mà đánh trận tới."', '"Chàng tiễn thiếp đến tận cổng thành, mãi không chịu về."',
+    '"Thiếp về rồi. Có ai chiếm chỗ của thiếp chưa?"', '"{h} say rượu là hát, mà hát dở lắm!"', '"Thiếp mang về cho chúa công vò rượu quý của {h}."',
+  ],
+  tired: [
+    '"Thiếp mệt lắm rồi, cho thiếp nghỉ ngơi ít lâu."', '"{h} khỏe như hổ, thiếp theo không kịp."', '"Lưng thiếp mỏi nhừ, nhưng tay đao đã vững hơn trước."',
+    '"Suốt tháng không được một đêm ngon giấc. Chúa công đừng hỏi nữa…"', '"Để thiếp ngủ ba ngày đã, chuyện gì tính sau."',
+  ],
+  // ---- somebody is jealous
+  jealMan: [
+    '{x} nghe tin, đập vỡ chén rượu: "Sao lại là {h} mà không phải ta?"', '{x} đứng ngoài cổng phủ {h} cả buổi rồi lặng lẽ bỏ về.', '{x} cười gượng: "{h} tốt số thật."',
+    '{x} hẹn {h} ra thao trường, ra đòn nặng tay hơn mọi khi.', '{x} uống một mình đến sáng, miệng gọi tên {w}.',
+  ],
+  jealEx: [
+    'Chồng cũ {x} quay mặt đi khi kiệu của {w} ngang qua.', '{x} nhìn theo kiệu {w}, tay nắm chặt chuôi kiếm.', '{x}, chồng cũ của {w}, đêm ấy không ngủ được.',
+  ],
+  jealWife: [
+    '{x}, vợ {h}, khóa cửa phòng: "Chàng ngủ ngoài thư phòng một tháng đi!"', '{x} vợ {h} rót trà mời {w}, cười mà mắt không cười.', '{x}, vợ {h}, ôm chăn sang phòng khác, cả tháng không nói một lời.',
+  ],
+  jealCourt: [
+    '{x} che quạt cười: "Muội muội đi rồi, chúa công chỉ còn nhìn ta."', '{x} hờn dỗi: "Sao không ai xin mượn ta? Ta kém {w} chỗ nào?"', '{x} thở dài: "{w} đi rồi, lấy ai đánh cờ với ta."',
+    '{x} ghé tai {w}: "Về nhớ kể hết cho ta nghe đấy."',
+  ],
+};
+// the same pair does not hear the same line two months in a row
+const lineOf = (D, st, key, q, x) => { const L = LINES[key], r = st.factions[st.officers[q.w].fac]?.ruler, n = id => D.officers[id]?.n || ''; return L[(Math.floor(hash01(q.w + q.h + key) * L.length) + st.turn) % L.length].replaceAll('{w}', n(q.w)).replaceAll('{h}', n(q.h)).replaceAll('{r}', n(r)).replaceAll('{x}', n(x)); };
+const bookish = (D, st, id) => stat(D, id, 'STR') < 60 && Math.max(stat(D, id, 'INT'), stat(D, id, 'GOV')) >= 70;
+const oneOf = (st, q, L) => L[Math.floor(hash01(q.w + q.h + st.turn) * L.length)];
+const met = (st, q) => (st.officers[q.h].was || []).includes(q.w);
+const widowed = (st, w) => !husbandOf(st, w) && !!st.mar?.[w];
+// the request itself
+function askLine(D, st, q) {
+  const H = st.officers[q.h];
+  if (q.mode === 'wed') return lineOf(D, st, widowed(st, q.w) ? 'wedWidow' : 'wed', q);
+  if (q.mode === 'wish') {
+    const K = [hasTrait(D, q.w, 'anh') ? 'wishBold' : stat(D, q.w, 'INT') >= 72 ? 'wishWise' : 'wishSoft'];
+    if (met(st, q)) K.push('wishAgain', 'wishAgain'); else if (widowed(st, q.w)) K.push('wishWidow');
+    if (husbandOf(st, q.w) === st.factions[st.officers[q.w].fac].ruler) K.push('wishWife');
+    return lineOf(D, st, oneOf(st, q, K), q);
+  }
+  return lineOf(D, st, (H.loy ?? 100) < 55 ? 'askLow' : isFaithful(D, q.h) ? (met(st, q) ? 'askLove' : 'askNew') : met(st, q) ? 'askAgain' : bookish(D, st, q.h) ? 'askBook' : 'askNew', q);
+}
+// answers: [[who speaks, line], …], a speaker of null is the narrator. Call it before the effects are applied.
+function yesLines(D, st, q) {
+  if (q.mode === 'wed') return [[q.h, lineOf(D, st, 'wedYes', q)], [q.w, lineOf(D, st, 'wedBride', q)]];
+  const H = st.officers[q.h], W = st.officers[q.w], again = met(st, q), mine = husbandOf(st, q.w) === st.factions[W.fac].ruler, love = isFaithful(D, q.h);
+  const his = (H.loy ?? 100) < 55 ? 'getLow' : love ? (again ? 'getLove' : 'getNew') : H.was?.[0] === q.w ? 'getBored' : again ? 'getAgain' : bookish(D, st, q.h) ? 'getBook' : 'getNew', out = [];
+  if (q.mode !== 'wish' && mine) {   // in a wish she has just spoken for herself
+    const her = [again ? 'goAgain' : 'goFirst']; if (!again && hasTrait(D, q.w, 'anh')) her.push('goFight', 'goFight'); if ((W.rw || 0) >= 4 || W.gr) her.push('goSulk');
+    out.push([q.w, lineOf(D, st, oneOf(st, q, her), q)]);
+  }
+  out.push([q.h, lineOf(D, st, his, q)]);
+  const j = jealousOf(D, st, q); if (j) out.push([null, j]);
+  return out;
+}
+const noLines = (D, st, q) => {
+  const o = st.officers[q.h];
+  if (q.mode !== 'wish') return [[q.h, lineOf(D, st, (o.loy ?? 100) < 55 ? 'noLow' : isFaithful(D, q.h) ? 'noLove' : o.gr ? 'noAskAgain' : 'noAsk', q)]];
+  return [[q.w, lineOf(D, st, husbandOf(st, q.w) === st.factions[st.officers[q.w].fac].ruler ? 'noWishWife' : hasTrait(D, q.w, 'anh') ? 'noWishBold' : 'noWish', q)]];
+};
+// who minds: his wife, a man who was with her before, her former husband, or another lady at court (grown-ups only)
+function jealousOf(D, st, q) {
+  const f = st.officers[q.w].fac, R = st.factions[f].ruler, W = st.officers[q.w], here = x => x && x !== q.h && x !== q.w && x !== R && st.officers[x]?.st === 'active' && st.officers[x].fac === f && ageOf(D, st, x) >= WED.age, L = [];
+  const wife = wivesOf(st, q.h).find(here); if (wife) L.push(['jealWife', wife]);
+  const man = (W.was || []).find(here); if (man) L.push(['jealMan', man]);
+  const ex = here(W.exh) && W.exh; if (ex) L.push(['jealEx', ex]);
+  const lady = wivesOf(st, R).filter(here); if (lady.length && husbandOf(st, q.w) === R) L.push(['jealCourt', oneOf(st, q, lady)]);
+  if (!L.length || hash01(q.h + q.w + st.turn + 'j') > 0.7) return '';
+  const [k, x] = oneOf(st, q, L); return lineOf(D, st, k, q, x);
 }
 function oathCheck(D, st, id) {
   const o = st.officers[id], f = st.factions[o?.fac];
@@ -8183,13 +8730,18 @@ function relHtml(id, act) {
   if (!G.length) return '';
   return `<div class="ro-rel">${G.map(([k, L]) => `<div><span class="k">${k}</span><p>${L.map(([x, dn]) => `<span class="rb"><button data-a="${act}" data-v="${x}">${esc(D.officers[x].n)}</button>${dn ? '<i>(diễn nghĩa)</i>' : ''}</span>`).join(' ')}</p></div>`).join('')}</div>`;
 }
-function traitHtml(id) { const L = traitsOf(A.D, id); return L.length ? `<p class="ro-tr">${L.map(t => `<b>❀ ${FTRAIT[t][0]}</b> ${FTRAIT[t][1]}`).join('<br>')}</p>` : ''; }
+function traitHtml(id) {
+  const d = A.D.officers[id];
+  if (d && !d.f) { const l = A.st && lovedBy(A.D, A.st, id); return `<p class="ro-tr"><b>❀ ${isFaithful(A.D, id) ? 'Chung thủy' : 'Tham lam'}</b> ${isFaithful(A.D, id) ? `Chỉ yêu một người${l ? `: ${esc(A.D.officers[l].n)}` : ''}` : 'Thích nhiều người đẹp khác nhau, chóng chán'}</p>`; }
+  const g = giftOf(A.D, id);
+  return g ? `<p class="ro-tr"><b>❀ ${g[0]}</b> ${giftText(g)}</p>` : '';
+}
 function bioHtml(id) { const d = A.D.officers[id]; return d.bio ? `<h4 class="ro-h">Tiểu sử</h4><p class="ro-bio">${esc(d.bio)}</p>` : ''; }
 
 // ---- v1.45 (Nam): Hậu cung, Ban hôn, Kết nghĩa
 const wedRow = (id, sub, right, act = 'ocard') => `<div class="or2 wd"><button class="p" data-a="ocard" data-v="${id}">${portrait(id)}</button><span class="t"><span class="n"><span class="nm">${esc(A.D.officers[id].n)}</span></span><small>${sub}</small></span><span class="rt">${right}</span></div>`;
 const wedSt = id => { const st = A.st, h = husbandOf(st, id); return h ? (h === st.factions[st.player].ruler ? 'Phu nhân của quân chủ' : `Vợ ${esc(A.D.officers[h].n)}`) : st.mar?.[id] ? (!st.officers[st.mar[id]] && (A.D.officers[st.mar[id]].d ?? 0) >= st.year ? `Vợ ${esc(A.D.officers[st.mar[id]].n)}` : 'Góa phụ') : 'Độc thân'; };
-const wedTr = id => traitsOf(A.D, id).map(t => FTRAIT[t][0]).join(', ');
+const wedTr = id => giftOf(A.D, id)?.[0] || '';
 function haremBless() {
   const { D, st } = A, H = harem(D, st, st.player), L = [];
   if (H.E.atk > 0) L.push('Quân sĩ hăng hái'); if (H.E.loy > 0 || H.E.persuade > 3) L.push('Nhân tâm quy phục'); if (H.E.market > 0) L.push('Chợ búa phồn thịnh');
@@ -8218,30 +8770,46 @@ function haremPage(tab) {
   if (isFem(D, R)) return '<p class="nt-hint">Quân chủ là nữ nên không lập hậu cung. Vẫn có thể ban hôn và kết bái.</p>';
   const W = wivesOf(st, R).sort((a, b) => miOf(D, b) - miOf(D, a)), B = haremBless(), can = women.filter(o => wedCheck(D, st, R, o.id).ok);
   return `<div class="hr-top">${portrait(R)}<div><b>${esc(D.officers[R].n)}</b><small>${W.length} phu nhân</small>${B.length ? `<p>${B.map(x => `<i>${x}</i>`).join('')}</p>` : '<small>Cưới phu nhân để hậu cung giúp sức cho quân chủ và cả thế lực.</small>'}</div></div>
-    ${W.length ? `<div class="sec2"><div class="rib2">Hậu cung</div>${W.map(w => { const o = st.officers[w], here = o.fac === st.player && o.st === 'active'; return wedRow(w, `Mị ${miOf(D, w)} · ${wedTr(w)}<br>${lendOf(st, w) ? `Ở phủ ${esc(D.officers[lendOf(st, w)].n)}` : esc(D.cities[o.city].name.vi)}${o.rw ? ` · cho mượn ${o.rw} lần` : ''}`, here ? lendBtn(w) : '<span class="tag2 busy">Xa cách</span>'); }).join('')}<p class="nt-hint">Cho mượn vợ 1 tháng: nàng sang phủ tướng một tháng rồi trở về, tướng ấy trung thành +${LEND.loy}. Cứ ${LEND.per} lần, nàng được +1 một chỉ số ngẫu nhiên.</p></div>` : ''}
+    ${W.length ? `<div class="sec2"><div class="rib2">Hậu cung</div>${W.map(w => { const o = st.officers[w], here = o.fac === st.player && o.st === 'active'; return wedRow(w, `Mị ${miOf(D, w)} · ${wedTr(w)}<br>${lendOf(st, w) ? `Ở phủ ${esc(D.officers[lendOf(st, w)].n)}` : esc(D.cities[o.city].name.vi)}${o.rw ? ` · cho mượn ${o.rw} lần` : ''}`, here ? lendBtn(w) : '<span class="tag2 busy">Xa cách</span>'); }).join('')}<p class="nt-hint">Cho mượn vợ 1 tháng: nàng sang phủ tướng một tháng rồi trở về, tướng ấy trung thành +${LEND.loy}. Cứ ${LEND.per} lần, nàng được cộng 1 đến 4 điểm một chỉ số ngẫu nhiên, tướng càng giỏi cộng càng nhiều.</p></div>` : ''}
     <div class="sec2"><div class="rib2">Có thể cưới <small>${can.length} người · ${fmt(WED.ruler)} lượng</small></div>${can.map(o => wedRow(o.id, `Mị ${miOf(D, o.id)} · ${wedSt(o.id)}<br>${wedTr(o.id)}`, `<button class="mini red" data-a="wed-ask" data-v="${R}" data-w="${o.id}">Cưới</button>`)).join('') || '<p class="nt-hint">Trong triều chưa có nữ nhân phù hợp. Hãy chiêu mộ nữ tướng tại dã, hoặc thuyết phục nữ tù binh.</p>'}</div>`;
 }
 const wedReady = (cost, ruler) => { const st = A.st; if (!ruler && st.wedT === st.turn) { toast('Tháng này đã ban hôn rồi'); return false; } if (st.factions[st.player].gold < cost) { toast(`Không đủ ngân lượng (cần ${fmt(cost)})`); return false; } return true; };
 // v1.52 (Nam): a wife of the ruler as a reward for an officer
 function lendBtn(w) {
-  const { D, st } = A, h = lendOf(st, w), c = lendWifeCheck(D, st, w);
-  if (h) return `<span class="tag2 busy">Tháng sau về</span>`;
+  const { D, st } = A, h = lendOf(st, w), c = lendWifeCheck(D, st, w), left = restLeft(st, w);
+  if (h) return '<span class="tag2 busy">Tháng sau về</span>';
+  if (left) return `<span class="tag2 busy">Tĩnh dưỡng ${left} tháng</span>`;
   return c.ok ? `<button class="mini red" data-a="lend-pick" data-v="${w}">Cho mượn vợ</button>` : '<span class="tag2 busy">Bận việc</span>';
 }
+const heartOf = id => { const { D, st } = A, l = lovedBy(D, st, id); return isFaithful(D, id) ? `Chung thủy${l ? ` với ${esc(D.officers[l].n)}` : ''}` : 'Tham lam'; };
 function openLendPick(w) {
   const { D, st } = A, n = id => esc(D.officers[id].n), c = lendWifeCheck(D, st, w);
   if (!c.ok) return toast(c.reason);
   const L = factionOfficers(st, st.player).filter(o => lendCheck(D, st, w, o.id).ok).sort((a, b) => (a.loy ?? 0) - (b.loy ?? 0)), left = LEND.per - (st.officers[w].rw || 0) % LEND.per;
-  modal(`<div class="ribbon"><b>${n(w)}</b><span>Cho mượn vợ 1 tháng</span></div><p class="nt-hint">${left === 1 ? 'Lần này nàng được +1 một chỉ số ngẫu nhiên.' : `Còn ${left} lần nữa nàng được +1 một chỉ số ngẫu nhiên.`}</p>
-    <div class="wd-l">${L.map(o => wedRow(o.id, `Trung thành ${Math.round(o.loy ?? 0)} · ${esc(D.cities[o.city].name.vi)}`, `<button class="mini red" data-a="lend-go" data-v="${w}" data-h="${o.id}">+${Math.min(LEND.loy, Math.ceil(100 - (o.loy ?? 0)))}</button>`)).join('') || '<p class="nt-hint">Mọi tướng đều đã trung thành tối đa.</p>'}</div>
+  modal(`<div class="ribbon"><b>${n(w)}</b><span>Cho mượn vợ 1 tháng</span></div><p class="nt-hint">${left === 1 ? 'Lần này nàng được cộng điểm' : `Còn ${left} lần nữa nàng được cộng điểm`} một chỉ số ngẫu nhiên, tướng càng giỏi cộng càng nhiều. Tướng Võ từ ${LEND.strong} có thể khiến nàng kiệt sức, phải tĩnh dưỡng ${LEND.rest} tháng, bù lại Võ tăng nhiều.</p>
+    <div class="wd-l">${L.map(o => wedRow(o.id, `Trung thành ${Math.round(o.loy ?? 0)} · Võ ${stat(D, o.id, 'STR')}<br>${esc(D.cities[o.city].name.vi)} · ${heartOf(o.id)}${left === 1 ? ` · nàng +${lendPts(D, o.id)}` : ''}`, `<button class="mini red" data-a="lend-go" data-v="${w}" data-h="${o.id}">${(o.loy ?? 0) >= 100 ? 'Cho mượn' : `+${Math.min(lendGain(D, st, w, o.id), Math.ceil(100 - (o.loy ?? 0)))}`}</button>`)).join('') || '<p class="nt-hint">Không có tướng nào phù hợp.</p>'}</div>
     <div class="actions"><button class="parch-btn" data-a="close">Đóng</button></div>`);
 }
 function lendGo(w, h) {
   const { D, st } = A, c = lendCheck(D, st, w, h);
   if (!c.ok) return toast(c.reason);
-  const r = doLend(D, st, w, h), t = `Cho ${D.officers[h].n} mượn vợ 1 tháng: ${D.officers[w].n}; trung thành ${D.officers[h].n} +${r.loy}` + (r.si >= 0 ? `; ${D.officers[w].n} ${STATN_VI[r.si]} +1` : '');
+  const q = { mode: 'lend', w, h }, said = yesLines(D, st, q), t = lendText(D, doLend(D, st, w, h), w, h);
   (st.nowLog = st.nowLog || []).push({ fac: st.player, text: t });
-  closeModal(); if (A.sheet) A.sheet.keepScroll = true; draw(); saveGame(st, 'auto'); toast(t, 3500);
+  closeModal(); if (A.sheet) A.sheet.keepScroll = true; draw(); saveGame(st, 'auto'); openScene(q, said, t);
+}
+// what they say to each other, then the result
+const sceneSay = (id, t) => (id ? `<div class="sc-s">${portrait(id)}<p><b>${esc(A.D.officers[id].n)}</b>${esc(t)}</p></div>` : `<p class="sc-n">${esc(t)}</p>`);
+function openScene(q, said, t) {
+  modal(`<div class="ribbon"><b>${{ lend: 'Cho mượn vợ 1 tháng', wed: 'Xin cưới vợ', wish: 'Nữ nhân tỏ lòng', ask: 'Xin mượn vợ' }[q.mode]}</b></div>${said.map(x => sceneSay(...x)).join('')}<p class="sc-r">${esc(t)}</p><div class="actions"><button class="endturn" data-a="scene-ok">Tiếp tục</button></div>`);
+}
+// an officer or a woman asks; the player decides (no answer = refused)
+function openLendOffer(i) {
+  const { D, st } = A, q = st.offers[i], n = id => esc(D.officers[id].n), who = q.mode === 'wish' ? q.w : q.h, H = st.officers[q.h], c = askCheck(D, st, q);
+  const yes = q.mode === 'wed' ? `Nhận lời: tốn ${fmt(WED.grant)} lượng, hai người thành thân, trung thành ${n(q.h)} tăng.` : `Nhận lời: nàng sang phủ ${n(q.h)} một tháng rồi trở về, trung thành ${n(q.h)} +${Math.max(0, Math.min(lendGain(D, st, q.w, q.h), Math.ceil(100 - (H.loy ?? 0))))}.`;
+  modal(`<div class="ribbon"><b>${q.mode === 'wed' ? 'Xin cưới vợ' : q.mode === 'wish' ? 'Nữ nhân tỏ lòng' : 'Xin mượn vợ'}</b><span>${heartOf(q.h)}</span></div>
+    <div class="wd-p"><div>${portrait(q.h)}<b>${n(q.h)}</b><small>Trung thành ${Math.round(H.loy ?? 0)} · Võ ${stat(D, q.h, 'STR')}</small></div><i>❀</i><div>${portrait(q.w)}<b>${n(q.w)}</b><small>Mị ${miOf(D, q.w)} · ${wedSt(q.w)}</small></div></div>
+    ${sceneSay(who, askLine(D, st, q))}<ul class="wd-e">${c.ok ? `<li>${yes}</li><li>Từ chối hoặc để trôi qua tháng này: trung thành ${n(who)} −${LEND.refuse}.</li>` : `<li>${esc(c.reason)}</li>`}</ul>
+    <div class="actions"><button class="parch-btn" data-a="offer" data-v="${i}:0">Từ chối</button><button class="endturn" data-a="offer" data-v="${i}:1">Nhận lời</button></div>`);
 }
 // ---- v1.52 (Nam): Chiêu hiền page: everyone we can persuade now, each with our best idle officer for it
 function talentBest(t) {
@@ -8288,7 +8856,7 @@ function openWedAsk(h, w) {
   const { D, st } = A, c = wedCheck(D, st, h, w), n = id => esc(D.officers[id].n);
   if (!c.ok) return toast(c.reason);
   const p = wedPlan(D, st, h, w), cost = p.ruler ? WED.ruler : WED.grant, L = [];
-  if (p.ruler) L.push(`${n(w)} trung thành tuyệt đối với quân chủ`, ...traitsOf(D, w).map(t => `${FTRAIT[t][0]}: ${FTRAIT[t][1].toLowerCase()}`));
+  if (p.ruler) L.push(`${n(w)} trung thành tuyệt đối với quân chủ`, ...[giftOf(D, w)].filter(Boolean).map(g => `${g[0]}: ${giftText(g)}`));
   else L.push(`${n(h)}: trung thành +${p.groom}`, `${n(w)}: trung thành ${p.bride > 0 ? '+' : '−'}${Math.abs(p.bride)}`);
   if (p.fate && !p.ruler) L.push('Hai người vốn hữu duyên trong sử sách');
   if (p.exLoss) L.push(`<em>${n(p.ex)} mất vợ: trung thành −${p.exLoss}, còn oán lâu dài</em>`);
@@ -8442,8 +9010,8 @@ function diploPhone() {
   let h = `<div class="dnote">Số % là cơ hội họ nhận lời. Tặng tốn ${fmt(P.gift.cost)} Ngân lượng. Ngân lượng hiện có: ${fmt(st.factions[st.player].gold)}. Sứ giả: ${env ? `<b>${esc(D.officers[env.id].n)}</b> (Mị ${stat(D, env.id, 'CHA')})` : 'không còn tướng rảnh'}.</div>`;
   (st.offers || []).forEach((o, i) => {
     const f = st.factions[o.from]; if (!f?.alive) return;
-    const txt = o.kind === 'join' ? esc(offerText(D, st, o)) : o.kind === 'ransom' || o.kind === 'ransomPay' ? `${o.kind === 'ransom' ? 'xin chuộc' : 'đòi tiền chuộc'} ${esc(D.officers[o.oid].n)}: ${fmt(o.gold)} lượng` : esc(offerText(D, st, o));
-    h += `<div class="fc2 offer2" style="--fcol:${f.color}"><div class="ot"><b>${esc(f.name)}</b> ${txt}</div><div class="acts2 two"><button class="btn2 sm" data-a="offer" data-v="${i}:0">Từ chối</button><button class="btn2 sm red" data-a="offer" data-v="${i}:1">${o.kind === 'ransom' || o.kind === 'ransomPay' ? 'Đồng ý' : 'Nhận'}</button></div></div>`;
+    const txt = o.kind === 'join' || o.kind === 'lend' ? esc(offerText(D, st, o)) : o.kind === 'ransom' || o.kind === 'ransomPay' ? `${o.kind === 'ransom' ? 'xin chuộc' : 'đòi tiền chuộc'} ${esc(D.officers[o.oid].n)}: ${fmt(o.gold)} lượng` : esc(offerText(D, st, o));
+    h += `<div class="fc2 offer2" style="--fcol:${f.color}"><div class="ot">${o.kind === 'lend' ? '' : `<b>${esc(f.name)}</b> `}${txt}</div><div class="acts2 two"><button class="btn2 sm" data-a="offer" data-v="${i}:0">Từ chối</button><button class="btn2 sm red" data-a="offer" data-v="${i}:1">${o.kind === 'ransom' || o.kind === 'ransomPay' ? 'Đồng ý' : 'Nhận'}</button></div></div>`;
   });
   const lost = Object.values(st.officers).filter(x => x.st === 'captive' && x.fac === st.player);
   if (lost.length) h += `<div class="dnote">Tướng ta bị giam: ${lost.map(x => `<b>${esc(D.officers[x.id].n)}</b> (${esc(st.factions[x.heldBy]?.name || '')}, ${esc(D.cities[x.city].name.vi)})`).join(', ')}</div>`;
@@ -8775,6 +9343,7 @@ function delegPage() {
     <div class="dg2"><span class="p">${ntIco('gear')}</span><span class="t"><b>Tự động ${a.on ? 'đang bật' : 'đang tắt'}</b><small>${esc(F[a.focus].name)} · mục tiêu ${targetName(a.target)}</small></span>
     <span class="b"><button class="sw2${a.on ? ' on' : ''}" data-a="auto-toggle" aria-label="Bật tắt tự động"></button><button class="btn2" data-a="auto-edit">Chỉnh</button></span></div>
     <p class="dgnote">Khi kết thúc lượt, các tướng còn rảnh trong những thành chưa giao cho Đô đốc sẽ được tự giao việc. Tướng Chúa công đã giao việc thì giữ nguyên.</p></div>`;
+  h += `<div class="sec2"><div class="rib2">Quyết định thay quân chủ</div><div class="dg2"><span class="p">${ntIco('flag')}</span><span class="t"><b>Cho mượn vợ, trả lời thỉnh cầu</b><small>${st.lendOk === false ? 'Quân chủ tự quyết' : 'Đô đốc hoặc Tự động quyết ở thành họ quản'}</small></span><span class="b"><button class="sw2${st.lendOk === false ? '' : ' on'}" data-a="lend-ok" aria-label="Bật tắt cho Đô đốc quyết định"></button></span></div></div>`;
   h += `<div class="sec2"><div class="rib2">Đô đốc <small>${L.length}/${B.delegation.max}</small></div>`;
   if (!L.length) h += `<p class="dgnote">Chưa có Đô đốc nào. Giao một nhóm thành cho một tướng giỏi: mỗi lượt Đô đốc tự giao việc cho các tướng rảnh ở đó, và thành do quân của Đô đốc chiếm được sẽ thuộc quyền Đô đốc đó.</p>`;
   for (const [i, d] of L.entries()) {
@@ -9780,7 +10349,7 @@ function apOffers() {
     const o = st.offers[i];
     if (!st.factions[o.from]?.alive) continue;
     const ratio = factionPower(st, st.player) / Math.max(1, factionPower(st, o.from)), T = D.balance.diplomacy.terms || {};
-    const yes = o.kind === 'join' ? true : o.kind === 'ransom' ? true : o.kind === 'ransomPay' ? me.gold >= 3 * o.gold
+    const yes = o.kind === 'lend' ? o.mode !== 'ask' || (st.officers[o.h]?.loy ?? 0) < LEND.keep : o.kind === 'join' ? true : o.kind === 'ransom' ? true : o.kind === 'ransomPay' ? me.gold >= 3 * o.gold
       : o.kind === 'tribute' ? ratio < 1 / (T.autoRefuseRatio || 1.5) && me.gold >= 2 * o.gold
       : o.from !== st.auto.target && ratio < (T.autoRefuseRatio || 1.5);
     const x = answerOffer(D, st, i, yes);
@@ -9853,6 +10422,7 @@ function showOffers() {
   const { D, st } = A, P = D.balance.diplomacy;
   const i = (st.offers || []).findIndex(o => !o.seen && o.turn >= st.turn - 1 && st.factions[o.from]?.alive);
   if (i < 0) return;
+  if (st.offers[i].kind === 'lend') { st.offers[i].seen = true; return openLendOffer(i); }
   const o = st.offers[i], f = st.factions[o.from], s = relStatus(st, st.player, o.from);
   o.seen = true;
   if (o.kind === 'join') {
@@ -10407,6 +10977,7 @@ function onClick(e) {
     case 'wed-pick': openWedPick(v); break;
     case 'wed-ask': openWedAsk(v, b.dataset.w); break;
     case 'wed-go': wedGo(v, b.dataset.w); break;
+    case 'lend-ok': st.lendOk = st.lendOk === false; draw(); break;
     case 'lend-pick': openLendPick(v); break;
     case 'lend-go': lendGo(v, b.dataset.h); break;
     case 'talent-go': talentGo(v); break;
@@ -10423,7 +10994,8 @@ function onClick(e) {
     case 'tau-ok': closeModal(); if (!A.st.over && !askTargets()) showOffers(); break;
     case 'tau-log': closeModal(); openPage('world', 'log'); break;
     case 'dip': { if (PHONE()) closeModal(); const env = bestEnvoy(); if (!env) { toast('Không còn tướng rảnh'); break; } doAssign(env.id, { type: 'diplo', target: v }); draw(); break; }
-    case 'offer': { const [i, y] = v.split(':'); const x = answerOffer(D, st, +i, y === '1'); if (x) toast(x.msg || `${y === '1' ? 'Đã nhận' : 'Đã từ chối'}: ${st.factions[x.from].name}`); if (document.querySelector('#modal .ribbon')) closeModal(); draw(); showOffers(); break; }
+    case 'offer': { const [i, y] = v.split(':'); const x = answerOffer(D, st, +i, y === '1'); if (x && !x.said) toast(x.msg || `${y === '1' ? 'Đã nhận' : 'Đã từ chối'}: ${st.factions[x.from].name}`); if (document.querySelector('#modal .ribbon')) closeModal(); draw(); if (x?.said) openScene(x, x.said, x.msg); else showOffers(); break; }
+    case 'scene-ok': closeModal(); draw(); showOffers(); break;
     case 'target': { const trp = document.getElementById('trp'); doAssign(v, { type: b.dataset.t, target: b.dataset.g, troops: trp ? +trp.value : 0 }); break; }
     case 'close': { A.asgChain = false; const wasReport = !!document.querySelector('#modal .report'); A.pick = null; A.atkSel = null; A.dg = null; closeModal(); draw(); if (wasReport) askTargets(); break; }
     case 'autoplay': if (A.ap) apStop(); else apStart(); break;
@@ -10530,7 +11102,7 @@ function closeModal() { ntfHide(); $('#modal').hidden = true; $('#modal').innerH
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.classList.toggle('pg', PHONE() && !$('#sheet').hidden); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '1.57';
+const GAME_VER = 'v1.58';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
