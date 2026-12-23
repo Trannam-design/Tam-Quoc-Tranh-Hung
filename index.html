@@ -1758,6 +1758,14 @@ svg .lvbadge text { font-size: 8.6px; font-weight: 800; fill: #ffe9b0; text-anch
 .orow.crow .pt { width: 30px; height: 30px; }
 .atkhead.crow i.srt { cursor: pointer; border-radius: 5px; padding: 3px 0; background: #efe0bf; font-size: 9.5px; letter-spacing: -.4px; white-space: nowrap; overflow: visible; color: #6c5434; }
 .atkhead.crow i.srt.on { background: #7a2412; color: #fff3d6; }
+/* v1.63: the phone rules for city rows (.crow flex, .crow img 64x48) must not reach the officer rows */
+.atklist .orow.crow, .atkhead.crow { display: grid !important; grid-template-columns: 20px 30px minmax(0, 1fr) repeat(5, 24px) !important; gap: 3px; width: auto; padding: 5px 6px; border-bottom: 1px solid #e0cba3; text-align: initial; }
+.atklist .orow.crow .pw img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; flex: none; }
+.atklist .orow.crow b { font-size: 14px; color: inherit; }
+.atklist .orow.crow b small { font-size: 10.5px; color: #7a5f3a; }
+.clpk { display: flex; align-items: center; gap: 6px; margin: 4px 0; font-size: 14px; } .clpk b { flex: 1; }
+.atktools .mini.clall { white-space: nowrap; }
+#modal .atktools:has(#clq) { flex-wrap: wrap; } #clq { flex: 1 1 100%; }
 .cllist { max-height: min(56vh, 480px); }
 .cityacts { flex-wrap: wrap; }
 .cityacts .actbtn { flex: 1 1 30%; }
@@ -6035,6 +6043,13 @@ function kidsLoad(D, st) {
   let ch = false;
   for (const id of Object.keys(D.officers)) if (D.officers[id].kid) { delete D.officers[id]; ch = true; }
   for (const k of st.kids || []) { D.officers[k.id] = k; ch = true; }
+  // v1.63: a child born before a same-named officer was added gets a free name of the same family
+  const taken = new Set(Object.values(D.officers).filter(o => !o.kid).map(o => o.n));
+  for (const k of st.kids || []) if (taken.has(k.n)) {
+    const sur = SUR2.find(x => k.n.startsWith(x + ' ')) || k.n.split(' ')[0], used = new Set(Object.values(D.officers).map(o => o.n));
+    const nn = (k.f ? KID_F : KID_M).map(x => `${sur} ${x}`).find(n => !used.has(n));
+    k.n = nn || k.n + ' (con)';
+  }
   if (ch) D._kin = null;
 }
 const aliveIn = (st, id) => !!st.officers[id] && st.officers[id].st !== 'dead';
@@ -10454,8 +10469,9 @@ function openCall(to) {
   const list = pool.filter(o => (!g.city || o.city === g.city) && (gxOk(o.id) || g.ids.includes(o.id))).sort((a, b) => sk === 'city' ? a.city.localeCompare(b.city) || stat(D, b.id, 'CMD') - stat(D, a.id, 'CMD') : stat(D, b.id, sk) - stat(D, a.id, sk));
   const here = officersIn(st, to, st.player).length;
   let h = `<div class="ribbon"><b>${gi('call', 'ii')} Triệu tập</b><span>về ${esc(D.cities[to].name.vi)} (đang có ${here} tướng) · đến khi hết lượt</span></div>`;
-  h += `<div class="atkpicked">${g.ids.map(id => `<button class="dgchip" data-a="cl-unoff" data-v="${id}">${esc(D.officers[id].n)} ✕</button>`).join('') || `<span class="muted small">${pool.length} tướng rảnh ở các thành khác có thể gọi về</span>`}</div>`;
-  h += `<div class="atktools"><input id="clq" type="search" placeholder="Tìm tên tướng…" value="${esc(g.q || '')}" autocomplete="off"><button class="mini mpk" data-a="mvp" data-v="cl">${gi('world', 'ii')} Chọn trên bản đồ</button>${gxChips('cl')}</div>`;
+  const chipsH = `<div class="atkpicked">${g.ids.map(id => `<button class="dgchip" data-a="cl-unoff" data-v="${id}">${esc(D.officers[id].n)} ✕</button>`).join('') || `<span class="muted small">${pool.length} tướng rảnh ở các thành khác có thể gọi về</span>`}</div>`;
+  h += g.ids.length > 6 ? `<div class="clpk"><b>Đã chọn ${g.ids.length} tướng</b><button class="mini" data-a="cl-pk">${g.pk ? 'Ẩn ▴' : 'Xem ▾'}</button><button class="mini" data-a="cl-none">Bỏ chọn hết</button></div>${g.pk ? chipsH : ''}` : chipsH;
+  h += `<div class="atktools"><input id="clq" type="search" placeholder="Tìm tên tướng…" value="${esc(g.q || '')}" autocomplete="off"><button class="mini mpk" data-a="mvp" data-v="cl">${gi('world', 'ii')} Chọn trên bản đồ</button>${gxChips('cl')}<button class="mini clall" data-a="cl-allv">Tất cả</button></div>`;
   if (g.city) h += `<div class="clcity"><span>📍 <b>${esc(D.cities[g.city].name.vi)}</b> · ${list.length} tướng rảnh</span><button class="mini" data-a="cl-all">Chọn cả thành</button><button class="mini" data-a="cl-city" data-v="">Mọi thành ✕</button></div>`;
   h += `<div class="atkhead crow"><span></span><span></span><span></span>${SK.map((k, i) => `<i class="srt${sk === k ? ' on' : ''}" data-a="cl-sort" data-v="${k}">${STATS_VI[i]}${sk === k ? '▾' : ''}</i>`).join('')}</div><div class="atklist cllist">`;
   for (const o of list) {
@@ -11176,6 +11192,11 @@ function onClick(e) {
     case 'move-open': A.mv = { from: v, to: null, ids: [] }; A.mvPick = { kind: 'mv', from: v }; closeModal(); if (!WIDE()) { A.sheetBack2 = A.sheet; A.sheet = null; } draw(); if (PHONE()) A.map.centerOn(D, v, 0.5, 0.42); break;
     case 'call-open': A.cl = null; openCall(v); break;
     case 'cl-sort': A.cl.sort = v; A.cl.scroll = 0; openCall(A.cl.to); break;
+    case 'cl-allv': { const vis = [...document.querySelectorAll('.cllist .orow:not([hidden]) input[data-a="cl-off"]')].map(x => x.value);
+      const g = A.cl; if (!g) break; const all = vis.length && vis.every(id => g.ids.includes(id));
+      g.ids = all ? g.ids.filter(id => !vis.includes(id)) : [...new Set([...g.ids, ...vis])]; openCall(g.to); break; }
+    case 'cl-pk': if (A.cl) { A.cl.pk = !A.cl.pk; openCall(A.cl.to); } break;
+    case 'cl-none': if (A.cl) { A.cl.ids = []; openCall(A.cl.to); } break;
     case 'gx': { A.gx = A.gx === v ? '' : v; const t = b.dataset.t;
       if (t === 'atk' && A.atk) { A.atk.scroll = 0; openAttack(A.atk.from); }
       else if (t === 'cl' && A.cl) { A.cl.scroll = 0; openCall(A.cl.to); }
@@ -11349,7 +11370,7 @@ function closeModal() { ntfHide(); $('#modal').hidden = true; $('#modal').innerH
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.classList.toggle('pg', PHONE() && !$('#sheet').hidden); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '1.62';
+const GAME_VER = '1.63';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
