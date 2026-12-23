@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Nam 2026-12-23: the Kết bái page holds Kết nghĩa, Hậu cung (with weddings and rewards) and Ban hôn; the other ways in are gone.
 The one-month reward is called "Cho mượn vợ 1 tháng" (Nam); the rules stay.
-usage: patch154.py <index.html in> <out> <version, e.g. v1.54>"""
+usage: patch155.py <index.html in> <out> <version, e.g. v1.55>"""
 import re
 import sys
 
