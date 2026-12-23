@@ -1,6 +1,6 @@
 // Offline cache for Tam Quốc Tranh Hùng. Bump VERSION with every release so phones pick up the new game.
 // v0.41 fetched the page network-first; v1.57 serves the copy stored by this worker version (see fetch handler).
-const VERSION = 'tq-v1.59';
+const VERSION = 'tq-v1.60';
 const ART = 'tqart-1';   // v0.86: officer pictures (art/) kept across releases, cache-first
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
@@ -11,7 +11,8 @@ self.addEventListener('install', e => {
     const r = await fetch(new Request('index.html?sw=' + VERSION, { cache: 'reload' }));
     if (!r.ok) throw new Error('page ' + r.status);
     const txt = await r.clone().text();
-    if (!txt.includes(`const GAME_VER = '${ver}'`)) throw new Error('page is not ' + ver);
+    // v1.60: accept '1.60' and 'v1.60' (v1.58/v1.59 wrote the v, so their install always failed and phones stayed on v1.57)
+    if (!txt.includes(`const GAME_VER = '${ver}'`) && !txt.includes(`const GAME_VER = 'v${ver}'`)) throw new Error('page is not ' + ver);
     await c.put('index.html', r.clone()); await c.put('./', r);
     await c.addAll(FILES.filter(f => f !== './' && f !== 'index.html').map(f => new Request(f, { cache: 'reload' })));
   }).then(() => self.skipWaiting()));
