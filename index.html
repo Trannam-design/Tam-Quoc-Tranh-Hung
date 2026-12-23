@@ -2237,6 +2237,9 @@ body, button, input, select, textarea { font-family: var(--ui); }
   .sort2 { display: flex; gap: 4px; align-items: center; font-size: 14px; flex-wrap: wrap; }
   .sort2 button { padding: 4px 8px; border-radius: 5px; border: 1px solid #c9a24f; background: #fff6dc; font-weight: 700; color: #4a2c10; font-size: 14px; }
   .sort2 .on { background: #5a2a12; color: #ffeec4; }
+  .gxs { display: inline-flex; gap: 3px; } .gxs .gx { padding: 4px 7px; border-radius: 5px; border: 1px solid #8a5a2a; background: #f6e6c4; font-weight: 700; color: #4a2c10; font-size: 13px; }
+  .gxs .gx.on { background: #7a1f3d; color: #ffeef4; border-color: #7a1f3d; }
+  .atktools .gxs .gx { padding: 3px 6px; }
   .sort2 .cty { position: relative; margin-left: auto; padding: 4px 8px; border-radius: 5px; border: 1px solid #c9a24f; background: #fff6dc; font-weight: 700; color: #4a2c10; }
   .sort2 .cty select { position: absolute; inset: 0; opacity: 0; font-size: 16px; }
   .sec2.ol { padding-bottom: 0; }
@@ -7758,6 +7761,9 @@ const TASK = {
 const GROUPS = [['Nội chính', ['farm', 'commerce', 'infra', 'wall', 'build', 'search', 'stab']], ['Nhân sự', ['persuade', 'reward', 'bribe', 'diplo', 'move']], ['Quân sự', ['recruit', 'train', 'transport']]]; // v0.10: attacks are ordered from the Military tab
 const CLASS_VI = { town: 'Thành trấn', stronghold: 'Trọng trấn', metropolis: 'Đô thành' };
 const STATS_VI = ['Thống', 'Võ', 'Trí', 'Chính', 'Mị'];
+// v1.61 (Nam): Nam / Nữ filter in the officer lists, one setting for all of them
+const gxOk = id => !A.gx || (A.gx === 'w') === !!A.D.officers[id]?.f;
+const gxChips = t => `<span class="gxs">${[['m', 'Nam'], ['w', 'Nữ']].map(([k, l]) => `<button class="gx${A.gx === k ? ' on' : ''}" data-a="gx" data-v="${k}" data-t="${t}">${l}</button>`).join('')}</span>`;
 const SEASON = m => ['Xuân', 'Hạ', 'Thu', 'Đông'][Math.floor((m - 1) / 3)];
 
 const $ = s => document.querySelector(s);
@@ -8340,9 +8346,9 @@ function equipPage() {
     return h + '</div>';
   }
   const si = g.s == null ? -1 : g.s;
-  h = h.replace('<div class="eq-list">', `<div class="sort2 eqs"><button class="${si < 0 ? 'on' : ''}" data-a="eq-s" data-v="-1">Đồ${si < 0 ? ' ▾' : ''}</button>${STATS_VI.map((l, i) => `<button class="${si === i ? 'on' : ''}" data-a="eq-s" data-v="${i}">${l}${si === i ? ' ▾' : ''}</button>`).join('')}</div><div class="eq-list">`);
+  h = h.replace('<div class="eq-list">', `<div class="sort2 eqs"><button class="${si < 0 ? 'on' : ''}" data-a="eq-s" data-v="-1">Đồ${si < 0 ? ' ▾' : ''}</button>${STATS_VI.map((l, i) => `<button class="${si === i ? 'on' : ''}" data-a="eq-s" data-v="${i}">${l}${si === i ? ' ▾' : ''}</button>`).join('')}${gxChips('eq')}</div><div class="eq-list">`);
   const SKS = ['CMD', 'STR', 'INT', 'GOV', 'CHA'];
-  const rows = offs.map(o => ({ o, n: itemsOf(st, o.id).length })).sort((a, b) => (si >= 0 ? stat(D, b.o.id, SKS[si]) - stat(D, a.o.id, SKS[si]) : b.n - a.n) || D.officers[a.o.id].n.localeCompare(D.officers[b.o.id].n, 'vi'));
+  const rows = offs.filter(o => gxOk(o.id)).map(o => ({ o, n: itemsOf(st, o.id).length })).sort((a, b) => (si >= 0 ? stat(D, b.o.id, SKS[si]) - stat(D, a.o.id, SKS[si]) : b.n - a.n) || D.officers[a.o.id].n.localeCompare(D.officers[b.o.id].n, 'vi'));
   for (const { o } of rows) {
     const d = D.officers[o.id], ruler = st.factions[st.player].ruler === o.id;
     h += `<div class="eq-row"><button class="p" data-a="ocard" data-v="${o.id}">${portrait(o.id)}</button><div class="t"><b>${esc(d.n)}</b><small>${ruler ? 'Chúa công' : `Trung thành ${Math.round(o.loy ?? 0)}`} · ${esc(D.cities[o.city]?.name.vi || '')}</small><span class="sts2 eqst">${['Th', 'Võ', 'Tr', 'Ch', 'Mị'].map((l, i) => `<span class="${i === si ? 'hl' : ''}"><em class="e${i + 1}">${l}</em>${stat(D, o.id, SKS[i])}</span>`).join('')}</span><div class="its slots">${ITEM_SLOTS.map(c => slotCell(st, o.id, c, true)).join('')}</div></div></div>`;
@@ -8967,13 +8973,13 @@ function officersPage() {
   const base = g.f === 'cap' ? caps : world ? others : all;
   const groups = [...new Set(base.map(keyOf))].sort((a, b) => world ? (b === st.player) - (a === st.player) || nameOf(a).localeCompare(nameOf(b), 'vi') : nameOf(a).localeCompare(nameOf(b), 'vi'));
   if (g.city && !groups.includes(g.city)) g.city = '';
-  let list = base.filter(o => g.f === 'idle' ? !o.task : true);
+  let list = base.filter(o => (g.f === 'idle' ? !o.task : true) && gxOk(o.id));
   if (g.city) list = list.filter(o => keyOf(o) === g.city);
   list.sort((a, b) => D.officers[b.id].s[g.s] - D.officers[a.id].s[g.s] || D.officers[a.id].n.localeCompare(D.officers[b.id].n, 'vi'));
   const one = !g.city;   // v1.25 (Nam): "Mọi thành" / "Mọi thế lực" = one list, not split by city
   const allL = world ? 'Mọi thế lực' : 'Mọi thành';
   let h = `<div class="flt2">${[['all', `Tướng ta ${all.length}`], ['world', 'Thiên hạ'], ['cap', `Tù binh${caps.length ? ' ' + caps.length : ''}`]].map(([k, l]) => `<button class="${g.f === k || (k === 'all' && g.f === 'idle') ? 'on' : ''}" data-a="of-f" data-v="${k}">${l}</button>`).join('')}</div>
-    <div class="sort2">${STATS_VI.map((l, i) => `<button class="${g.s === i ? 'on' : ''}" data-a="of-s" data-v="${i}">${l}${g.s === i ? ' ▾' : ''}</button>`).join('')}
+    <div class="sort2">${STATS_VI.map((l, i) => `<button class="${g.s === i ? 'on' : ''}" data-a="of-s" data-v="${i}">${l}${g.s === i ? ' ▾' : ''}</button>`).join('')}${gxChips('of')}
     <label class="cty">${g.city ? esc(nameOf(g.city)) : allL} ▾<select data-a="of-city" aria-label="Lọc"><option value="">${allL}</option>${groups.map(k => `<option value="${k}" ${g.city === k ? 'selected' : ''}>${esc(nameOf(k))}</option>`).join('')}</select></label></div>`;
   let last = null, open = false;
   if (one && list.length) { h += `<div class="sec2 ol"><div class="rib2">${world ? 'Mọi thế lực' : 'Mọi thành'} <small>${list.length} tướng</small></div>`; open = true; last = '*'; }
@@ -10208,10 +10214,10 @@ function openAttack(from, target) {
   }).join('') || '<p class="muted">Không có thành địch kề bên.</p>'}</div>`;
   // v0.48 (Nam): compact officer rows in their own scroll box, with sort and search; chosen officers shown as chips
   const SK = { CMD: 'Thống', STR: 'Võ', INT: 'Trí' }, sk = g.sort || 'CMD';
-  const list = idle.slice().sort((a, b) => stat(D, b.id, sk) - stat(D, a.id, sk));
+  const list = idle.filter(o => gxOk(o.id) || g.ids.includes(o.id)).sort((a, b) => stat(D, b.id, sk) - stat(D, a.id, sk));
   h += `<div class="sec">2. Tướng xuất chinh <small>(${g.ids.length}/${B.combat.maxOfficers} · ${idle.length} tướng rảnh)</small></div>`;
   h += `<div class="atkpicked">${g.ids.map((id, i) => `<button class="dgchip" data-a="atk-unoff" data-v="${id}">${i ? '' : '★ '}${esc(D.officers[id].n)} ✕</button>`).join('') || '<span class="muted small">Chưa chọn tướng</span>'}</div>`;
-  h += `<div class="atktools"><input id="atkq" type="search" placeholder="Tìm tên tướng…" value="${esc(g.q || '')}" autocomplete="off">${Object.entries(SK).map(([k, l]) => `<button class="mini${sk === k ? ' on' : ''}" data-a="atk-sort" data-v="${k}">${l} ▾</button>`).join('')}</div>`;
+  h += `<div class="atktools"><input id="atkq" type="search" placeholder="Tìm tên tướng…" value="${esc(g.q || '')}" autocomplete="off">${Object.entries(SK).map(([k, l]) => `<button class="mini${sk === k ? ' on' : ''}" data-a="atk-sort" data-v="${k}">${l} ▾</button>`).join('')}${gxChips('atk')}</div>`;
   h += `<div class="atkhead"><span></span><span></span><span></span><i>Thống</i><i>Võ</i><i>Trí</i></div><div class="atklist">`;
   for (const o of list) {
     const d = D.officers[o.id], on = g.ids.includes(o.id), lead = g.ids[0] === o.id, full = !on && g.ids.length >= B.combat.maxOfficers;
@@ -10342,11 +10348,11 @@ function openCall(to) {
   const pool = cities.flatMap(c => officersIn(st, c.key, st.player)).filter(o => !o.task && checkTask(D, st, o.id, { type: 'move', target: to }).ok);
   g.ids = g.ids.filter(id => pool.some(o => o.id === id));
   const SK = ['CMD', 'STR', 'INT', 'GOV', 'CHA'], sk = g.sort;
-  const list = pool.filter(o => !g.city || o.city === g.city).sort((a, b) => sk === 'city' ? a.city.localeCompare(b.city) || stat(D, b.id, 'CMD') - stat(D, a.id, 'CMD') : stat(D, b.id, sk) - stat(D, a.id, sk));
+  const list = pool.filter(o => (!g.city || o.city === g.city) && (gxOk(o.id) || g.ids.includes(o.id))).sort((a, b) => sk === 'city' ? a.city.localeCompare(b.city) || stat(D, b.id, 'CMD') - stat(D, a.id, 'CMD') : stat(D, b.id, sk) - stat(D, a.id, sk));
   const here = officersIn(st, to, st.player).length;
   let h = `<div class="ribbon"><b>${gi('call', 'ii')} Triệu tập</b><span>về ${esc(D.cities[to].name.vi)} (đang có ${here} tướng) · đến khi hết lượt</span></div>`;
   h += `<div class="atkpicked">${g.ids.map(id => `<button class="dgchip" data-a="cl-unoff" data-v="${id}">${esc(D.officers[id].n)} ✕</button>`).join('') || `<span class="muted small">${pool.length} tướng rảnh ở các thành khác có thể gọi về</span>`}</div>`;
-  h += `<div class="atktools"><input id="clq" type="search" placeholder="Tìm tên tướng…" value="${esc(g.q || '')}" autocomplete="off"><button class="mini mpk" data-a="mvp" data-v="cl">${gi('world', 'ii')} Chọn trên bản đồ</button></div>`;
+  h += `<div class="atktools"><input id="clq" type="search" placeholder="Tìm tên tướng…" value="${esc(g.q || '')}" autocomplete="off"><button class="mini mpk" data-a="mvp" data-v="cl">${gi('world', 'ii')} Chọn trên bản đồ</button>${gxChips('cl')}</div>`;
   if (g.city) h += `<div class="clcity"><span>📍 <b>${esc(D.cities[g.city].name.vi)}</b> · ${list.length} tướng rảnh</span><button class="mini" data-a="cl-all">Chọn cả thành</button><button class="mini" data-a="cl-city" data-v="">Mọi thành ✕</button></div>`;
   h += `<div class="atkhead crow"><span></span><span></span><span></span>${SK.map((k, i) => `<i class="srt${sk === k ? ' on' : ''}" data-a="cl-sort" data-v="${k}">${STATS_VI[i]}${sk === k ? '▾' : ''}</i>`).join('')}</div><div class="atklist cllist">`;
   for (const o of list) {
@@ -11048,6 +11054,11 @@ function onClick(e) {
     case 'move-open': A.mv = { from: v, to: null, ids: [] }; A.mvPick = { kind: 'mv', from: v }; closeModal(); if (!WIDE()) { A.sheetBack2 = A.sheet; A.sheet = null; } draw(); if (PHONE()) A.map.centerOn(D, v, 0.5, 0.42); break;
     case 'call-open': A.cl = null; openCall(v); break;
     case 'cl-sort': A.cl.sort = v; A.cl.scroll = 0; openCall(A.cl.to); break;
+    case 'gx': { A.gx = A.gx === v ? '' : v; const t = b.dataset.t;
+      if (t === 'atk' && A.atk) { A.atk.scroll = 0; openAttack(A.atk.from); }
+      else if (t === 'cl' && A.cl) { A.cl.scroll = 0; openCall(A.cl.to); }
+      else { draw(); $('#sheetbody .nt-body') && ($('#sheetbody .nt-body').scrollTop = 0); }
+      break; }
     case 'cl-unoff': A.cl.ids = A.cl.ids.filter(x => x !== v); openCall(A.cl.to); break;
     case 'cl-go': {
       let n = 0; const to = A.cl.to;
@@ -11216,7 +11227,7 @@ function closeModal() { ntfHide(); $('#modal').hidden = true; $('#modal').innerH
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.classList.toggle('pg', PHONE() && !$('#sheet').hidden); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '1.60';
+const GAME_VER = '1.61';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
