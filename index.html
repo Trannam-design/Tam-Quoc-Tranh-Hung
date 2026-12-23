@@ -3309,7 +3309,7 @@ svg .tbord .frt { display: none; }
 .ro-bio { margin: 0; font-size: 13.5px; line-height: 1.42; color: #2e1406; }
 .ro-tr { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; color: #5a3a1e; } .ro-tr b { color: #a3245a; font: 700 13.5px var(--serif); }
 .ro-rel { display: flex; flex-direction: column; gap: 3px; }
-.ro-rel > div { display: flex; gap: 8px; align-items: baseline; } .ro-rel .rb { white-space: nowrap; } .flt2:has([data-v=harem]) button:first-child { flex-grow: 1.4; }
+.ro-rel > div { display: flex; gap: 8px; align-items: baseline; } .ro-rel .rb { white-space: nowrap; }
 .ro-rel .k { flex: none; width: 74px; font: 600 12px var(--ui); color: #7d6444; }
 .ro-rel p { margin: 0; line-height: 1.75; } .ro-rel button { border: 1px solid #c9a24f; border-radius: 5px; background: #fffaf0; color: #7a1408; font: 700 13px var(--serif); padding: 3px 7px; margin: 0 1px; }
 .ro-rel i { font-size: 11px; color: #8a6a4a; margin-right: 4px; }
@@ -7136,7 +7136,7 @@ const TASK = {
   farm: ['🌾', 'Khai khẩn'], commerce: ['💰', 'Mở chợ'], infra: ['🏗️', 'Mở mang'], wall: ['🧱', 'Đắp tường'],
   search: ['🔍', 'Tìm kiếm'], persuade: ['📜', 'Chiêu hiền'], reward: ['🎁', 'Ban thưởng'], move: ['🐎', 'Di chuyển'],
   build: ['🏛️', 'Xây dựng'], bribe: ['🪙', 'Mua chuộc'], diplo: ['🕊️', 'Ngoại giao'], stab: ['⚖️', 'Trị an'],
-  fought: ['⚔️', 'Đã xuất chinh'], lend: ['🎁', 'Ban thưởng'], study: ['📚', 'Phụ trách Học đường'],
+  fought: ['⚔️', 'Đã xuất chinh'], lend: ['🎁', 'Cho mượn'], study: ['📚', 'Phụ trách Học đường'],
   recruit: ['🥁', 'Tuyển quân'], train: ['🏹', 'Huấn luyện'], transport: ['🚩', 'Chuyển quân'], attack: ['⚔️', 'Tấn công'],
 };
 const GROUPS = [['Nội chính', ['farm', 'commerce', 'infra', 'wall', 'build', 'search', 'stab']], ['Nhân sự', ['persuade', 'reward', 'bribe', 'diplo', 'move']], ['Quân sự', ['recruit', 'train', 'transport']]]; // v0.10: attacks are ordered from the Military tab
@@ -7460,7 +7460,7 @@ function drawSheet() {
   if (PHONE() && PAGE_OF[A.sheet.kind]) { const [pk, pt] = PAGE_OF[A.sheet.kind]; A.sheet = { kind: pk, tab: pt }; }
   const k = A.sheet.kind;
   sh.className = 'paper' + (PHONE() ? ' nt' : '');
-  let body = PHONE() && k !== 'city' ? ntPage(k) : k === 'city' ? citySheet(A.sheet.key) : k === 'officers' ? officersSheet() : k === 'faction' ? factionSheet() : k === 'diplo' ? diploSheet() : k === 'deleg' ? delegSheet() : k === 'tech' ? techSheet() : k === 'cities' || k === 'world' || k === 'harem' || k === 'oath' || k === 'talent' ? ntPage(k) : logSheet();
+  let body = PHONE() && k !== 'city' ? ntPage(k) : k === 'city' ? citySheet(A.sheet.key) : k === 'officers' ? officersSheet() : k === 'faction' ? factionSheet() : k === 'diplo' ? diploSheet() : k === 'deleg' ? delegSheet() : k === 'tech' ? techSheet() : k === 'cities' || k === 'world' || k === 'oath' || k === 'talent' ? ntPage(k) : logSheet();
   if (WIDE()) body = `<div class="ptabs">${[['city', 'Thành'], ['officers', 'Tướng'], ['faction', 'Thế lực'], ['deleg', 'Ủy nhiệm'], ['tech', 'Quốc sách'], ['diplo', 'Ngoại giao'], ['log', 'Sự kiện']].map(([x, l]) => `<button class="ptab${k === x ? ' on' : ''}" data-a="ptab" data-v="${x}">${l}</button>`).join('')}</div>` + body;
   const keepScroll = $('#sheetbody').scrollTop, keepIn = [...document.querySelectorAll('#sheetbody .nt-body, #sheetbody .nt-offs, #sheetbody .nt-adj')].map(e => e.scrollTop);
   $('#sheetbody').innerHTML = body;
@@ -8157,8 +8157,7 @@ function ntPage(k) {
     if (k === 'diplo') return ntHead('NGOẠI GIAO') + '<div class="nt-body old">' + diploPhone() + '</div>';
     if (k === 'deleg') return ntHead('ỦY NHIỆM') + '<div class="nt-body">' + delegPage() + '</div>';
     if (k === 'tech') return ntHead('QUỐC SÁCH') + '<div class="nt-body">' + techPage() + '</div>';
-    if (k === 'harem') { const tab = t || 'harem'; return ntHead('HÔN NHÂN') + ntTabs([['harem', 'Hậu cung'], ['grant', 'Ban hôn']], tab) + '<div class="nt-body">' + haremPage(tab) + '</div>'; }
-    if (k === 'oath') return ntHead('KẾT BÁI') + '<div class="nt-body">' + haremPage('oath') + '</div>';
+    if (k === 'oath') { const tab = t || 'oath'; return ntHead('KẾT BÁI') + ntTabs([['oath', 'Kết nghĩa'], ['harem', 'Hậu cung'], ['grant', 'Ban hôn']], tab) + '<div class="nt-body">' + haremPage(tab) + '</div>'; }
     if (k === 'talent') return ntHead('CHIÊU HIỀN') + '<div class="nt-body">' + talentPage() + '</div>';
     if (k === 'equip') return ntHead('TRANG BỊ') + '<div class="nt-body">' + equipPage() + '</div>';
     return ntHead('') + '<div class="nt-body old">' + logSheet() + '</div>';
@@ -8219,7 +8218,7 @@ function haremPage(tab) {
   if (isFem(D, R)) return '<p class="nt-hint">Quân chủ là nữ nên không lập hậu cung. Vẫn có thể ban hôn và kết bái.</p>';
   const W = wivesOf(st, R).sort((a, b) => miOf(D, b) - miOf(D, a)), B = haremBless(), can = women.filter(o => wedCheck(D, st, R, o.id).ok);
   return `<div class="hr-top">${portrait(R)}<div><b>${esc(D.officers[R].n)}</b><small>${W.length} phu nhân</small>${B.length ? `<p>${B.map(x => `<i>${x}</i>`).join('')}</p>` : '<small>Cưới phu nhân để hậu cung giúp sức cho quân chủ và cả thế lực.</small>'}</div></div>
-    ${W.length ? `<div class="sec2"><div class="rib2">Hậu cung</div>${W.map(w => { const o = st.officers[w], here = o.fac === st.player && o.st === 'active'; return wedRow(w, `Mị ${miOf(D, w)} · ${wedTr(w)}<br>${lendOf(st, w) ? `Ở phủ ${esc(D.officers[lendOf(st, w)].n)}` : esc(D.cities[o.city].name.vi)}${o.rw ? ` · ban thưởng ${o.rw} lần` : ''}`, here ? lendBtn(w) : '<span class="tag2 busy">Xa cách</span>'); }).join('')}<p class="nt-hint">Ban thưởng: nàng sang phủ tướng một tháng rồi trở về, tướng ấy trung thành +${LEND.loy}. Cứ ${LEND.per} lần, nàng được +1 một chỉ số ngẫu nhiên.</p></div>` : ''}
+    ${W.length ? `<div class="sec2"><div class="rib2">Hậu cung</div>${W.map(w => { const o = st.officers[w], here = o.fac === st.player && o.st === 'active'; return wedRow(w, `Mị ${miOf(D, w)} · ${wedTr(w)}<br>${lendOf(st, w) ? `Ở phủ ${esc(D.officers[lendOf(st, w)].n)}` : esc(D.cities[o.city].name.vi)}${o.rw ? ` · cho mượn ${o.rw} lần` : ''}`, here ? lendBtn(w) : '<span class="tag2 busy">Xa cách</span>'); }).join('')}<p class="nt-hint">Cho mượn vợ 1 tháng: nàng sang phủ tướng một tháng rồi trở về, tướng ấy trung thành +${LEND.loy}. Cứ ${LEND.per} lần, nàng được +1 một chỉ số ngẫu nhiên.</p></div>` : ''}
     <div class="sec2"><div class="rib2">Có thể cưới <small>${can.length} người · ${fmt(WED.ruler)} lượng</small></div>${can.map(o => wedRow(o.id, `Mị ${miOf(D, o.id)} · ${wedSt(o.id)}<br>${wedTr(o.id)}`, `<button class="mini red" data-a="wed-ask" data-v="${R}" data-w="${o.id}">Cưới</button>`)).join('') || '<p class="nt-hint">Trong triều chưa có nữ nhân phù hợp. Hãy chiêu mộ nữ tướng tại dã, hoặc thuyết phục nữ tù binh.</p>'}</div>`;
 }
 const wedReady = (cost, ruler) => { const st = A.st; if (!ruler && st.wedT === st.turn) { toast('Tháng này đã ban hôn rồi'); return false; } if (st.factions[st.player].gold < cost) { toast(`Không đủ ngân lượng (cần ${fmt(cost)})`); return false; } return true; };
@@ -8227,20 +8226,20 @@ const wedReady = (cost, ruler) => { const st = A.st; if (!ruler && st.wedT === s
 function lendBtn(w) {
   const { D, st } = A, h = lendOf(st, w), c = lendWifeCheck(D, st, w);
   if (h) return `<span class="tag2 busy">Tháng sau về</span>`;
-  return c.ok ? `<button class="mini red" data-a="lend-pick" data-v="${w}">Ban thưởng</button>` : '<span class="tag2 busy">Bận việc</span>';
+  return c.ok ? `<button class="mini red" data-a="lend-pick" data-v="${w}">Cho mượn vợ</button>` : '<span class="tag2 busy">Bận việc</span>';
 }
 function openLendPick(w) {
   const { D, st } = A, n = id => esc(D.officers[id].n), c = lendWifeCheck(D, st, w);
   if (!c.ok) return toast(c.reason);
   const L = factionOfficers(st, st.player).filter(o => lendCheck(D, st, w, o.id).ok).sort((a, b) => (a.loy ?? 0) - (b.loy ?? 0)), left = LEND.per - (st.officers[w].rw || 0) % LEND.per;
-  modal(`<div class="ribbon"><b>${n(w)}</b><span>Ban thưởng 1 tháng</span></div><p class="nt-hint">${left === 1 ? 'Lần này nàng được +1 một chỉ số ngẫu nhiên.' : `Còn ${left} lần nữa nàng được +1 một chỉ số ngẫu nhiên.`}</p>
+  modal(`<div class="ribbon"><b>${n(w)}</b><span>Cho mượn vợ 1 tháng</span></div><p class="nt-hint">${left === 1 ? 'Lần này nàng được +1 một chỉ số ngẫu nhiên.' : `Còn ${left} lần nữa nàng được +1 một chỉ số ngẫu nhiên.`}</p>
     <div class="wd-l">${L.map(o => wedRow(o.id, `Trung thành ${Math.round(o.loy ?? 0)} · ${esc(D.cities[o.city].name.vi)}`, `<button class="mini red" data-a="lend-go" data-v="${w}" data-h="${o.id}">+${Math.min(LEND.loy, Math.ceil(100 - (o.loy ?? 0)))}</button>`)).join('') || '<p class="nt-hint">Mọi tướng đều đã trung thành tối đa.</p>'}</div>
     <div class="actions"><button class="parch-btn" data-a="close">Đóng</button></div>`);
 }
 function lendGo(w, h) {
   const { D, st } = A, c = lendCheck(D, st, w, h);
   if (!c.ok) return toast(c.reason);
-  const r = doLend(D, st, w, h), t = `Ban thưởng ${D.officers[w].n} cho ${D.officers[h].n} một tháng, trung thành ${D.officers[h].n} +${r.loy}` + (r.si >= 0 ? `; ${D.officers[w].n} ${STATN_VI[r.si]} +1` : '');
+  const r = doLend(D, st, w, h), t = `Cho ${D.officers[h].n} mượn vợ 1 tháng: ${D.officers[w].n}; trung thành ${D.officers[h].n} +${r.loy}` + (r.si >= 0 ? `; ${D.officers[w].n} ${STATN_VI[r.si]} +1` : '');
   (st.nowLog = st.nowLog || []).push({ fac: st.player, text: t });
   closeModal(); if (A.sheet) A.sheet.keepScroll = true; draw(); saveGame(st, 'auto'); toast(t, 3500);
 }
@@ -8335,7 +8334,7 @@ function officersPage() {
   list.sort((a, b) => D.officers[b.id].s[g.s] - D.officers[a.id].s[g.s] || D.officers[a.id].n.localeCompare(D.officers[b.id].n, 'vi'));
   const one = !g.city;   // v1.25 (Nam): "Mọi thành" / "Mọi thế lực" = one list, not split by city
   const allL = world ? 'Mọi thế lực' : 'Mọi thành';
-  let h = `<div class="flt2">${[['all', `Tướng ta ${all.length}`], ['world', 'Thiên hạ'], ['cap', `Tù binh${caps.length ? ' ' + caps.length : ''}`]].map(([k, l]) => `<button class="${g.f === k || (k === 'all' && g.f === 'idle') ? 'on' : ''}" data-a="of-f" data-v="${k}">${l}</button>`).join('')}<button data-a="page" data-v="harem">Hôn nhân</button></div>
+  let h = `<div class="flt2">${[['all', `Tướng ta ${all.length}`], ['world', 'Thiên hạ'], ['cap', `Tù binh${caps.length ? ' ' + caps.length : ''}`]].map(([k, l]) => `<button class="${g.f === k || (k === 'all' && g.f === 'idle') ? 'on' : ''}" data-a="of-f" data-v="${k}">${l}</button>`).join('')}</div>
     <div class="sort2">${STATS_VI.map((l, i) => `<button class="${g.s === i ? 'on' : ''}" data-a="of-s" data-v="${i}">${l}${g.s === i ? ' ▾' : ''}</button>`).join('')}
     <label class="cty">${g.city ? esc(nameOf(g.city)) : allL} ▾<select data-a="of-city" aria-label="Lọc"><option value="">${allL}</option>${groups.map(k => `<option value="${k}" ${g.city === k ? 'selected' : ''}>${esc(nameOf(k))}</option>`).join('')}</select></label></div>`;
   let last = null, open = false;
@@ -10040,7 +10039,7 @@ function showHowTo() {
     <li>Bảng Thế lực còn có Chợ lương thảo (đổi lương ↔ ngân lượng) và Ngoại giao (tặng ngân lượng, đình chiến, đồng minh).</li>
     <li>Mục <b>Quốc sách</b>: xây Học đường, đặt một tướng Trí cao phụ trách để có điểm nghiên cứu; chọn quốc sách (tốn ngân lượng và thời gian) hoặc giao cho một tướng chỉ đạo tự chọn.</li>
     <li>Thành cấp 2 trở lên xây được công trình đặc biệt. Tướng trung thành thấp dễ bị địch mua chuộc hoặc bỏ sang địch.</li>
-    <li>Mục <b>Hôn nhân</b> (trong ☰ hoặc trang Tướng): quân chủ cưới nhiều phu nhân để hậu cung giúp sức, ban hôn cho tướng để tăng trung thành, kết nghĩa với tướng thân tín. Mỗi tháng một hôn lễ.</li></ol>
+    <li>Nút <b>Kết bái</b>: kết nghĩa với tướng thân tín; quân chủ cưới phu nhân để hậu cung giúp sức, cho tướng mượn vợ 1 tháng; ban hôn cho tướng để tăng trung thành.</li></ol>
     <div class="actions"><button class="endturn" data-a="close">Đã hiểu</button></div>`);
 }
 // v0.82 (Nam): campaign screen in the style of his "Chọn chiến dịch" package; art from CC_ART, every word live
@@ -10117,7 +10116,7 @@ function showMenu() {
       <button class="tbtn main" data-a="close"><b>Tiếp tục chơi</b></button>
       ${PHONE() ? `<div class="pm3"><button class="tbtn" data-a="page" data-v="cities"><b>Thành trì</b></button><button class="tbtn" data-a="page" data-v="officers"><b>Tướng</b></button><button class="tbtn" data-a="page" data-v="world"><b>Thiên hạ</b></button></div>
       <button class="tbtn" data-a="page" data-v="deleg"><b>Ủy nhiệm</b><small>Đô đốc và tự động quản lý thành</small></button>` : ''}
-      <button class="tbtn" data-a="page" data-v="harem"><b>Hôn nhân</b><small>Hậu cung, ban thưởng, ban hôn cho tướng</small></button>
+      ${PHONE() ? '' : '<button class="tbtn" data-a="page" data-v="oath"><b>Kết bái</b><small>Kết nghĩa, hậu cung, ban hôn</small></button>'}
       <button class="tbtn" data-a="slots" data-v="save"><b>Lưu ván</b></button>
       <button class="tbtn" data-a="slots" data-v="load"><b>Mở bản lưu</b></button>
       <button class="tbtn" data-a="transfer"><b>Chuyển bản lưu</b><small>sang máy khác hoặc ra tệp</small></button>
@@ -10531,7 +10530,7 @@ function closeModal() { ntfHide(); $('#modal').hidden = true; $('#modal').innerH
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.classList.toggle('pg', PHONE() && !$('#sheet').hidden); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '1.53';
+const GAME_VER = 'v1.54';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
