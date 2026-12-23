@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Nam 2026-12-23: Đô đốc / automatic mode lend the ruler's wives, rest after a stay, faithful and greedy men, requests of officers
 and women, governors below 50 loyalty are bought or break away, a Đô đốc breaks away with all his cities. Grown-ups only (WED.age).
-usage: patch158.py <index.html in> <out> <version>   (engine code: tools/dat158/engine.js)"""
+usage: patch159.py <index.html in> <out> <version>   (engine code: tools/dat159/engine.js)"""
 import json
 import re
 import sys
@@ -28,7 +28,7 @@ rep("if (m && st.mar && !st.mar[p.id] && S.start.year - d.b >= WED.age)", "if (m
 # ---- engine: replaces the v1.52 block
 a = s.index("// v1.52 (Nam): the ruler sends one of his wives to an officer")
 b = s.index("function oathCheck(D, st, id) {")
-sys.path.insert(0, str(Path(__file__).parent / 'dat158'))
+sys.path.insert(0, str(Path(__file__).parent / 'dat159'))
 from buffs import B, LABEL, MORE  # noqa: E402
 data = json.JSONDecoder().raw_decode(s, s.index('window.__TQ_DATA__=') + len('window.__TQ_DATA__='))[0]
 women = {o['n']: o['id'] for o in data['officers']['officers'] if o.get('f')}
@@ -38,8 +38,8 @@ gifts = {women[n]: [g, t, {k.rstrip('_'): v for k, v in e.items()}] for n, (g, t
 for what in (lambda g: g[0], lambda g: tuple(sorted(g[2]))):
     assert len({what(g) for g in gifts.values()}) == len(gifts), 'two women share a gift'
 assert all(k in LABEL for g in gifts.values() for k in g[2])
-eng = (Path(__file__).parent / 'dat158' / 'engine.js').read_text(encoding='utf-8')
-eng += (Path(__file__).parent / 'dat158' / 'lines.js').read_text(encoding='utf-8')
+eng = (Path(__file__).parent / 'dat159' / 'engine.js').read_text(encoding='utf-8')
+eng += (Path(__file__).parent / 'dat159' / 'lines.js').read_text(encoding='utf-8')
 for k, v in (('__GIFTS__', gifts), ('__GIFT_TXT__', LABEL), ('__GIFT_MORE__', MORE)):
     eng = eng.replace(k, json.dumps(v, ensure_ascii=False))
 s = s[:a] + eng + s[b:]

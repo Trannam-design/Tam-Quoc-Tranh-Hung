@@ -1,4 +1,4 @@
-// ---- v1.58 (Nam): faithful and greedy men, requests, wishes of the women, rest after a stay.
+// ---- v1.59 (Nam): faithful and greedy men, requests, wishes of the women, rest after a stay.
 // Everyone involved must be a grown-up at the current date (WED.age, checked through ageOf in lendCheck / wedCheck).
 const FAITHFUL = new Set(['Quan Vũ', 'Triệu Vân', 'Gia Cát Lượng', 'Chu Du', 'Tuân Úc', 'Tuân Du', 'Lỗ Túc', 'Từ Thứ', 'Tôn Sách', 'Lục Tốn', 'Khương Duy', 'Trương Liêu', 'Hoàng Trung', 'Điền Phong', 'Trần Cung', 'Cao Thuận',
   'Quan Bình', 'Từ Hoảng', 'Thái Sử Từ', 'Mãn Sủng', 'Điển Vi', 'Hứa Chử', 'Trương Chiêu', 'Tưởng Uyển', 'Phí Y', 'Đổng Doãn', 'Bàng Đức', 'Mã Siêu', 'Quan Sách', 'Tào Nhân']);
@@ -169,7 +169,7 @@ function lendAuto(D, st, fid, keys, max, judge) {
   }
 }
 
-// ---- v1.58 (Nam): a governor below 50 loyalty may be bought by an enemy, with his city, or make himself a lord; a Đô đốc takes all his cities along
+// ---- v1.59 (Nam): a governor below 50 loyalty may be bought by an enemy, with his city, or make himself a lord; a Đô đốc takes all his cities along
 const REBEL = { below: 50, p: 0.3, from: 12, cd: 9, price: 1000, solo: 0.5, follow: 55, troops: 0.7, pop: 0.05, share: 0.5, warn: 6, env: 0.03, envCity: 3, envLoy: 38 };
 const REB_COL = ['#8e44ad', '#16a085', '#c0392b', '#2c82c9', '#d4a017', '#7f8c1f', '#e67e22', '#5d6d7e', '#ad1457', '#00838f', '#6d4c41', '#558b2f', '#3949ab', '#ef6c91'];
 const rgbOf = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
@@ -258,7 +258,7 @@ function rebelMonth(D, st, say) {
   }
 }
 
-// v1.58 (Nam: "mỗi nữ tướng có 1 buff khác biệt, không ai giống ai"): the gift of each woman serves her faction, stronger when she is the ruler's wife
+// v1.59 (Nam: "mỗi nữ tướng có 1 buff khác biệt, không ai giống ai"): the gift of each woman serves her faction, stronger when she is the ruler's wife
 const GIFTS = __GIFTS__;
 const GIFT_TXT = __GIFT_TXT__;
 const GIFT_MORE = __GIFT_MORE__;

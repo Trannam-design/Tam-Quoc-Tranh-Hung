@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """One gift for every woman (Nam 2026-12-23: 'mỗi nữ tướng có 1 buff khác biệt không ai giống ai').
-name: (gift, flavour, {effect: value}); keys = effect keys of techE, def_ = def; no two share a gift name or the same set of effects (checked in patch158.py)."""
+name: (gift, flavour, {effect: value}); keys = effect keys of techE, def_ = def; no two share a gift name or the same set of effects (checked in patch159.py)."""
 B = {
     'Bào Tam Nương': ('Thách đấu kén chồng', 'Võ nghệ nổi danh, quân sĩ theo nàng đều hăng', dict(lead=6, recruit=4)),
     'Biện Phu Nhân': ('Mẫu nghi cần kiệm', 'Bớt xén xa hoa, trong ngoài yên ổn', dict(goldAll=20, stab=2)),

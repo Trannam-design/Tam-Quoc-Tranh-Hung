@@ -1,4 +1,4 @@
-// ---- v1.58 (Nam): many lines and little scenes for lending, wishes and requests; romantic or jealous, never explicit.
+// ---- v1.59 (Nam): many lines and little scenes for lending, wishes and requests; romantic or jealous, never explicit.
 // They are only spoken by people who passed lendCheck / wedCheck (grown-ups). {w} woman, {h} officer, {r} ruler, {x} a third person.
 const LINES = {
   // ---- an officer asks for one of the ruler's wives
