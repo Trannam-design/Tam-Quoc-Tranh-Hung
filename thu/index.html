@@ -3346,6 +3346,8 @@ svg .tbord .frt { display: none; }
 .wd-p b { display: block; font: 700 16px/1.2 var(--serif); color: #8c1e10; } .wd-p small { font-size: 12px; color: #5a3a1e; } .wd-p > i { font-size: 26px; color: #b8321f; font-style: normal; }
 .wd-e { margin: 6px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.5; color: #2e1406; } .wd-e em { color: #b8321f; font-style: normal; font-weight: 700; }
 #modal.ocm .box { padding-top: 12px; max-height: calc(var(--appH, 100vh) - 40px); }
+.hq{display:flex;gap:12px;margin:8px 0}.hq-p{position:relative;flex:none;width:46%;aspect-ratio:1;align-self:center;border:2px solid #b4893d;border-radius:10px;overflow:hidden;background:#3b1c10}.hq-p>img{position:absolute;max-width:none}.or2 .fv{white-space:nowrap;font-size:11px;letter-spacing:-.1px}.hq-p>.pw{position:absolute;left:50%;top:50%;width:92px;height:92px;transform:translate(-50%,-50%)}
+.hq-r{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;justify-content:center;text-align:center;align-items:center}.hq-r b{font:700 17px/1.2 var(--serif);color:#8c1e10}.hq-r small{font-size:12px;line-height:1.35;color:#5a3a1e}.hq-r .pt{display:block;width:52px;height:52px;border:2px solid #b4893d;border-radius:10px;overflow:hidden}
 .sc-s{display:flex;gap:10px;align-items:center;margin:8px 0}.sc-s>:first-child{flex:none;width:52px;height:52px}.sc-s p{flex:1;margin:0;padding:8px 10px;border:1px solid #b98d4a;border-radius:4px 12px 12px 12px;background:rgba(255,250,232,.6);line-height:1.45}.sc-s p b{display:block;color:#7a1f12}.sc-n{margin:8px 0;font-style:italic;text-align:center}.sc-r{margin:10px 0;padding-top:8px;border-top:1px solid #b98d4a;font-weight:700;text-align:center}
 </style>
 </head>
@@ -3555,7 +3557,7 @@ let D_N = id => id;
 function afterBattle(D, st, winIds, loseIds, show) {
   D_N = id => D.officers[id].n;
   const out = [];
-  for (const id of winIds) { const x = st.officers[id]; if (!x || x.st !== 'active') continue; x.rec = x.rec || {}; x.rec.bw = (x.rec.bw || 0) + 1; const m = growAdd(D, st, id, 'b'); if (m) out.push(m); }
+  for (const id of winIds) { const x = st.officers[id]; if (!x || x.st !== 'active') continue; x.rec = x.rec || {}; x.rec.bw = (x.rec.bw || 0) + 1; x.merit = st.turn; const m = growAdd(D, st, id, 'b'); if (m) out.push(m); }
   for (const id of loseIds) { const x = st.officers[id]; if (!x || x.st !== 'active') continue; x.rec = x.rec || {}; x.rec.bl = (x.rec.bl || 0) + 1; const m = wound(st, id, 0.2, [2, 4]); if (m) out.push(m); }
   return show && out.length ? ' · ' + out.join(', ') : '';
 }
@@ -3842,7 +3844,7 @@ function doDuel(D, st, fac, from, target, a, d) {
     // v1.25 (Nam): duels won raise Võ, duels lost lower it and may wound
     D_N = id => D.officers[id].n;
     const w = res.res === 'won' ? a : d, l = res.res === 'won' ? d : a, notes = [];
-    for (const [id, k] of [[w, 'dw'], [l, 'dl']]) { const x = st.officers[id]; x.rec = x.rec || {}; x.rec[k] = (x.rec[k] || 0) + 1; const m = growAdd(D, st, id, k); if (m) notes.push(m); }
+    for (const [id, k] of [[w, 'dw'], [l, 'dl']]) { const x = st.officers[id]; x.rec = x.rec || {}; x.rec[k] = (x.rec[k] || 0) + 1; if (k === 'dw') x.merit = st.turn; const m = growAdd(D, st, id, k); if (m) notes.push(m); }
     const wm = wound(st, l, 0.4, [1, 3]); if (wm) notes.push(wm);
     if (notes.length) res.notes = notes;
   }
@@ -5130,6 +5132,7 @@ function resolveTask(D, st, oid) {
   // v1.25 (Nam): growth from deeds
   if (o.st === 'active' && msg && !o._ref) {
     let gm = '';
+    if ((t.type === 'persuade' && /được/.test(msg)) || (t.type === 'bribe' && other) || (t.type === 'search' && /nhân tài/.test(msg))) o.merit = st.turn;
     if (DEV_TASKS.has(t.type) || t.type === 'stab') gm = growAdd(D, st, oid, 'gv');
     else if (t.type === 'persuade' && /được/.test(msg)) gm = growAdd(D, st, oid, 'c');
     else if (t.type === 'diplo' && other) gm = growAdd(D, st, oid, 'c');
@@ -6183,7 +6186,8 @@ const GREEDY = new Set(['Tào Tháo', 'Lữ Bố', 'Đổng Trác', 'Viên Thu�
 const isFaithful = (D, id) => { const d = D.officers[id]; return !!d && !d.f && (FAITHFUL.has(d.n) || (!GREEDY.has(d.n) && hash01(id + 'tinh') < 0.5)); };
 // a faithful man has one woman in his heart: his wife, or else the first one he was with
 const lovedBy = (D, st, h) => (isFaithful(D, h) ? wivesOf(st, h)[0] || (aliveIn(st, st.officers[h]?.love) ? st.officers[h].love : null) : null);
-const LEND = { loy: 3, again: 1, per: 3, strong: 80, rest: 3, low: 70, keep: 85, refuse: 6, sulk: 12, sulkMax: 45, cd: 4, askP: 0.3, wishP: 0.2, aiAskP: 0.25, aiWishP: 0.1, aiLendP: 0.25, aiYes: 0.55, grudge: 15, need: 24, long: 18 };
+const LEND = { loy: 3, again: 1, per: 3, strong: 80, rest: 3, low: 70, keep: 85, refuse: 6, sulk: 12, sulkMax: 45, cd: 4, askP: 0.45, wishP: 0.35, meritP: 0.35, meritT: 2, tries: 12, aiAskP: 0.25, aiWishP: 0.1, aiLendP: 0.25, aiYes: 0.55, grudge: 15, need: 24, long: 18 };
+const hasMerit = (st, o) => o.merit != null && st.turn - o.merit <= LEND.meritT;
 const lendOf = (st, w) => (st?.lend || []).find(x => x[0] === w)?.[1] || null;
 const restLeft = (st, w) => Math.max(0, (st?.officers?.[w]?.rest || 0) - st.turn);
 function lendWifeCheck(D, st, w, wish) {
@@ -6201,6 +6205,7 @@ function lendCheck(D, st, w, h, wish) {
   const c = lendWifeCheck(D, st, w, wish), H = st.officers[h], no = reason => ({ ok: false, reason });
   if (!c.ok) return c;
   const R = st.factions[st.officers[w].fac].ruler;
+  if ((st.lend || []).some(x => x[1] === h)) return no('Mỗi tướng chỉ được mượn 1 lần mỗi tháng');
   if (!H || H.st !== 'active' || H.fac !== st.officers[w].fac || h === R || isFem(D, h)) return no('Phải là tướng của ta');
   if (ageOf(D, st, h) < WED.age) return no('Tướng chưa đến tuổi');
   if (kinMap(D).get(h)?.get(w) === 'blood' || ancestorsOf(D, w).includes(h) || ancestorsOf(D, h).includes(w)) return no('Hai người là thân tộc');
@@ -6295,7 +6300,7 @@ function findAsk(D, st, f) {
   const L = factionOfficers(st, f.id), men = L.filter(o => o.id !== f.ruler && !isFem(D, o.id) && ageOf(D, st, o.id) >= WED.age && (o.askT || 0) <= st.turn && !(o.loy >= 98));
   if (!men.length) return null;
   // governors and men already turned down once speak up more often
-  const pool = men.flatMap(o => Array((st.cities[o.city].gov === o.id ? 3 : 1) + (o.gr ? 4 : 0)).fill(o)), wives = L.filter(o => lendWifeCheck(D, st, o.id).ok), o = pickOf(st, pool), byMi = (a, b) => miOf(D, b.id) - miOf(D, a.id);
+  const pool = men.flatMap(o => Array((st.cities[o.city].gov === o.id ? 3 : 1) + (o.gr ? 4 : 0) + (hasMerit(st, o) ? 8 : 0)).fill(o)), wives = L.filter(o => lendWifeCheck(D, st, o.id).ok), o = pickOf(st, pool), byMi = (a, b) => miOf(D, b.id) - miOf(D, a.id);
   if (isFaithful(D, o.id)) {
     if (wivesOf(st, o.id).length) return null;
     const single = L.filter(w => isFem(D, w.id) && !husbandOf(st, w.id) && wedCheck(D, st, o.id, w.id).ok && (!o.love || o.love === w.id)).sort((a, b) => fatedPair(D, o.id, b.id) - fatedPair(D, o.id, a.id) || byMi(a, b));
@@ -6308,25 +6313,28 @@ function findAsk(D, st, f) {
 function findWish(D, st, f) {
   const L = factionOfficers(st, f.id), women = L.filter(o => (o.askT || 0) <= st.turn && lendWifeCheck(D, st, o.id, true).ok);
   if (!women.length) return null;
-  const w = pickOf(st, women), score = o => stat(D, o.id, 'STR') + ((w.was || []).includes(o.id) && w.exh !== o.id ? 30 : 0) + hash01(w.id + o.id) * 20;
+  const w = pickOf(st, women), score = o => stat(D, o.id, 'STR') + ((w.was || []).includes(o.id) && w.exh !== o.id ? 30 : 0) + (hasMerit(st, o) ? 25 : 0) + hash01(w.id + o.id) * 20;
   const men = L.filter(o => !isFem(D, o.id) && lendCheck(D, st, w.id, o.id, true).ok).sort((a, b) => score(b) - score(a));
   return men.length ? { mode: 'wish', h: men[0].id, w: w.id } : null;
 }
 function lendMonth(D, st, say) {
-  // a request left without an answer counts as refused
-  for (const q of (st.offers || []).filter(x => x.kind === 'lend' && x.turn < st.turn)) { const a = lendAnswer(D, st, q, false); if (a.ok) say(st.player, a.msg); }
+  st.scenes = [];
+  // a request left without an answer counts as refused, unless the player never got to see it
+  for (const q of (st.offers || []).filter(x => x.kind === 'lend' && x.turn < st.turn && x.seen)) { const a = lendAnswer(D, st, q, false); if (a.ok) say(st.player, a.msg); }
   st.offers = (st.offers || []).filter(x => x.kind !== 'lend' || x.turn >= st.turn);
   for (const f of Object.values(st.factions)) {
     if (!f.alive) continue;
     const me = f.id === st.player;
     for (const [p, find] of [[me ? LEND.askP : LEND.aiAskP, findAsk], [me ? LEND.wishP : LEND.aiWishP, findWish]]) {
-      if (rand(st) >= p) continue;
-      const q = find(D, st, f); if (!q) continue;
+      const merit = me && find === findAsk && factionOfficers(st, f.id).some(o => hasMerit(st, o) && !isFem(D, o.id) && o.id !== f.ruler);
+      if (rand(st) >= p + (merit ? LEND.meritP : 0)) continue;
+      let q = null; for (let i = 0; !q && i < (me ? LEND.tries : 1); i++) q = find(D, st, f);
+      if (!q) continue;
       const by = st.officers[q.mode === 'wish' ? q.w : q.h]; by.askT = st.turn + LEND.cd;
       const judge = me ? lendJudge(D, st, by.city) : f.name;
       if (!judge) { st.offers.push({ from: f.id, kind: 'lend', ...q, turn: st.turn }); say(f.id, askText(D, q)); continue; }
-      const yes = me ? q.mode !== 'ask' || (by.loy ?? 0) < LEND.keep : rand(st) < LEND.aiYes, a = lendAnswer(D, st, q, yes && (q.mode !== 'wed' || f.gold >= WED.grant));
-      if (a.ok && me) say(f.id, `${judge} quyết định: ${a.msg}`);
+      const ask = me ? askLine(D, st, q) : '', yes = me ? q.mode !== 'ask' || (by.loy ?? 0) < LEND.keep : rand(st) < LEND.aiYes, a = lendAnswer(D, st, q, yes && (q.mode !== 'wed' || f.gold >= WED.grant));
+      if (a.ok && me) { say(f.id, `${judge} quyết định: ${a.msg}`); st.scenes.push({ ...q, judge, ask, said: a.said, msg: a.msg }); }   // the player still sees what happened
     }
     if (!me && rand(st) < LEND.aiLendP) lendAuto(D, st, f.id, null, 1);
   }
@@ -6513,6 +6521,25 @@ const LINES = {
     'Sách vở đầy nhà mà lòng trống trải. Thần mạo muội xin {w} sang bầu bạn.',
     'Thần tính được thiên hạ, chỉ không tính được nụ cười của {w}. Mong chúa công tác thành.',
     'Kế hay cần tâm tĩnh, mà từ khi gặp {w}, tâm thần chẳng còn tĩnh nữa.',
+  ],
+  // ---- he has just won a battle or earned merit
+  askMerit: [
+    'Trận này mạt tướng thắng rồi! Máu còn đang nóng, chúa công thưởng cho mạt tướng {w} một tháng đi!',
+    'Công lao mạt tướng không cần ghi sổ. Chỉ cần đêm nay về phủ, thấy {w} đứng đợi ở cửa.',
+    'Lúc xông trận, mạt tướng chỉ nghĩ: thắng về sẽ xin chúa công cho gặp {w}. Nay mạt tướng thắng rồi!',
+    'Chúa công từng nói có công ắt thưởng. Mạt tướng xin thưởng một người: {w}!',
+    'Giáp chưa kịp cởi, mạt tướng đã chạy đến đây. Vì {w}, mạt tướng không chờ thêm được nữa.',
+    'Rượu mừng công uống mãi không say, chỉ nhìn {w} một cái là say. Xin chúa công thành toàn!',
+    'Ba quân đều có thưởng, riêng mạt tướng chưa nhận gì. Mạt tướng để dành công để xin {w} đấy.',
+  ],
+  // ---- the state each request opens with
+  heatAsk: [
+    '{h} dục hỏa công tâm, đi đi lại lại trước cung, mắt cứ nhìn về phía {w}.', '{h} dục hỏa công tâm, dội ba gáo nước lạnh vẫn không quên được bóng {w}.',
+    '{h} dục hỏa công tâm, mặt đỏ bừng, vừa quỳ xuống đã gọi tên {w}.', '{h} dục hỏa công tâm, bỏ cả tiệc rượu chạy đến gặp chúa công.',
+  ],
+  heatWish: [
+    '{w} toàn thân rạo rực, má ửng hồng, cứ nhắc đến {h} là cúi đầu cười.', '{w} toàn thân rạo rực, trằn trọc suốt đêm, sáng sớm đã đến xin gặp chúa công.',
+    '{w} toàn thân rạo rực, tay vò khăn lụa, ngập ngừng mãi mới nói ra tên {h}.', '{w} toàn thân rạo rực, nghe tiếng {h} ngoài sân mà tim đập liên hồi.',
   ],
   // ---- a faithful bachelor asks to marry
   wed: [
@@ -6719,6 +6746,7 @@ function askLine(D, st, q) {
     if (husbandOf(st, q.w) === st.factions[st.officers[q.w].fac].ruler) K.push('wishWife');
     return lineOf(D, st, oneOf(st, q, K), q);
   }
+  if (hasMerit(st, H) && (H.loy ?? 100) >= 55 && hash01(q.h + st.turn) < 0.7) return lineOf(D, st, 'askMerit', q);
   return lineOf(D, st, (H.loy ?? 100) < 55 ? 'askLow' : isFaithful(D, q.h) ? (met(st, q) ? 'askLove' : 'askNew') : met(st, q) ? 'askAgain' : bookish(D, st, q.h) ? 'askBook' : 'askNew', q);
 }
 // answers: [[who speaks, line], …], a speaker of null is the narrator. Call it before the effects are applied.
@@ -8256,7 +8284,7 @@ function battleArt(oid, key) {
 }
 document.addEventListener('click', e => {
   const im = e.target.closest?.('img'); if (!im || im.closest('#artfull')) return;
-  const m = /art\/([pb])\/(O\d{4})(?:_(\d+))?\.webp/.exec(im.getAttribute('src') || ''); if (!m || !A.D?.officers[m[2]]?.f) return;
+  const m = /art\/f?([pb])\/(O\d{4})(?:_(\d+))?\.webp/.exec(im.getAttribute('src') || ''); if (!m || !A.D?.officers[m[2]]?.f) return;
   e.preventDefault(); e.stopPropagation(); showArtFull(m[2], m[1], m[3] ? m[3] - 1 : 0);
 }, true);
 // v0.86 (Nam): scholars (base Võ under 50) have no battle picture
@@ -8975,12 +9003,13 @@ function lendBtn(w) {
   return c.ok ? `<button class="mini red" data-a="lend-pick" data-v="${w}">Cho mượn vợ</button>` : '<span class="tag2 busy">Bận việc</span>';
 }
 const heartOf = id => { const { D, st } = A, l = lovedBy(D, st, id); return isFaithful(D, id) ? `Chung thủy${l ? ` với ${esc(D.officers[l].n)}` : ''}` : 'Tham lam'; };
+const five = id => ['CMD', 'STR', 'INT', 'GOV', 'CHA'].map((k, i) => `${['Th', 'Võ', 'Tr', 'Ch', 'Mị'][i]} ${stat(A.D, id, k)}`).join('  ');
 function openLendPick(w) {
   const { D, st } = A, n = id => esc(D.officers[id].n), c = lendWifeCheck(D, st, w);
   if (!c.ok) return toast(c.reason);
   const L = factionOfficers(st, st.player).filter(o => lendCheck(D, st, w, o.id).ok).sort((a, b) => (a.loy ?? 0) - (b.loy ?? 0)), left = LEND.per - (st.officers[w].rw || 0) % LEND.per;
-  modal(`<div class="ribbon"><b>${n(w)}</b><span>Cho mượn vợ 1 tháng</span></div><p class="nt-hint">${left === 1 ? 'Lần này nàng được cộng điểm' : `Còn ${left} lần nữa nàng được cộng điểm`} một chỉ số ngẫu nhiên, tướng càng giỏi cộng càng nhiều. Tướng Võ từ ${LEND.strong} có thể khiến nàng kiệt sức, phải tĩnh dưỡng ${LEND.rest} tháng, bù lại Võ tăng nhiều.</p>
-    <div class="wd-l">${L.map(o => wedRow(o.id, `Trung thành ${Math.round(o.loy ?? 0)} · Võ ${stat(D, o.id, 'STR')}<br>${esc(D.cities[o.city].name.vi)} · ${heartOf(o.id)}${left === 1 ? ` · nàng +${lendPts(D, o.id)}` : ''}`, `<button class="mini red" data-a="lend-go" data-v="${w}" data-h="${o.id}">${(o.loy ?? 0) >= 100 ? 'Cho mượn' : `+${Math.min(lendGain(D, st, w, o.id), Math.ceil(100 - (o.loy ?? 0)))}`}</button>`)).join('') || '<p class="nt-hint">Không có tướng nào phù hợp.</p>'}</div>
+  modal(`<div class="ribbon"><b>${n(w)}</b><span>Cho mượn vợ 1 tháng</span></div><p class="nt-hint">${left === 1 ? 'Lần này nàng được cộng điểm' : `Còn ${left} lần nữa nàng được cộng điểm`} một chỉ số ngẫu nhiên, tướng càng giỏi cộng càng nhiều. Tướng Võ từ ${LEND.strong} có thể khiến nàng kiệt sức, phải tĩnh dưỡng ${LEND.rest} tháng, bù lại Võ tăng nhiều. Mỗi tướng chỉ được mượn 1 lần mỗi tháng.</p>
+    <div class="wd-l">${L.map(o => wedRow(o.id, `<span class='fv'>${five(o.id)}</span><br>Trung thành ${Math.round(o.loy ?? 0)} · ${esc(D.cities[o.city].name.vi)}<br>${heartOf(o.id)}${hasMerit(st, o) ? ' · vừa lập công' : ''}${left === 1 ? ` · nàng +${lendPts(D, o.id)}` : ''}`, `<button class="mini red" data-a="lend-go" data-v="${w}" data-h="${o.id}">${(o.loy ?? 0) >= 100 ? 'Cho mượn' : `+${Math.min(lendGain(D, st, w, o.id), Math.ceil(100 - (o.loy ?? 0)))}`}</button>`)).join('') || '<p class="nt-hint">Không có tướng nào phù hợp.</p>'}</div>
     <div class="actions"><button class="parch-btn" data-a="close">Đóng</button></div>`);
 }
 function lendGo(w, h) {
@@ -8992,17 +9021,34 @@ function lendGo(w, h) {
 }
 // what they say to each other, then the result
 const sceneSay = (id, t) => (id ? `<div class="sc-s">${portrait(id)}<p><b>${esc(A.D.officers[id].n)}</b>${esc(t)}</p></div>` : `<p class="sc-n">${esc(t)}</p>`);
+const HEAT = { lend: 'Cho mượn vợ 1 tháng', wed: 'Xin cưới vợ', wish: 'Toàn thân rạo rực', ask: 'Dục hỏa công tâm' };
 function openScene(q, said, t) {
-  modal(`<div class="ribbon"><b>${{ lend: 'Cho mượn vợ 1 tháng', wed: 'Xin cưới vợ', wish: 'Nữ nhân tỏ lòng', ask: 'Xin mượn vợ' }[q.mode]}</b></div>${said.map(x => sceneSay(...x)).join('')}<p class="sc-r">${esc(t)}</p><div class="actions"><button class="endturn" data-a="scene-ok">Tiếp tục</button></div>`);
+  modal(`<div class="ribbon"><b>${HEAT[q.mode]}</b></div>${said.map(x => sceneSay(...x)).join('')}<p class="sc-r">${esc(t)}</p><div class="actions"><button class="endturn" data-a="scene-ok">Tiếp tục</button></div>`);
 }
+// where her face is in each portrait: [picture, x, y, height of the face (all as shares), width / height of the picture]; made by tools/faces164.cjs
+const FACE_POS = {"O0006":[[0,0.43,0.17,0.16,0.67],[1,0.68,0.24,0.26,0.67]],"O0014":[[0,0.7,0.34,0.23,0.67]],"O0021":[[0,0.56,0.18,0.14,0.67],[1,0.45,0.18,0.14,0.67]],"O0024":[[0,0.78,0.19,0.16,0.67]],"O0027":[[0,0.55,0.12,0.08,0.67]],"O0029":[[1,0.53,0.26,0.18,0.67],[2,0.47,0.18,0.21,0.67],[3,0.53,0.21,0.19,0.67],[4,0.58,0.21,0.24,0.67],[5,0.55,0.24,0.32,0.67],[6,0.53,0.16,0.16,0.67]],"O0042":[[0,0.45,0.19,0.16,0.67],[1,0.55,0.19,0.21,0.67],[2,0.51,0.11,0.09,0.67],[3,0.55,0.16,0.16,0.67],[4,0.54,0.11,0.08,0.67],[5,0.5,0.1,0.08,0.67],[6,0.57,0.19,0.16,0.67]],"O0044":[[0,0.57,0.18,0.16,0.67],[1,0.53,0.19,0.17,0.67]],"O0051":[[0,0.4,0.21,0.18,0.67]],"O0133":[[0,0.49,0.18,0.2,0.67],[1,0.63,0.09,0.13,0.67],[2,0.5,0.08,0.19,0.67],[3,0.44,0.21,0.21,0.67],[4,0.43,0.21,0.18,0.67],[5,0.42,0.24,0.16,0.67]],"O0136":[[0,0.67,0.22,0.22,0.67],[1,0.59,0.22,0.21,0.67]],"O0141":[[0,0.58,0.17,0.14,0.67]],"O0145":[],"O0161":[[0,0.5,0.13,0.12,0.67]],"O0174":[[0,0.63,0.11,0.17,0.67],[1,0.58,0.21,0.13,0.67]],"O0182":[[0,0.56,0.22,0.19,0.67],[1,0.53,0.18,0.15,0.67],[2,0.54,0.18,0.14,0.67],[3,0.63,0.24,0.2,0.67]],"O0185":[[0,0.48,0.17,0.14,0.67]],"O0193":[[0,0.54,0.19,0.19,0.67],[1,0.51,0.25,0.14,0.67]],"O0216":[[0,0.43,0.17,0.19,0.67],[1,0.66,0.25,0.27,0.67]],"O0231":[[0,0.45,0.18,0.19,0.67],[1,0.57,0.21,0.13,0.67],[2,0.68,0.25,0.26,0.67]],"O0244":[[0,0.59,0.16,0.13,0.67],[1,0.69,0.2,0.13,0.67]],"O0278":[[0,0.61,0.16,0.14,0.67]],"O0305":[[0,0.38,0.18,0.19,0.67],[1,0.7,0.25,0.27,0.67]],"O0309":[[0,0.55,0.16,0.16,0.67]],"O0323":[[0,0.48,0.18,0.14,0.67],[1,0.65,0.18,0.14,0.67],[2,0.56,0.16,0.15,0.67],[5,0.54,0.39,0.32,0.67]],"O0374":[[0,0.79,0.14,0.14,0.67],[1,0.66,0.19,0.12,0.67],[2,0.48,0.2,0.14,0.67]],"O0427":[[0,0.52,0.15,0.15,0.67]],"O0502":[[0,0.51,0.11,0.08,0.67],[1,0.65,0.35,0.33,0.67],[2,0.5,0.22,0.15,0.67]],"O0528":[[0,0.52,0.14,0.22,0.67],[1,0.69,0.34,0.37,0.67]],"O0544":[[0,0.53,0.19,0.18,0.67]],"O0578":[[0,0.7,0.16,0.12,0.67],[1,0.69,0.17,0.18,0.67],[2,0.51,0.18,0.15,0.67],[3,0.57,0.25,0.19,0.67]],"O0579":[[0,0.73,0.27,0.24,0.67],[1,0.72,0.4,0.2,0.67],[2,0.79,0.18,0.15,0.67],[3,0.59,0.11,0.11,0.67],[4,0.49,0.22,0.16,0.67],[5,0.44,0.34,0.3,0.67]],"O0589":[[0,0.65,0.19,0.14,0.67]],"O0688":[[0,0.45,0.18,0.14,0.67]],"O0689":[[0,0.57,0.17,0.15,0.67]],"O0692":[[0,0.55,0.12,0.2,0.67],[1,0.55,0.18,0.21,0.67],[2,0.51,0.22,0.13,0.67],[3,0.69,0.34,0.35,0.67]],"O0695":[[0,0.66,0.19,0.17,0.67]],"O0711":[[0,0.44,0.22,0.15,0.67]],"O0765":[[0,0.54,0.18,0.17,0.67]],"O0802":[[0,0.45,0.19,0.15,0.67]],"O0808":[[0,0.52,0.21,0.24,0.67]],"O0818":[[0,0.72,0.19,0.15,0.67]],"O0831":[[0,0.55,0.09,0.15,0.67],[1,0.49,0.22,0.16,0.67],[2,0.64,0.21,0.16,0.67],[3,0.65,0.19,0.15,0.67],[4,0.72,0.19,0.17,0.67]],"O0847":[[0,0.49,0.19,0.14,0.67]],"O0850":[[0,0.48,0.26,0.23,0.67],[1,0.48,0.25,0.23,0.67]],"O0882":[[0,0.51,0.2,0.16,0.67],[1,0.65,0.44,0.42,0.67],[2,0.51,0.28,0.26,0.67],[3,0.64,0.24,0.22,0.67],[4,0.5,0.19,0.16,0.89],[5,0.51,0.22,0.21,0.67],[6,0.47,0.21,0.19,0.89]],"O0897":[[0,0.5,0.16,0.16,0.67]],"O0963":[[0,0.45,0.26,0.18,0.67],[1,0.69,0.25,0.16,0.67],[2,0.52,0.42,0.27,1],[3,0.53,0.27,0.21,0.67],[4,0.37,0.43,0.3,1.32],[5,0.55,0.25,0.17,0.81],[6,0.76,0.26,0.18,1.32],[7,0.7,0.21,0.19,0.67],[8,0.77,0.38,0.24,0.67],[9,0.64,0.18,0.13,0.67],[10,0.54,0.52,0.34,0.67],[11,0.69,0.2,0.14,0.67],[12,0.56,0.19,0.14,0.67],[13,0.37,0.19,0.15,0.67]],"O0988":[[0,0.49,0.22,0.14,0.67]],"O0993":[[0,0.59,0.21,0.2,0.67]],"O1018":[[0,0.7,0.2,0.12,0.67],[1,0.52,0.19,0.12,0.67],[2,0.54,0.14,0.08,0.67],[3,0.52,0.12,0.07,0.67],[4,0.51,0.19,0.15,0.67]],"O1053":[[0,0.48,0.29,0.22,0.67],[1,0.47,0.27,0.21,0.67]],"O1055":[[0,0.49,0.19,0.17,0.67],[1,0.64,0.13,0.15,0.67],[2,0.64,0.19,0.16,0.67]],"O1068":[[0,0.54,0.16,0.12,0.67]],"O1070":[[0,0.55,0.19,0.15,0.67]],"O1071":[[0,0.59,0.25,0.22,0.67]],"O1072":[[0,0.62,0.15,0.18,0.67],[1,0.47,0.19,0.12,0.67],[2,0.49,0.21,0.15,0.67]],"O1073":[[0,0.62,0.21,0.19,0.67]],"O1074":[[0,0.59,0.18,0.15,0.67],[1,0.56,0.25,0.25,0.67],[2,0.53,0.34,0.32,1],[3,0.47,0.15,0.18,0.67]],"O1113":[[0,0.55,0.11,0.09,0.67],[1,0.65,0.22,0.13,0.67],[2,0.52,0.19,0.13,0.67],[3,0.7,0.18,0.12,0.67],[4,0.69,0.18,0.11,0.67],[5,0.73,0.21,0.13,0.67],[6,0.7,0.22,0.13,0.67],[7,0.65,0.15,0.14,0.67],[8,0.52,0.23,0.15,0.67]],"O1129":[[0,0.58,0.14,0.14,0.67],[1,0.54,0.08,0.16,0.67],[2,0.44,0.17,0.15,0.67],[3,0.68,0.33,0.32,0.67],[4,0.32,0.17,0.13,0.67],[5,0.59,0.19,0.15,0.67],[6,0.4,0.11,0.08,0.67],[7,0.53,0.11,0.08,0.67],[8,0.58,0.17,0.1,0.67],[9,0.43,0.2,0.13,0.67],[10,0.45,0.18,0.12,0.67],[11,0.44,0.19,0.16,0.67],[12,0.44,0.19,0.14,0.67],[13,0.44,0.12,0.09,0.67],[14,0.49,0.17,0.14,0.67],[15,0.44,0.14,0.15,0.67],[16,0.46,0.19,0.14,0.67],[17,0.49,0.19,0.16,0.67]],"O1135":[[0,0.54,0.18,0.13,0.67]],"O9701":[[0,0.51,0.21,0.19,0.67],[1,0.51,0.17,0.17,0.67],[2,0.59,0.18,0.16,0.67]],"O9702":[[0,0.45,0.19,0.2,0.67],[1,0.52,0.2,0.13,0.67],[2,0.55,0.17,0.17,0.67],[3,0.53,0.22,0.24,0.67],[4,0.53,0.24,0.22,0.67],[5,0.49,0.15,0.15,0.67],[6,0.54,0.21,0.18,0.67]],"O9703":[[0,0.55,0.32,0.19,0.67],[1,0.55,0.17,0.12,0.67],[2,0.51,0.17,0.13,0.67],[3,0.55,0.17,0.14,0.67],[4,0.5,0.2,0.14,0.67],[5,0.49,0.24,0.14,0.67],[6,0.49,0.22,0.16,0.67],[7,0.49,0.24,0.15,0.67],[8,0.49,0.21,0.17,0.67],[9,0.48,0.21,0.18,0.67],[10,0.49,0.25,0.16,0.67],[11,0.3,0.27,0.2,0.89],[12,0.51,0.31,0.24,0.89],[13,0.48,0.22,0.13,0.67],[14,0.58,0.24,0.27,0.67],[15,0.54,0.24,0.23,0.67],[16,0.32,0.44,0.34,1.65],[17,0.22,0.53,0.37,1.87]],"O9704":[[0,0.59,0.24,0.18,0.67],[2,0.51,0.21,0.18,0.67],[3,0.42,0.22,0.21,0.67],[4,0.52,0.38,0.3,0.67],[5,0.51,0.27,0.27,0.67],[6,0.56,0.26,0.22,0.67],[7,0.52,0.34,0.25,0.67],[8,0.57,0.31,0.2,0.67],[9,0.51,0.41,0.3,0.67],[10,0.47,0.25,0.21,0.67],[11,0.63,0.34,0.28,0.67],[12,0.51,0.22,0.2,0.67],[13,0.51,0.39,0.3,0.67],[14,0.63,0.33,0.23,0.67],[15,0.54,0.37,0.29,0.67],[16,0.43,0.26,0.2,0.67],[17,0.37,0.36,0.26,0.67],[18,0.42,0.29,0.23,0.67],[19,0.66,0.23,0.2,0.67],[20,0.64,0.27,0.17,0.67]],"O9705":[[0,0.49,0.22,0.16,0.67],[1,0.58,0.18,0.14,0.91],[2,0.53,0.22,0.18,0.67],[3,0.49,0.2,0.16,0.67],[4,0.47,0.21,0.16,0.67],[5,0.49,0.21,0.16,0.67],[6,0.5,0.2,0.17,0.67],[7,0.48,0.24,0.14,0.67],[8,0.5,0.24,0.14,0.67],[9,0.5,0.23,0.15,0.67],[10,0.52,0.2,0.16,0.67],[11,0.51,0.21,0.17,0.67],[12,0.53,0.23,0.26,0.67]],"O9706":[[0,0.56,0.17,0.13,0.67],[1,0.48,0.11,0.09,0.67],[2,0.49,0.12,0.08,0.67],[3,0.51,0.12,0.07,0.67],[4,0.5,0.1,0.08,0.67],[5,0.49,0.2,0.16,0.67],[6,0.55,0.18,0.15,0.67],[7,0.62,0.17,0.17,0.67]],"O9707":[[0,0.52,0.18,0.12,0.67],[1,0.47,0.2,0.15,0.67],[2,0.51,0.11,0.07,0.67],[3,0.47,0.11,0.07,0.67]],"O9708":[[0,0.52,0.22,0.17,0.67],[1,0.51,0.14,0.1,0.67],[2,0.55,0.35,0.26,0.67],[3,0.52,0.16,0.11,0.67],[4,0.58,0.32,0.28,0.67],[5,0.54,0.33,0.29,0.67],[6,0.49,0.17,0.19,0.67],[7,0.47,0.19,0.16,0.67],[8,0.53,0.18,0.19,0.67],[9,0.56,0.14,0.14,0.67],[10,0.54,0.14,0.11,0.67],[11,0.53,0.14,0.15,0.67]],"O9709":[[0,0.54,0.27,0.31,0.67],[1,0.62,0.45,0.32,0.67],[2,0.69,0.27,0.18,0.67],[3,0.5,0.16,0.16,0.67],[4,0.62,0.32,0.22,0.67],[5,0.57,0.19,0.15,0.67],[6,0.51,0.26,0.18,0.67],[7,0.52,0.24,0.18,0.67],[8,0.46,0.21,0.18,0.67],[9,0.52,0.17,0.16,0.67],[10,0.59,0.52,0.39,0.87],[11,0.56,0.27,0.27,0.67],[12,0.59,0.35,0.24,0.67],[13,0.5,0.31,0.21,0.67],[14,0.51,0.29,0.22,0.67],[15,0.58,0.32,0.22,0.67],[16,0.5,0.18,0.18,0.67],[17,0.52,0.19,0.14,0.67]],"O9710":[[0,0.51,0.19,0.16,0.67],[1,0.5,0.18,0.16,0.89],[2,0.48,0.21,0.17,0.67],[3,0.62,0.22,0.18,0.67],[4,0.52,0.23,0.13,0.67],[5,0.51,0.18,0.14,0.67],[6,0.57,0.37,0.28,0.67],[7,0.59,0.43,0.41,0.88]],"O9711":[[0,0.47,0.16,0.16,0.67]],"O9712":[[0,0.66,0.16,0.18,0.67],[1,0.57,0.19,0.16,0.67],[2,0.49,0.19,0.18,0.67],[3,0.52,0.19,0.16,0.67]],"O9713":[[0,0.5,0.21,0.16,0.67],[1,0.52,0.24,0.16,0.67],[2,0.49,0.22,0.16,0.67],[3,0.44,0.23,0.18,0.67],[4,0.57,0.19,0.18,0.67],[5,0.55,0.21,0.14,0.67],[6,0.52,0.16,0.15,0.67],[7,0.52,0.22,0.15,0.67],[8,0.52,0.23,0.14,0.67],[9,0.57,0.27,0.2,0.67],[10,0.62,0.15,0.14,0.67],[11,0.58,0.29,0.22,0.67]],"O9714":[[0,0.55,0.12,0.15,0.67],[1,0.51,0.21,0.17,0.67],[2,0.59,0.16,0.19,0.67],[3,0.59,0.21,0.18,0.67],[4,0.62,0.18,0.14,0.67]],"O9715":[[0,0.69,0.32,0.26,0.67],[1,0.6,0.15,0.18,0.67],[2,0.53,0.29,0.24,1],[3,0.77,0.33,0.28,1]],"O9716":[[0,0.47,0.19,0.2,0.67],[1,0.68,0.23,0.23,0.67],[2,0.48,0.26,0.24,0.67],[3,0.47,0.26,0.26,0.67],[4,0.47,0.26,0.26,0.67],[5,0.5,0.23,0.23,0.67],[6,0.45,0.22,0.26,0.67],[7,0.49,0.1,0.1,0.67],[8,0.48,0.18,0.16,0.67],[9,0.4,0.18,0.16,0.67],[10,0.52,0.18,0.18,0.67],[11,0.46,0.19,0.19,0.67],[12,0.48,0.19,0.18,0.67],[13,0.47,0.26,0.25,0.67],[14,0.62,0.19,0.21,0.67],[15,0.71,0.34,0.28,0.93],[16,0.74,0.18,0.16,0.83]],"O9717":[[0,0.5,0.13,0.08,0.67],[1,0.56,0.19,0.15,0.67],[2,0.51,0.23,0.16,0.67],[3,0.5,0.14,0.1,0.67],[4,0.5,0.13,0.07,0.67],[5,0.53,0.19,0.17,0.67],[6,0.47,0.14,0.08,0.67],[7,0.51,0.23,0.17,0.67],[8,0.77,0.2,0.14,0.67],[9,0.54,0.17,0.11,0.67]]};
+function faceCss([, x, y, h, w]) {
+  const side = Math.min(w, 1, h * 2.2), clamp = (v, hi) => Math.max(0, Math.min(hi, v)), l = clamp(x * w - side / 2, w - side), t = clamp(y + h * 0.1 - side / 2, 1 - side), pc = v => `${(v / side * 100).toFixed(1)}%`;
+  return `width:${pc(w)};height:${pc(1)};left:-${pc(l)};top:-${pc(t)}`;
+}
+// one of her portraits at random (face and shoulders, a tap opens the picture), next to the officer
+function heatHead(q) {
+  const { D, st } = A, n = id => esc(D.officers[id].n), H = st.officers[q.h], F = (FACE_POS[q.w] || []).filter(x => x[0] < artN(q.w, 'p')), f = F[Math.floor(Math.random() * F.length)];
+  return `<div class="hq"><div class="hq-p">${portrait(q.w)}${f ? `<img src="${artVarUrl(q.w, 'p', f[0])}" alt="${n(q.w)}" style="${faceCss(f)}" onerror="this.remove()">` : ''}</div>
+    <div class="hq-r"><b>${n(q.w)}</b><small>Mị ${miOf(D, q.w)} · ${wedSt(q.w)}</small>${portrait(q.h)}<b>${n(q.h)}</b><small>Trung thành ${Math.round(H.loy ?? 0)} · Võ ${stat(D, q.h, 'STR')}<br>${heartOf(q.h)}${hasMerit(st, H) ? ' · vừa lập công' : ''}</small></div></div>`;
+}
+const heatLine = q => (q.mode === 'wed' ? '' : sceneSay(null, lineOf(A.D, A.st, q.mode === 'wish' ? 'heatWish' : 'heatAsk', q)));
 // an officer or a woman asks; the player decides (no answer = refused)
 function openLendOffer(i) {
   const { D, st } = A, q = st.offers[i], n = id => esc(D.officers[id].n), who = q.mode === 'wish' ? q.w : q.h, H = st.officers[q.h], c = askCheck(D, st, q);
-  const yes = q.mode === 'wed' ? `Nhận lời: tốn ${fmt(WED.grant)} lượng, hai người thành thân, trung thành ${n(q.h)} tăng.` : `Nhận lời: nàng sang phủ ${n(q.h)} một tháng rồi trở về, trung thành ${n(q.h)} +${Math.max(0, Math.min(lendGain(D, st, q.w, q.h), Math.ceil(100 - (H.loy ?? 0))))}.`;
-  modal(`<div class="ribbon"><b>${q.mode === 'wed' ? 'Xin cưới vợ' : q.mode === 'wish' ? 'Nữ nhân tỏ lòng' : 'Xin mượn vợ'}</b><span>${heartOf(q.h)}</span></div>
-    <div class="wd-p"><div>${portrait(q.h)}<b>${n(q.h)}</b><small>Trung thành ${Math.round(H.loy ?? 0)} · Võ ${stat(D, q.h, 'STR')}</small></div><i>❀</i><div>${portrait(q.w)}<b>${n(q.w)}</b><small>Mị ${miOf(D, q.w)} · ${wedSt(q.w)}</small></div></div>
-    ${sceneSay(who, askLine(D, st, q))}<ul class="wd-e">${c.ok ? `<li>${yes}</li><li>Từ chối hoặc để trôi qua tháng này: trung thành ${n(who)} −${LEND.refuse}.</li>` : `<li>${esc(c.reason)}</li>`}</ul>
+  const yes = q.mode === 'wed' ? `Nhận lời: tốn ${fmt(WED.grant)} lượng, hai người thành thân, trung thành ${n(q.h)} tăng.` : `Nhận lời: ${n(q.h)} trung thành +${Math.max(0, Math.min(lendGain(D, st, q.w, q.h), Math.ceil(100 - (H.loy ?? 0))))}.`;
+  modal(`<div class="ribbon"><b>${HEAT[q.mode]}</b></div>${heatHead(q)}${heatLine(q)}
+    ${sceneSay(who, askLine(D, st, q))}<ul class="wd-e">${c.ok ? `<li>${yes}</li><li>Từ chối, bỏ qua: ${n(who)} −${LEND.refuse}.</li>` : `<li>${esc(c.reason)}</li>`}</ul>
     <div class="actions"><button class="parch-btn" data-a="offer" data-v="${i}:0">Từ chối</button><button class="endturn" data-a="offer" data-v="${i}:1">Nhận lời</button></div>`);
+}
+// a Đô đốc or the automatic mode has already answered: only show it
+function openJudged(q) {
+  modal(`<div class="ribbon"><b>${HEAT[q.mode]}</b><span>${esc(q.judge)} quyết định thay quân chủ</span></div>${heatHead(q)}${heatLine(q)}${sceneSay(q.mode === 'wish' ? q.w : q.h, q.ask)}<p class="sc-r">${esc(q.msg)}</p><div class="actions"><button class="endturn" data-a="scene-ok">Tiếp tục</button></div>`);
 }
 // ---- v1.52 (Nam): Chiêu hiền page: everyone we can persuade now, each with our best idle officer for it
 function talentBest(t) {
@@ -9746,7 +9792,7 @@ function saveDeleg() {
     if (!r.ok) { toast(r.reason); return; }
   }
   A.dg = null; closeModal(); toast('Đã lưu ủy nhiệm'); draw();
-  askTargets();
+  if (!askTargets()) showOffers();
 }
 // after a turn: a target faction was destroyed, ask for a new one
 function askTargets() {
@@ -10670,6 +10716,7 @@ function runEndTurn() {
 // v0.9: a computer faction sent an envoy this month: answer now (also possible later in the Thế lực sheet)
 function showOffers() {
   const { D, st } = A, P = D.balance.diplomacy;
+  if (st.scenes?.length) return openJudged(st.scenes.shift());
   const i = (st.offers || []).findIndex(o => !o.seen && o.turn >= st.turn - 1 && st.factions[o.from]?.alive);
   if (i < 0) return;
   if (st.offers[i].kind === 'lend') { st.offers[i].seen = true; return openLendOffer(i); }
@@ -11265,7 +11312,7 @@ function onClick(e) {
     case 'offer': { const [i, y] = v.split(':'); const x = answerOffer(D, st, +i, y === '1'); if (x && !x.said) toast(x.msg || `${y === '1' ? 'Đã nhận' : 'Đã từ chối'}: ${st.factions[x.from].name}`); if (document.querySelector('#modal .ribbon')) closeModal(); draw(); if (x?.said) openScene(x, x.said, x.msg); else showOffers(); break; }
     case 'scene-ok': closeModal(); draw(); showOffers(); break;
     case 'target': { const trp = document.getElementById('trp'); doAssign(v, { type: b.dataset.t, target: b.dataset.g, troops: trp ? +trp.value : 0 }); break; }
-    case 'close': { A.asgChain = false; const wasReport = !!document.querySelector('#modal .report'); A.pick = null; A.atkSel = null; A.dg = null; closeModal(); draw(); if (wasReport) askTargets(); break; }
+    case 'close': { A.asgChain = false; const wasReport = !!document.querySelector('#modal .report'); const wasDg = !!A.dg; A.pick = null; A.atkSel = null; A.dg = null; closeModal(); draw(); if (!(wasReport || wasDg) || !askTargets()) if (wasReport || wasDg) showOffers(); break; }
     case 'autoplay': if (A.ap) apStop(); else apStart(); break;
     case 'auto-toggle': st.auto.on = !st.auto.on; toast(st.auto.on ? 'Bật tự động: các thành chưa giao sẽ tự giao việc khi kết thúc lượt' : 'Tắt tự động'); draw(); break;
     case 'auto-edit': A.dg = { mode: 'auto', focus: st.auto.focus, target: st.auto.target }; openDelegEditor(); break;
@@ -11370,7 +11417,7 @@ function closeModal() { ntfHide(); $('#modal').hidden = true; $('#modal').innerH
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.classList.toggle('pg', PHONE() && !$('#sheet').hidden); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '1.63';
+const GAME_VER = '1.64';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
