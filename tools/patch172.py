@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v1.71 (Nam 2026-12-25: "Tạm tắt thông báo của các tính năng mượn vợ"): lending notices are off until switched on in Ủy nhiệm
+"""v1.72 (Nam 2026-12-25: "Tạm tắt thông báo của các tính năng mượn vợ"): lending notices are off until switched on in Ủy nhiệm
 ("Thông báo mượn vợ", st.lendMsg). While off: no requests from the player's own people (nobody loses loyalty over an unseen one),
 no request windows, no lines in the monthly report; lending by hand answers with a short toast; a Đô đốc may still lend, silently.
-usage: patch171.py <in> <out> <ver>"""
+usage: patch172.py <in> <out> <ver>"""
 import re
 import sys
 
