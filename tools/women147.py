@@ -32,11 +32,11 @@ def icon(path, alt=None):
     S = min(W, H, S); l = min(max(0, cx - S / 2), W - S); t = min(max(0, cy - S * .47), H - S)
     b = io.BytesIO(); im.crop((int(l), int(t), int(l + S), int(t + S))).resize((112, 112), Image.LANCZOS).save(b, 'WEBP', quality=82)
     return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
-def bust(path):   # v1.68 (Nam): no icon file -> icon cut from the portrait, chest up
+def bust(path):   # v1.68 (Nam): no icon file -> icon cut from the portrait; v1.7x Nam "Icon nữ tướng là từ phần cổ thôi": neck up
     im = Image.open(path).convert('RGB'); W, H = im.size; f = face(im)
     x1, y1, x2, y2 = f if f is not None else (W * .35, H * .08, W * .65, H * .25)
-    h = y2 - y1; S = min(W, H, h * 3.6); cx = (x1 + x2) / 2
-    l = min(max(0, cx - S / 2), W - S); t = min(max(0, y1 - h * .55), H - S)
+    h = y2 - y1; S = min(W, H, h * 1.75); cx = (x1 + x2) / 2
+    l = min(max(0, cx - S / 2), W - S); t = min(max(0, y1 - h * .3), H - S)
     b = io.BytesIO(); im.crop((int(l), int(t), int(l + S), int(t + S))).resize((112, 112), Image.LANCZOS).save(b, 'WEBP', quality=82)
     return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
 args = sys.argv[1:]; opt = {}

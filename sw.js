@@ -1,6 +1,6 @@
 // Offline cache for Tam Quốc Tranh Hùng. Bump VERSION with every release so phones pick up the new game.
 // v0.41 fetched the page network-first; v1.57 serves the copy stored by this worker version (see fetch handler).
-const VERSION = 'tq-v1.70';
+const VERSION = 'tq-v1.71';
 const ART = 'tqart-1';   // v0.86: officer pictures (art/) kept across releases, cache-first
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
