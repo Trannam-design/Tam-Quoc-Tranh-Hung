@@ -6267,6 +6267,10 @@ const isFaithful = (D, id) => { const d = D.officers[id]; return !!d && !d.f && 
 const lovedBy = (D, st, h) => (isFaithful(D, h) ? wivesOf(st, h)[0] || (aliveIn(st, st.officers[h]?.love) ? st.officers[h].love : null) : null);
 const LEND = { loy: 3, again: 1, per: 3, strong: 80, rest: 3, low: 70, keep: 85, refuse: 6, sulk: 12, sulkMax: 45, cd: 4, askP: 0.45, wishP: 0.35, meritP: 0.35, meritT: 2, tries: 12, aiAskP: 0.25, aiWishP: 0.1, aiLendP: 0.25, aiYes: 0.55, grudge: 15, need: 24, long: 18 };
 const hasMerit = (st, o) => o.merit != null && st.turn - o.merit <= LEND.meritT;
+// the player's notices about lending are off unless he switched them on
+const lendQuiet = st => st.lendMsg !== true;
+// open requests are taken back without any loss of loyalty
+function lendHush(st) { if (!lendQuiet(st)) return; st.scenes = []; st.offers = (st.offers || []).filter(x => x.kind !== 'lend'); }
 const lendOf = (st, w) => (st?.lend || []).find(x => x[0] === w)?.[1] || null;
 const restLeft = (st, w) => Math.max(0, (st?.officers?.[w]?.rest || 0) - st.turn);
 function lendWifeCheck(D, st, w, wish) {
@@ -6330,7 +6334,7 @@ function lendBack(D, st, say) {
       t += `, kiệt sức nên phải tĩnh dưỡng ${LEND.rest} tháng${v ? `, bù lại Võ +${v}` : ''}`;
     }
     if (W.fac === st.player && (W.rest > st.turn || husbandOf(st, w) === st.factions[W.fac].ruler)) t += `. Nàng nói: ${lineOf(D, st, W.rest > st.turn ? 'tired' : 'back', { w, h })}`;
-    say(W.fac, t);
+    if (W.fac !== st.player || !lendQuiet(st)) say(W.fac, t);
   }
   st.lend = []; st.wedV = (st.wedV || 0) + 1;
 }
@@ -6397,13 +6401,14 @@ function findWish(D, st, f) {
   return men.length ? { mode: 'wish', h: men[0].id, w: w.id } : null;
 }
 function lendMonth(D, st, say) {
-  st.scenes = [];
+  st.scenes = []; lendHush(st);
   // a request left without an answer counts as refused, unless the player never got to see it
   for (const q of (st.offers || []).filter(x => x.kind === 'lend' && x.turn < st.turn && x.seen)) { const a = lendAnswer(D, st, q, false); if (a.ok) say(st.player, a.msg); }
   st.offers = (st.offers || []).filter(x => x.kind !== 'lend' || x.turn >= st.turn);
   for (const f of Object.values(st.factions)) {
     if (!f.alive) continue;
     const me = f.id === st.player;
+    if (me && lendQuiet(st)) continue;
     for (const [p, find] of [[me ? LEND.askP : LEND.aiAskP, findAsk], [me ? LEND.wishP : LEND.aiWishP, findWish]]) {
       const merit = me && find === findAsk && factionOfficers(st, f.id).some(o => hasMerit(st, o) && !isFem(D, o.id) && o.id !== f.ruler);
       if (rand(st) >= p + (merit ? LEND.meritP : 0)) continue;
@@ -6428,7 +6433,7 @@ function lendAuto(D, st, fid, keys, max, judge) {
     const w = L.filter(x => lendCheck(D, st, x.id, o.id).ok).sort((a, b) => lendGain(D, st, b.id, o.id) - lendGain(D, st, a.id, o.id) || (a.rw || 0) - (b.rw || 0))[0];
     if (!w) continue;
     const r = doLend(D, st, w.id, o.id); n++;
-    if (judge) (st.nowLog = st.nowLog || []).push({ fac: fid, text: `${judge} quyết định: ${lendText(D, r, w.id, o.id)}` });
+    if (judge && !lendQuiet(st)) (st.nowLog = st.nowLog || []).push({ fac: fid, text: `${judge} quyết định: ${lendText(D, r, w.id, o.id)}` });
   }
 }
 
@@ -9095,8 +9100,10 @@ function lendGo(w, h) {
   const { D, st } = A, c = lendCheck(D, st, w, h);
   if (!c.ok) return toast(c.reason);
   const q = { mode: 'lend', w, h }, said = yesLines(D, st, q), t = lendText(D, doLend(D, st, w, h), w, h);
-  (st.nowLog = st.nowLog || []).push({ fac: st.player, text: t });
-  closeModal(); if (A.sheet) A.sheet.keepScroll = true; draw(); saveGame(st, 'auto'); openScene(q, said, t);
+  const quiet = lendQuiet(st);
+  if (!quiet) (st.nowLog = st.nowLog || []).push({ fac: st.player, text: t });
+  closeModal(); if (A.sheet) A.sheet.keepScroll = true; draw(); saveGame(st, 'auto');
+  if (quiet) toast(t); else openScene(q, said, t);
 }
 // what they say to each other, then the result
 const sceneSay = (id, t) => (id ? `<div class="sc-s">${portrait(id)}<p><b>${esc(A.D.officers[id].n)}</b>${esc(t)}</p></div>` : `<p class="sc-n">${esc(t)}</p>`);
@@ -9704,6 +9711,7 @@ function delegPage() {
     <span class="b"><button class="sw2${a.on ? ' on' : ''}" data-a="auto-toggle" aria-label="Bật tắt tự động"></button><button class="btn2" data-a="auto-edit">Chỉnh</button></span></div>
     <p class="dgnote">Khi kết thúc lượt, các tướng còn rảnh trong những thành chưa giao cho Đô đốc sẽ được tự giao việc. Tướng Chúa công đã giao việc thì giữ nguyên.</p></div>`;
   h += `<div class="sec2"><div class="rib2">Quyết định thay quân chủ</div><div class="dg2"><span class="p">${ntIco('flag')}</span><span class="t"><b>Cho mượn vợ, trả lời thỉnh cầu</b><small>${st.lendOk === false ? 'Quân chủ tự quyết' : 'Đô đốc hoặc Tự động quyết ở thành họ quản'}</small></span><span class="b"><button class="sw2${st.lendOk === false ? '' : ' on'}" data-a="lend-ok" aria-label="Bật tắt cho Đô đốc quyết định"></button></span></div></div>`;
+  h += `<div class="sec2"><div class="rib2">Thông báo</div><div class="dg2"><span class="p">${ntIco('flag')}</span><span class="t"><b>Thông báo mượn vợ</b><small>${lendQuiet(st) ? 'Đang tắt: không ai đến thỉnh cầu' : 'Đang bật: hiện thỉnh cầu và báo cáo hằng tháng'}</small></span><span class="b"><button class="sw2${lendQuiet(st) ? '' : ' on'}" data-a="lend-msg" aria-label="Bật tắt thông báo mượn vợ"></button></span></div></div>`;
   h += `<div class="sec2"><div class="rib2">Đô đốc <small>${L.length}/${B.delegation.max}</small></div>`;
   if (!L.length) h += `<p class="dgnote">Chưa có Đô đốc nào. Giao một nhóm thành cho một tướng giỏi: mỗi lượt Đô đốc tự giao việc cho các tướng rảnh ở đó, và thành do quân của Đô đốc chiếm được sẽ thuộc quyền Đô đốc đó.</p>`;
   for (const [i, d] of L.entries()) {
@@ -11205,6 +11213,7 @@ function strayFix(D, st, say) {
   }
 }
 function startGame(st) {
+  lendHush(st);
   wedInit(A.D, st);
   strayFix(A.D, st);
   for (const f of A.D.scenarios[st.scenarioId]?.factions || []) if (f.rabble && st.factions[f.id] && !st.factions[f.id].rabble) st.factions[f.id].rabble = f.rabble;   // v0.91 old saves
@@ -11372,6 +11381,7 @@ function onClick(e) {
     case 'wed-pick': openWedPick(v); break;
     case 'wed-ask': openWedAsk(v, b.dataset.w); break;
     case 'wed-go': wedGo(v, b.dataset.w); break;
+    case 'lend-msg': st.lendMsg = lendQuiet(st); lendHush(st); draw(); break;
     case 'lend-ok': st.lendOk = st.lendOk === false; draw(); break;
     case 'lend-pick': openLendPick(v); break;
     case 'lend-go': lendGo(v, b.dataset.h); break;
@@ -11497,7 +11507,7 @@ function closeModal() { ntfHide(); $('#modal').hidden = true; $('#modal').innerH
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.classList.toggle('pg', PHONE() && !$('#sheet').hidden); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '1.70';
+const GAME_VER = '1.71';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
