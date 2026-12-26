@@ -3,13 +3,13 @@
 """v1.78 (Nam 2026-12-26: "Giờ ngoài đấu tướng còn có đấu trí nữa. Đấu trí còn gây thiệt hại về quân và giảm sĩ khí. Như vậy nếu
 để tự động thì cần tướng có thống lĩnh cao, tướng vũ lực mạnh, và tướng trí tuệ cao đi cùng nhau"): battle of wits beside the
 duel (attack and defence, player and computer) and armies made of a commander, a fighter and a sage.
-dat178/engine.js = rules, ui.js = windows. usage: patch178.py <in> <out> <ver>"""
+dat_dautri/engine.js = rules, ui.js = windows. usage: patch_dautri.py <in> <out> <ver>"""
 import os
 import re
 import sys
 
 src, dst, ver = sys.argv[1:4]
-here = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dat178')
+here = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dat_dautri')
 s = open(src, encoding='utf-8').read()
 part = lambda n: open(os.path.join(here, n), encoding='utf-8').read()
 
