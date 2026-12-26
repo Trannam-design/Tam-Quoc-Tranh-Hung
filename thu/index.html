@@ -2925,6 +2925,22 @@ img.gi.rd { border-radius: 50%; filter: drop-shadow(0 1px 1.5px #3a1f06aa); }
 .cc-dbt img { width: 100%; height: auto; display: block; border-radius: 6px; }
 .cc-dbt.on { filter: drop-shadow(0 0 5px #f0b84a); }
 
+/* ===== v1.75 địch công thành: chọn kế ===== */
+.sg-t { position: relative; display: flex; gap: 10px; margin: 4px 0 6px; }
+.sg-s { flex: 1; min-width: 0; text-align: center; padding: 6px 4px; border: 1px solid #c9a24f; border-radius: 8px; background: #fff6dc; line-height: 1.2; }
+.sg-p { display: flex; justify-content: center; gap: 3px; margin-bottom: 3px; } .sg-p .pt { width: 46px; height: 46px; flex: none; }
+.sg-s b { display: block; font: 800 15.5px var(--serif); color: #8c1e10; } .sg-s small { display: block; font-size: 12px; color: #5a3a1e; } .sg-s em { font-style: normal; font-weight: 800; font-size: 14.5px; color: #3d2a1b; } .sg-s em i { font-style: normal; color: #a3261a; }
+.sg-vs { position: absolute; left: 50%; top: 32px; transform: translate(-50%, -50%); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(#c8432b, #6b150c); border: 2px solid #f0cf7a; color: #fff3d0; font: 900 11.5px var(--serif); z-index: 1; }
+.sg-h { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: #4a3120; margin: 0 0 7px; } .sg-h > i { flex: 1; height: 9px; border-radius: 5px; background: #d9c08d; overflow: hidden; } .sg-h u { display: block; height: 100%; background: #a3261a; }
+.sg-h b { font: 800 17px var(--serif); color: #a3261a; } .sg-h.mid u { background: #b9791a; } .sg-h.mid b { color: #8c5a10; } .sg-h.hi u { background: #3f8a2a; } .sg-h.hi b { color: #2f7d1e; }
+.sg-o { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 50px; text-align: left; padding: 3px 8px 3px 5px; margin: 0 0 4px; border: 1.5px solid #a77a34; border-radius: 8px; background: linear-gradient(#fffaf0, #f3dfa9 70%, #e8cb88); color: #3d2a1b; box-shadow: 0 1px 2px #0003; }
+.sg-o:active { filter: brightness(.93); } .sg-o .pt { width: 42px; height: 42px; flex: none; } .sg-o > span { flex: 1; min-width: 0; line-height: 1.2; } .sg-o > span b { display: block; font: 800 16px var(--serif); color: #8c1e10; } .sg-o > span small { display: block; font-size: 12.5px; color: #4a3120; }
+.sg-o > em { flex: none; min-width: 46px; text-align: right; font: 800 18px/1.1 var(--serif); color: #8c5a10; } .sg-o > em small { display: block; font: 600 11.5px var(--ui); color: #5a3a1e; } .sg-o > em.hi { color: #2f7d1e; } .sg-o > em.lo { color: #a3261a; }
+.sg-w { margin: 0 0 6px; font-size: 13px; color: #8c1e10; }
+.sg-done { padding: 7px 10px; margin: 0 0 6px; border-radius: 8px; border: 1.5px solid #c9a24f; background: #fff6dc; font-size: 13.5px; line-height: 1.3; color: #3d2a1b; } .sg-done b { display: block; font: 800 16px var(--serif); } .sg-done.ok b { color: #2f7d1e; } .sg-done.bad b { color: #a3170e; }
+#modal.sgm .ribbon { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-top: 6px; padding-bottom: 6px; } #modal.sgm .ribbon b, #modal.sgm .ribbon span { white-space: nowrap; } #modal.sgm .ribbon span { font-size: 15px; }
+#modal.sgm .sec { margin: 6px 0 5px; padding-top: 4px; padding-bottom: 4px; } #modal.sgm .actions button { flex: 1; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
+
 /* ===== v0.86 trang bị, thẻ tướng, đấu tướng ===== */
 .ib { font-size: .72em; color: #2f7d1e; font-weight: 700; margin-left: 1px; }
 .itc.empty { background: repeating-linear-gradient(45deg, #efe0bd, #efe0bd 5px, #e6d3a8 5px, #e6d3a8 10px); border: 1.5px dashed #b48a3e; display: grid; place-items: center; box-shadow: none; }
@@ -3866,6 +3882,131 @@ function duelAdj(st, fac, target, ids, defIds) {
   if (d.res === 'lost') { out.mA -= DUEL.lose; out.ids = ids.length > 1 ? ids.filter(x => x !== d.a) : ids; }
   return out;
 }
+// ---- v1.75 (Nam): when a computer realm attacks one of the player's cities the garrison may answer before the battle:
+// one duel and one stratagem. Good minds, commanders and fighters weaken the attackers; a clever enemy officer sees through it.
+// The turn stops for it (endTurnG); delegated cities, Tự chơi and the simulations let the officers decide (siegeAuto).
+const SIEGE = {
+  // stat: whose skill counts; need: least value; base chance at 75, + per point above; foe: − per point of the best enemy Trí above 60
+  fire: { n: 'Hỏa công', stat: 'INT', need: 70, base: 0.55, foe: 0.01, sk: { hoake: 0.15, thantoan: 0.1 } },
+  raid: { n: 'Tập kích đêm', stat: 'STR', need: 75, base: 0.55, foe: 0.007, sk: { vosong: 0.08, vosong_lb: 0.1, dungtuong: 0.05 } },
+  bluff: { n: 'Nghi binh', stat: 'INT', need: 65, base: 0.6, foe: 0.012, sk: { thantoan: 0.1 } },
+  hold: { n: 'Bày trận cố thủ', stat: 'CMD', need: 70, base: 0.75, foe: 0.004, sk: { cothu: 0.1 } },
+  empty: { n: 'Không thành kế', stat: 'INT', need: 88, base: 0, foe: 0.005, sk: { thantoan: 0.05 }, max: 0.4 },
+};
+const siegeManaged = (st, key) => !!(st.auto?.on || (st.delegations || []).some(d => d.cities.includes(key)));
+const siegeVal = (D, k, id) => (k === 'raid' ? stat(D, id, 'STR') * 0.7 + stat(D, id, 'CMD') * 0.3 : stat(D, id, SIEGE[k].stat));
+const siegeSage = (D, sg) => sg.ids.filter(id => !sg.outA.includes(id)).reduce((a, id) => (!a || stat(D, id, 'INT') > stat(D, a, 'INT') ? id : a), null);
+// the officer's order oid is an attack on a city of the player that is really going to be fought: collect both sides, else null
+function siegeOpen(D, st, oid) {
+  const B = D.balance, o = st.officers[oid], t = o?.task, tc = t?.type === 'attack' && !t.done ? st.cities[t.target] : null;
+  if (!tc || tc.owner !== st.player || o.fac === st.player) return null;
+  const army = [o, ...Object.values(st.officers).filter(x => x !== o && x.st === 'active' && x.fac === o.fac && x.task?.type === 'attack' && !x.task.done && x.task.target === t.target)];
+  const ids = army.map(x => x.id), troops = army.reduce((s, x) => s + (x.task.troops || 0), 0);
+  const training = troops ? Math.round(army.reduce((s, x) => s + (x.task.troops || 0) * x.task.training, 0) / troops) : 0;
+  // as in resolveTask: men about to march out stay and defend
+  for (const x of Object.values(st.officers)) if (x.fac === tc.owner && x.task && !x.task.done && (x.task.type === 'attack' || x.task.type === 'transport') && x.task.from === tc.key) cancelTask(D, st, x.id);
+  const defIds = officersIn(st, tc.key, tc.owner).map(x => x.id), power = cityBld(B, st.cities[t.from], 'power');
+  if (!troops || !(tc.troops > 0) || !defIds.length) return null;
+  if (B.combat.abortBelow && battleOdds(B, D, { troops, training, ids: ids.slice(0, B.combat.maxOfficers), power }, tc, defIds).p < B.combat.abortBelow) return null;
+  return (st.siege = { turn: st.turn, by: oid, fac: o.fac, from: t.from, target: tc.key, ids, defIds, troops, training, power, def0: tc.troops,
+    kill: 0, lost: 0, mA: 0, mD: 0, def: 1, outA: [], outD: [], duel: null, ke: null, back: false, notes: [] });
+}
+// both sides as they will meet, x = what a stratagem would add
+function siegeSides(D, st, sg, x = {}) {
+  const DA = duelAdj(st, sg.fac, sg.target, sg.ids, sg.defIds), ids = DA.ids.filter(id => !sg.outA.includes(id));
+  return { defIds: DA.defIds.filter(id => !sg.outD.includes(id)), atk: { troops: sg.troops - sg.kill - (x.kill || 0), training: sg.training, power: sg.power, ids: ids.length ? ids : DA.ids,
+    mA: DA.mA + sg.mA + (x.mA || 0), mD: DA.mD + sg.mD + (x.mD || 0), defMul: sg.def * (x.def || 1) } };
+}
+function siegeHold(D, st, sg, x = {}) {
+  if (sg.back || x.back) return 1;
+  const c = st.cities[sg.target], S = siegeSides(D, st, sg, x);
+  return 1 - battleOdds(D.balance, D, S.atk, { ...c, troops: c.troops - (x.lost || 0) }, S.defIds).p;
+}
+const siegeFit = (st, sg) => sg.defIds.filter(id => !sg.outD.includes(id) && !injLeft(st, id));
+const siegeFighters = (D, st, sg) => siegeFit(st, sg).filter(id => duelOk(D, id));
+function siegeChance(D, st, sg, k, id) {
+  const K = SIEGE[k], v = siegeVal(D, k, id), sage = siegeSage(D, sg), e = sage ? stat(D, sage, 'INT') : 0;
+  const p = (k === 'empty' ? 0.2 + (v - K.need) * 0.02 : K.base + (v - 75) * 0.012) + (K.sk[D.officers[id].k] || 0) - Math.max(0, e - 60) * K.foe;
+  return Math.max(0.05, Math.min(K.max || 0.9, p));
+}
+// what a stratagem changes when it works / when the enemy sees through it (r: ± luck of the damage)
+function siegeEffect(st, sg, k, v, r = 1) {
+  const men = sg.troops - sg.kill, g = st.cities[sg.target].troops, hit = b => Math.round(men * Math.min(0.15, b + Math.max(0, v - 70) * 0.002) * r / 10) * 10;
+  switch (k) {
+    case 'fire': return [{ kill: hit(0.08), mA: -8 }, { mD: -5 }];
+    case 'raid': { const n = hit(0.07); return [{ kill: n, mA: -5, lost: Math.min(Math.round(n * 0.25 / 10) * 10, Math.round(g * 0.05)) }, { lost: Math.round(g * 0.04 / 10) * 10, mD: -5 }]; }
+    case 'bluff': return [{ mA: -18 }, { mD: -5 }];
+    case 'hold': return [{ def: 1.2 + Math.max(0, v - 70) * 0.006 }, {}];
+    default: return [{ back: true }, { mD: -20 }];
+  }
+}
+// every stratagem the garrison can use now, with its best officer, chance and the odds of holding the city if it works
+function siegeOptions(D, st, sg) {
+  if (sg.ke || sg.back) return [];
+  const fit = siegeFit(st, sg), out = [];
+  for (const k of Object.keys(SIEGE)) {
+    // the empty city: only a garrison far weaker than the enemy has a reason to try it
+    if (k === 'empty' && sg.troops - sg.kill < st.cities[sg.target].troops * 2) continue;
+    const L = fit.filter(id => stat(D, id, SIEGE[k].stat) >= SIEGE[k].need).map(id => ({ k, id, p: siegeChance(D, st, sg, k, id), v: siegeVal(D, k, id) })).sort((a, b) => b.p - a.p || b.v - a.v);
+    if (!L.length) continue;
+    const [win, bad] = siegeEffect(st, sg, k, L[0].v);
+    out.push({ ...L[0], win, bad, hold: siegeHold(D, st, sg, win) });
+  }
+  return out;
+}
+function siegeKe(D, st, sg, k) {
+  const x = siegeOptions(D, st, sg).find(y => y.k === k);
+  if (!x) return null;
+  const c = st.cities[sg.target], n = D.officers[x.id].n, ok = rand(st) < x.p, e = siegeEffect(st, sg, k, x.v, 0.85 + rand(st) * 0.3)[ok ? 0 : 1], sage = siegeSage(D, sg);
+  sg.kill += e.kill || 0; sg.mA += e.mA || 0; sg.mD += e.mD || 0; sg.def *= e.def || 1; sg.back = !!e.back;
+  if (e.lost) { sg.lost += e.lost; c.troops -= e.lost; }
+  const vi = m => m.toLocaleString('vi'), by = sage && stat(D, sage, 'INT') >= 70 ? `bị ${D.officers[sage].n} nhìn thấu` : 'không thành';
+  let text = ok ? ({
+    fire: `${n} dùng hỏa công đốt trại, địch mất ${vi(e.kill || 0)} quân, sĩ khí −8`,
+    raid: `${n} tập kích trại địch trong đêm, địch mất ${vi(e.kill || 0)} quân, ta mất ${vi(e.lost || 0)}, sĩ khí địch −5`,
+    bluff: `${n} bày nghi binh, quân địch hoang mang, sĩ khí −18`,
+    hold: `${n} bày trận cố thủ, sức thủ +${Math.round(((e.def || 1) - 1) * 100)}%`,
+    empty: `${n} mở cổng thành gảy đàn, địch ngờ có phục binh, rút quân`,
+  })[k] : ({
+    fire: `Hỏa công của ${n} ${by}, sĩ khí ta −5`,
+    raid: `${n} tập kích đêm ${by}, ta mất ${vi(e.lost || 0)} quân, sĩ khí −5`,
+    bluff: `Nghi binh của ${n} ${by}, sĩ khí ta −5`,
+    hold: `Trận thế của ${n} ${by}, không thêm sức thủ`,
+    empty: `Không thành kế của ${n} ${by}, sĩ khí ta −20`,
+  })[k];
+  D_N = id => D.officers[id].n;
+  const more = [];
+  if (ok) { st.officers[x.id].merit = st.turn; if (SIEGE[k].stat === 'INT') more.push(growAdd(D, st, x.id, 'i')); } else if (k === 'raid') more.push(wound(st, x.id, 0.25, [1, 3]));
+  text += more.filter(Boolean).map(m => `, ${m}`).join('');
+  sg.ke = { k, id: x.id, p: x.p, ok, text }; sg.notes.push(text);
+  return sg.ke;
+}
+// our officer a challenges the attackers' best fighter; same rules and same morale as a duel before our own attacks
+function siegeDuel(D, st, sg, a) {
+  if (sg.duel || sg.back || !siegeFighters(D, st, sg).includes(a)) return null;
+  const keep = st.duel, d = duelChamp(D, st, sg.ids), n = id => D.officers[id].n;
+  st.duel = null;
+  const r = doDuel(D, st, st.player, sg.target, sg.target, a, d);
+  st.duel = keep;
+  if (r.res === 'refused') sg.mA -= DUEL.refuse;
+  if (r.res === 'won') { sg.mA -= DUEL.lose; sg.outA.push(d); }
+  if (r.res === 'lost') { sg.mD -= DUEL.lose; sg.outD.push(a); }
+  sg.duel = r;
+  sg.notes.push(r.res === 'refused' ? `${n(a)} khiêu chiến, ${d ? n(d) : 'địch'} không dám ra` : `${n(a)} đấu tướng ${r.res === 'won' ? 'thắng' : 'thua'} ${n(d)}`);
+  return r;
+}
+// the officers decide themselves: a duel when ours is clearly better, then the stratagem with the best expected odds
+function siegeAuto(D, st, sg) {
+  if (!sg.duel) {
+    const a = duelChamp(D, st, siegeFighters(D, st, sg)), d = duelChamp(D, st, sg.ids);
+    if (a && (!d || duelPow(D, st, a) > duelPow(D, st, d) * 1.05)) siegeDuel(D, st, sg, a);
+  }
+  if (!sg.ke) {
+    const now = siegeHold(D, st, sg), best = siegeOptions(D, st, sg).map(x => ({ k: x.k, ev: x.p * x.hold + (1 - x.p) * siegeHold(D, st, sg, x.bad) })).sort((a, b) => b.ev - a.ev)[0];
+    if (best && best.ev > now + 0.01) siegeKe(D, st, sg, best.k);
+  }
+}
+
 // Resolve one battle. Changes only the numbers on the defending city; the caller moves troops and officers.
 // Returns { win, atkLeft, atkLost, defLost, wallLost, r, p }.
 function fight(D, st, atk, c, defIds) {
@@ -5092,6 +5233,8 @@ function resolveTask(D, st, oid) {
         if (!ok) for (const x of army) { const own = factionCities(st, o.fac); if (own.length) x.city = own[0].key; }
         return ok;
       };
+      const SG = st.siege?.by === oid && st.siege.target === tc.key && st.siege.turn === st.turn ? st.siege : null;   // v1.75
+      st.siege = null;
       if (tc.owner === o.fac) { goHome(troops); msg = `${names}: ${cname(D, tc.key)} đã về tay ta, rút quân`; break; }
       // attacking troops eat attackFoodMult × normal food this month (CF-22); normal upkeep is paid later
       f.food -= Math.round(B.economy.upkeepFoodPer1000 * troops / 1000 * (B.economy.attackFoodMult - 1));
@@ -5102,11 +5245,15 @@ function resolveTask(D, st, oid) {
       const defIds = loser ? officersIn(st, tc.key, loser).map(x => x.id) : [];
       hostile(B, st, o.fac, loser);
       f.lastAtk = st.turn;
-      if (B.combat.abortBelow && tc.owner && tc.troops > 0 && !t.now) { const pp = battleOdds(B, D, { troops, training, ids: ids.slice(0, B.combat.maxOfficers), power: cityBld(B, home, 'power') }, tc, defIds).p; if (pp < B.combat.abortBelow) { f.food += Math.round(B.economy.upkeepFoodPer1000 * troops / 1000 * (B.economy.attackFoodMult - 1)); goHome(troops); msg = `${names}: trinh sát báo ${cname(D, tc.key)} vừa được tăng viện, rút quân`; break; } }
-      const hero = heroineDuel(D, st, o.fac, t.from, tc.key, ids, defIds);   // v1.45
+      if (SG?.back) { goHome(troops); msg = `${names} ngờ ${cname(D, tc.key)} có phục binh, rút quân`; other = { fac: loser, text: `${cname(D, tc.key)} thoát trận đánh của ${f.name}: ${SG.notes.join('; ')}` }; break; }
+      if (B.combat.abortBelow && tc.owner && tc.troops > 0 && !t.now && !SG) { const pp = battleOdds(B, D, { troops, training, ids: ids.slice(0, B.combat.maxOfficers), power: cityBld(B, home, 'power') }, tc, defIds).p; if (pp < B.combat.abortBelow) { f.food += Math.round(B.economy.upkeepFoodPer1000 * troops / 1000 * (B.economy.attackFoodMult - 1)); goHome(troops); msg = `${names}: trinh sát báo ${cname(D, tc.key)} vừa được tăng viện, rút quân`; break; } }
+      const hero = SG?.duel ? '' : heroineDuel(D, st, o.fac, t.from, tc.key, ids, defIds);   // v1.45
       const DA = duelAdj(st, o.fac, tc.key, ids, defIds);
       if (o.fac === st.player || loser === st.player) intelAdd(st, [...ids, ...defIds], 2);
-      const res = fight(D, st, { troops, training, ids: DA.ids, power: cityBld(B, home, 'power'), mA: DA.mA, mD: DA.mD }, tc, DA.defIds);
+      const SS = SG && siegeSides(D, st, SG);
+      if (SS) DA.defIds = SS.defIds;
+      const res = fight(D, st, SS ? SS.atk : { troops, training, ids: DA.ids, power: cityBld(B, home, 'power'), mA: DA.mA, mD: DA.mD }, tc, DA.defIds);
+      if (SG) { res.atkLost += SG.kill; res.defLost += SG.lost; }
       if (st.duel?.target === tc.key && st.duel.fac === o.fac) st.duel.used = true;
       st.lastBattle = { fac: o.fac, win: res.win, p: res.p, atkLost: res.atkLost, defLost: res.defLost, wallLost: res.wallLost || 0, troops, defTroops: tc.troops, target: tc.key, from: t.from, ids, defIds, loser };
       const odds = Number.isFinite(res.r) ? ` (cơ hội ${Math.round(res.p * 100)}%)` : '';
@@ -5129,7 +5276,7 @@ function resolveTask(D, st, oid) {
         tc.gov = null; ensureGovernor(D, st, tc); for (const k of homes.keys()) ensureGovernor(D, st, st.cities[k]);
         const gNote = afterBattle(D, st, ids, DA.defIds, o.fac === st.player);
         msg = `${names} chiếm ${cname(D, tc.key)}` + (loser ? ` của ${st.factions[loser].name}` : '') + odds + tail + dgJoin + capNote + (joinT > 0 ? ` · ${joinT.toLocaleString('vi')} hàng binh nhập ngũ` : '') + gNote;
-        if (loser) other = { fac: loser, text: `Mất ${cname(D, tc.key)} vào tay ${f.name}: địch mất ${res.atkLost.toLocaleString('vi')}, ta mất ${res.defLost.toLocaleString('vi')}` };
+        if (loser) other = { fac: loser, text: `Mất ${cname(D, tc.key)} vào tay ${f.name}: địch mất ${res.atkLost.toLocaleString('vi')}, ta mất ${res.defLost.toLocaleString('vi')}${SG?.notes.length ? ` (${SG.notes.join('; ')})` : ''}` };
       } else {
         const back = goHome(res.atkLeft);
         // v0.50 (Nam): officers of a beaten army may be taken prisoner (more if the army was nearly wiped out)
@@ -5141,7 +5288,7 @@ function resolveTask(D, st, oid) {
         }
         const cn = (caught.length ? ` · ${caught.map(id => name(D, id)).join(', ')} bị bắt` : '') + afterBattle(D, st, DA.defIds, ids.filter(id => !caught.includes(id)), o.fac === st.player);
         msg = `${names} đánh ${cname(D, tc.key)} thất bại${odds}${tail}` + (res.wallLost ? `, tường địch −${res.wallLost}` : '') + (back ? '' : ', quân tan rã vì mất đường về') + cn;
-        if (loser) other = { fac: loser, text: `Giữ được ${cname(D, tc.key)} trước ${f.name}: địch mất ${res.atkLost.toLocaleString('vi')}, ta mất ${res.defLost.toLocaleString('vi')}` + (caught.length ? ` · bắt được ${caught.map(id => name(D, id)).join(', ')}` : '') };
+        if (loser) other = { fac: loser, text: `Giữ được ${cname(D, tc.key)} trước ${f.name}: địch mất ${res.atkLost.toLocaleString('vi')}, ta mất ${res.defLost.toLocaleString('vi')}` + (caught.length ? ` · bắt được ${caught.map(id => name(D, id)).join(', ')}` : '') + (SG?.notes.length ? ` (${SG.notes.join('; ')})` : '') };
       }
       break;
     }
@@ -5845,8 +5992,16 @@ function planPlayer(D, st) {
 
 function deathMonth(id) { return 1 + Math.floor(hash01(id + 'death') * 12); }
 
+// v1.75: opts.ask stops at every attack on a city the player runs himself: yields { sg } before and { end, sg, battle, text } after it
 function endTurn(D, st, opts = {}) {
+  const g = endTurnG(D, st, { ...opts, ask: false });
+  let r = g.next();
+  while (!r.done) r = g.next();
+  return r.value;
+}
+function* endTurnG(D, st, opts = {}) {
   const B = D.balance;
+  st.siege = null;
   CUR_ST = st; CUR_D = D;
   const rep = { year: st.year, month: st.month, lines: [], faction: {} };
   const say = (fac, text) => rep.lines.push({ fac, text });
@@ -5878,7 +6033,10 @@ function endTurn(D, st, opts = {}) {
     for (const fid of order) {
       for (const o of factionOfficers(st, fid)) {
         if (!o.task || MOVEMENT.has(o.task.type) !== phase) continue;
+        const sg = o.task.type === 'attack' ? siegeOpen(D, st, o.id) : null, ask = sg && opts.ask && st.siegeAsk !== false && !siegeManaged(st, sg.target);
+        if (ask) { st.lastBattle = null; yield { sg }; } else if (sg) siegeAuto(D, st, sg);
         const line = resolveTask(D, st, o.id);
+        if (ask) yield { end: true, sg, battle: st.lastBattle, text: line?.other?.text || '' };
         if (fid === st.player && line) st.lastDone[o.id] = typeof line === 'string' ? line : line.text;
         if (typeof line === 'string') say(fid, line);
         else if (line) { say(fid, line.text); say(line.other.fac, line.other.text); }
@@ -9715,7 +9873,7 @@ function delegPage() {
     <span class="b"><button class="sw2${a.on ? ' on' : ''}" data-a="auto-toggle" aria-label="Bật tắt tự động"></button><button class="btn2" data-a="auto-edit">Chỉnh</button></span></div>
     <p class="dgnote">Khi kết thúc lượt, các tướng còn rảnh trong những thành chưa giao cho Đô đốc sẽ được tự giao việc. Tướng Chúa công đã giao việc thì giữ nguyên.</p></div>`;
   h += `<div class="sec2"><div class="rib2">Quyết định thay quân chủ</div><div class="dg2"><span class="p">${ntIco('flag')}</span><span class="t"><b>Cho mượn vợ, trả lời thỉnh cầu</b><small>${st.lendOk === false ? 'Quân chủ tự quyết' : 'Đô đốc hoặc Tự động quyết ở thành họ quản'}</small></span><span class="b"><button class="sw2${st.lendOk === false ? '' : ' on'}" data-a="lend-ok" aria-label="Bật tắt cho Đô đốc quyết định"></button></span></div></div>`;
-  h += `<div class="sec2"><div class="rib2">Thông báo</div><div class="dg2"><span class="p">${ntIco('flag')}</span><span class="t"><b>Thông báo mượn vợ</b><small>${lendQuiet(st) ? 'Đang tắt: không ai đến thỉnh cầu' : 'Đang bật: hiện thỉnh cầu và báo cáo hằng tháng'}</small></span><span class="b"><button class="sw2${lendQuiet(st) ? '' : ' on'}" data-a="lend-msg" aria-label="Bật tắt thông báo mượn vợ"></button></span></div></div>`;
+  h += `<div class="sec2"><div class="rib2">Thông báo</div><div class="dg2"><span class="p">${ntIco('flag')}</span><span class="t"><b>Thông báo mượn vợ</b><small>${lendQuiet(st) ? 'Đang tắt: không ai đến thỉnh cầu' : 'Đang bật: hiện thỉnh cầu và báo cáo hằng tháng'}</small></span><span class="b"><button class="sw2${lendQuiet(st) ? '' : ' on'}" data-a="lend-msg" aria-label="Bật tắt thông báo mượn vợ"></button></span></div><div class="dg2"><span class="p">${ntIco('attack')}</span><span class="t"><b>Hỏi kế khi bị tấn công</b><small>${st.siegeAsk === false ? 'Đang tắt: tướng trong thành tự liệu' : 'Đang bật: thành ta tự quản, chọn kế trước trận'}</small></span><span class="b"><button class="sw2${st.siegeAsk === false ? '' : ' on'}" data-a="sg-ask" aria-label="Bật tắt hỏi kế khi bị tấn công"></button></span></div></div>`;
   h += `<div class="sec2"><div class="rib2">Đô đốc <small>${L.length}/${B.delegation.max}</small></div>`;
   if (!L.length) h += `<p class="dgnote">Chưa có Đô đốc nào. Giao một nhóm thành cho một tướng giỏi: mỗi lượt Đô đốc tự giao việc cho các tướng rảnh ở đó, và thành do quân của Đô đốc chiếm được sẽ thuộc quyền Đô đốc đó.</p>`;
   for (const [i, d] of L.entries()) {
@@ -10773,6 +10931,76 @@ function apTick() {
   A.ap.t = setTimeout(apTick, 1600);
 }
 
+// ---------- v1.75 (Nam): the enemy is at the gates: choose a duel and a stratagem before the battle ----------
+const KE_TXT = {
+  fire: x => `địch mất ≈ ${fmt(x.win.kill)} quân, sĩ khí −8`,
+  raid: x => `địch mất ≈ ${fmt(x.win.kill)} quân; hỏng: ta mất ${fmt(x.bad.lost)}`,
+  bluff: () => 'sĩ khí địch −18',
+  hold: x => `sức thủ +${Math.round((x.win.def - 1) * 100)}% trong trận này`,
+  empty: () => 'địch rút quân; hỏng: sĩ khí ta −20',
+};
+const siegeSide = (ids, name, color, troops, was) => `<div class="sg-s"><div class="sg-p">${ids.slice(0, 3).map(id => portrait(id, 'pt')).join('')}</div><b><i class="fdot" style="background:${color}"></i>${esc(name)}</b><small>${ids.slice(0, ids.length > 2 ? 1 : 2).map(id => esc(A.D.officers[id].n)).join(', ')}${ids.length > 2 ? ` và ${ids.length - 1} tướng` : ''}</small><em>${fmt(troops)} quân${was > troops ? ` <i>−${fmt(was - troops)}</i>` : ''}</em></div>`;
+function openSiege() {
+  const { D, st } = A, sg = A.sg;
+  if (!sg) return;
+  const c = st.cities[sg.target], fA = st.factions[sg.fac], fD = st.factions[st.player], hold = Math.round(siegeHold(D, st, sg) * 100);
+  const top = ids => ids.slice().sort((a, b) => stat(D, b, 'CMD') - stat(D, a, 'CMD'));
+  let h = `<div class="ribbon"><b>⚔ Địch công thành</b><span>${esc(D.cities[sg.target].name.vi)}</span></div>
+    <div class="sg-t">${siegeSide(top(sg.ids), fA.name, fA.color, sg.troops - sg.kill, sg.troops)}<i class="sg-vs">VS</i>${siegeSide(top(sg.defIds), fD.name, fD.color, c.troops, sg.def0)}</div>
+    <div class="sg-h ${hold >= 60 ? 'hi' : hold >= 40 ? 'mid' : 'lo'}"><span>Khả năng giữ thành</span><i><u style="width:${hold}%"></u></i><b>≈ ${hold}%</b></div>`;
+  // duel
+  const F = siegeFighters(D, st, sg), a = duelChamp(D, st, F), d = duelChamp(D, st, sg.ids);
+  if (sg.duel) h += `<div class="sg-done ${sg.duel.res === 'lost' ? 'bad' : 'ok'}"><b>Đấu tướng</b><span>${esc(sg.notes.find(x => /khiêu chiến|đấu tướng/.test(x)) || '')}. ${sg.duel.res === 'lost' ? `Sĩ khí ta −${DUEL.lose}` : `Sĩ khí địch −${sg.duel.res === 'won' ? DUEL.lose : DUEL.refuse}`}.</span></div>`;
+  else if (a && !sg.back) h += `<button class="sg-o" data-a="sg-duel">${portrait(a, 'pt')}<span><b>Đấu tướng</b><small>${esc(D.officers[a].n)} (Võ ${stat(D, a, 'STR')}) ${d ? `thách ${esc(D.officers[d].n)} (Võ ${stat(D, d, 'STR')}), ${duelAcceptHint(D, st, a, d)}` : 'khiêu chiến, địch không có võ tướng'}</small></span><em>›</em></button>`;
+  // stratagem
+  const L = siegeOptions(D, st, sg), sage = siegeSage(D, sg), si = sage ? stat(D, sage, 'INT') : 0;
+  if (sg.ke) h += `<div class="sg-done ${sg.ke.ok ? 'ok' : 'bad'}"><b>${SIEGE[sg.ke.k].n}: ${sg.ke.ok ? 'thành công' : 'thất bại'}</b><span>${esc(sg.ke.text)}.</span></div>`;
+  else if (L.length) {
+    h += `<div class="sec">Kế sách <small>chọn một · % thành công</small></div>${si >= 70 ? `<p class="sg-w">Địch có ${esc(D.officers[sage].n)} (Trí ${si}), mưu kế khó thành hơn.</p>` : ''}`;
+    h += L.map(x => `<button class="sg-o" data-a="sg-ke" data-v="${x.k}">${portrait(x.id, 'pt')}<span><b>${SIEGE[x.k].n}</b><small>${esc(D.officers[x.id].n)} (${{ INT: 'Trí', STR: 'Võ', CMD: 'Thống' }[SIEGE[x.k].stat]} ${stat(D, x.id, SIEGE[x.k].stat)}) · ${KE_TXT[x.k](x)}</small></span><em class="${x.p >= 0.6 ? 'hi' : x.p >= 0.4 ? 'mid' : 'lo'}">${Math.round(x.p * 100)}%<small>giữ ${Math.round(x.hold * 100)}%</small></em></button>`).join('');
+  } else if (!sg.back) h += '<p class="sg-w">Trong thành không có tướng đủ tài để bày kế (Trí từ 65, Thống từ 70 hoặc Võ từ 75).</p>';
+  const more = !sg.back && ((!sg.duel && a) || L.length);
+  h += `<div class="actions">${more ? '<button class="parch-btn" data-a="sg-auto">Tướng tự liệu</button>' : ''}<button class="endturn" data-a="sg-go">${sg.back ? 'Tiếp tục' : '⚔ Nghênh chiến'}</button></div>`;
+  modal(h); $('#modal').classList.add('sgm');
+}
+function openSiegeDuel(anim) {
+  const { D, st } = A, sg = A.sg, r = sg?.duel;
+  if (!sg) return;
+  const F = siegeFighters(D, st, sg), a = r ? r.a : F.includes(A.sgA) ? A.sgA : duelChamp(D, st, F), d = r ? r.d : duelChamp(D, st, sg.ids);
+  const card = (id, side) => { const f = st.factions[side === 'l' ? st.player : sg.fac]; return `<div class="du-c ${side}">${id ? duelPic(id, side) : `<div class="du-f ${side}"></div>`}<div class="du-n"><b>${id ? esc(D.officers[id].n) : 'Không ai ra đấu'}</b><small><i class="fdot" style="background:${f.color}"></i>${esc(f.name)}</small>${id ? `<span>Võ ${sv(id, 1)}</span>` : ''}</div></div>`; };
+  let h = `<div class="ribbon"><b>⚔ Đấu tướng</b><span>trước thành ${esc(D.cities[sg.target].name.vi)}</span></div><div class="duel${anim ? ' anim' : ''}${r ? ' r-' + r.res : ''}">${card(a, 'l')}<div class="du-vs">VS</div>${card(d, 'r')}</div>`;
+  if (!r) {
+    if (F.length > 1) h += `<div class="du-pick"><span>Tướng ra đấu:</span>${F.map(id => `<button class="mini${id === a ? ' on' : ''}" data-a="sg-a" data-v="${id}">${esc(D.officers[id].n)}</button>`).join('')}</div>`;
+    h += `<p class="du-note">${d ? `${esc(D.officers[d].n)} ${duelAcceptHint(D, st, a, d)}.` : 'Địch không có võ tướng nào ra đấu.'} Địch từ chối: sĩ khí địch −${DUEL.refuse}. Nhận lời: đấu theo Võ ±10% may rủi, bên thua mất ${DUEL.lose} sĩ khí và tướng thua không ra trận.</p>
+      <div class="actions"><button class="parch-btn" data-a="sg-back">Quay lại</button><button class="endturn" data-a="sg-dgo" data-v="${a}">⚔ Thách đấu</button></div>`;
+  } else {
+    const an = esc(D.officers[a].n), dn = d ? esc(D.officers[d].n) : 'Địch', nt = (r.notes || []).map(x => `, ${esc(x)}`).join('');
+    h += `<div class="du-res ${r.res}"><b>${r.res === 'won' ? 'Thắng' : r.res === 'lost' ? 'Thua' : 'Từ chối'}</b><p>${r.res === 'refused' ? `${dn} không dám ra. Sĩ khí địch −${DUEL.refuse}.` : r.res === 'won' ? `${an} đánh bại ${dn} (${r.pa} – ${r.pd})! Sĩ khí địch −${DUEL.lose}${sg.ids.length > 1 ? `, ${dn} không thể ra trận` : ''}${nt}.` : `${an} thua ${dn} (${r.pa} – ${r.pd}). Sĩ khí ta −${DUEL.lose}, ${an} không thể ra trận${nt}.`}</p></div>
+      <div class="actions"><button class="endturn" data-a="sg-back">Về bảng kế sách</button></div>`;
+  }
+  modal(h); $('#modal').classList.add('dum');
+}
+function openSiegeEnd(x) {
+  const { D, st } = A, sg = x.sg, L = x.battle, fA = st.factions[sg.fac], held = st.cities[sg.target].owner === st.player, lead = ids => leaderOf(D, ids);
+  modal(`<div class="ribbon"><b>${sg.back ? 'Địch rút quân' : held ? '🏯 Giữ được thành' : '🩸 Mất thành'}</b><span>${esc(D.cities[sg.target].name.vi)}</span></div>
+    <div class="battle ${held ? 'won' : 'lost'}"><div class="bside">${portrait(lead(sg.defIds), 'pt mid')}<b>${esc(st.factions[st.player].name)}</b><small>${fmt(sg.def0)} quân</small><em>−${fmt(sg.back ? 0 : L?.defLost || 0)}</em></div>
+      <div class="vsmark">${held ? '✓' : '✗'}</div>
+      <div class="bside">${portrait(lead(sg.ids), 'pt mid')}<b>${esc(fA.name)}</b><small>${fmt(sg.troops)} quân</small><em>−${fmt(sg.back ? 0 : L?.atkLost || 0)}</em></div></div>
+    <p class="bres">${esc(x.text || '')}</p>
+    <div class="actions"><button class="endturn" data-a="sg-next">Tiếp tục</button></div>`);
+}
+// runs the month until the next attack on the player, or to its end
+function stepTurn() {
+  const r = A.eg.next();
+  if (!r.done) {
+    if (r.value.end) { A.sg = null; openSiegeEnd(r.value); }
+    else { A.sg = r.value.sg; A.sgA = null; intelAdd(A.st, r.value.sg.ids, 2); openSiege(); }
+    return;
+  }
+  A.eg = null; A.sg = null;
+  closeModal();
+  turnDone(r.value);
+}
 // ---------- end turn ----------
 function doEndTurn() {
   const { st } = A;
@@ -10793,7 +11021,12 @@ function runEndTurn() {
   if (A.busy) return;
   A.busy = true;
   closeModal();
-  const rep = endTurn(D, st);
+  saveGame(st, 'auto');   // the month may stop for an attack; closing the game there comes back to this point
+  A.eg = endTurnG(D, st, { ask: true });
+  stepTurn();
+}
+function turnDone(rep) {
+  const { st } = A;
   saveGame(st, 'auto');
   draw();
   const harvest = st.month === 7 || st.month === 1;
@@ -11323,6 +11556,14 @@ function onClick(e) {
     case 'atk-now': { const g = A.atk, tc = g?.target && st.cities[g.target];
       const dd = st.duel && st.duel.turn === st.turn && st.duel.target === g?.target && st.duel.fac === st.player;
       if (g && tc?.owner && !dd && g.ids.some(id => duelOk(D, id)) && officersIn(st, g.target, tc.owner).length) { g.march = 1; openDuel(); } else doAttackNow(); break; }
+    case 'sg-duel': openSiegeDuel(); break;
+    case 'sg-a': A.sgA = v; openSiegeDuel(); break;
+    case 'sg-dgo': if (A.sg && siegeDuel(D, st, A.sg, v)) openSiegeDuel(true); break;
+    case 'sg-back': openSiege(); break;
+    case 'sg-ke': if (A.sg && siegeKe(D, st, A.sg, v)) openSiege(); break;
+    case 'sg-auto': if (A.sg) { siegeAuto(D, st, A.sg); stepTurn(); } break;
+    case 'sg-go': case 'sg-next': if (A.eg) stepTurn(); break;
+    case 'sg-ask': st.siegeAsk = st.siegeAsk === false; draw(); break;
     case 'duel-fight': doAttackNow(); break;
     case 'bld-go': buildNow(v, b.dataset.t); break;
     case 'rush': askRush(v, b.dataset.t); break;
@@ -11492,7 +11733,7 @@ function onChange(e) {
 
 function modal(html) {
   const m = $('#modal'), fresh = m.hidden;
-  m.classList.remove('campaign-mode', 'cc2', 'tau', 'asg2', 'rosm', 'rodm', 'ocm');
+  m.classList.remove('campaign-mode', 'cc2', 'tau', 'asg2', 'rosm', 'rodm', 'ocm', 'dum', 'sgm');
   const rb = !fresh && m.querySelector('.box > .ribbon b')?.textContent, kp = rb ? [...m.querySelectorAll('.box, .box *')].filter(e => e.scrollTop > 0).map(e => [e.tagName + '.' + [...e.classList].filter(c => c !== 'on').join('.'), e.scrollTop]) : [];
   m.innerHTML = `<div class="box paper">${html}</div>`; m.hidden = false;
   if (kp.length && m.querySelector('.box > .ribbon b')?.textContent === rb) for (const [sel, y] of kp) { const e = [...m.querySelectorAll('.box, .box *')].find(x => x.tagName + '.' + [...x.classList].filter(c => c !== 'on').join('.') === sel); if (e) e.scrollTop = y; }
@@ -11502,7 +11743,7 @@ function modal(html) {
 }
 // v0.95: notification popups (monthly report, envoys, recommendations, battle and duel results) get a minimise button
 function minBtn() {
-  const m = $('#modal'); if (!PHONE() || m.hidden || m.querySelector('.mn')) return;
+  const m = $('#modal'); if (!PHONE() || A.eg || m.hidden || m.querySelector('.mn')) return;
   if (!(m.classList.contains('tau') || m.querySelector('[data-a=offer], .battle, .report, .du-res'))) return;
   const hd = m.querySelector('.box > .tz-h, .box > .ribbon'); if (!hd) return;
   hd.insertAdjacentHTML('beforeend', '<button class="mn" data-a="modal-min" aria-label="Thu nhỏ"><svg viewBox="0 0 24 24"><path d="M6 12h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>');
@@ -11514,7 +11755,7 @@ function closeModal() { ntfHide(); $('#modal').hidden = true; $('#modal').innerH
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.classList.toggle('pg', PHONE() && !$('#sheet').hidden); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '1.74';
+const GAME_VER = '1.75';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -11522,7 +11763,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   let reloading = false;
   const applyUpdate = () => {
     if (reloading) return; reloading = true;
-    try { if (A.st) saveGame(A.st, 'auto'); } catch (e) { /* reload anyway */ }
+    try { if (A.st && !A.eg) saveGame(A.st, 'auto'); } catch (e) { /* reload anyway */ }
     location.reload();
   };
   const showUpdateBar = () => {
