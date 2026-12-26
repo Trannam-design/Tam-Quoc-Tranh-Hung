@@ -39,7 +39,7 @@ const bestOf = (D, st, id) => [0, 1, 2, 3].reduce((m, i) => (rawStat(D, st, id, 
 const rawStat = (D, st, id, i) => D.officers[id].s[i] + (st.officers[id]?.g?.[i] || 0);
 // her best stat rubs off on him, more when it is his best as well; a new stay replaces the old gift
 const stayGift = (D, st, w, h) => { const i = bestOf(D, st, w); return { i, v: LEND.bfV + (bestOf(D, st, h) === i ? LEND.bfSame : 0) + (rawStat(D, st, w, i) >= LEND.bfTopAt ? LEND.bfTop : 0) }; };
-const stayLeft = (st, id) => Math.max(0, (st?.officers?.[id]?.bf?.t || 0) - st.turn);
+const stayLeft = (st, id) => (st ? Math.max(0, (st.officers?.[id]?.bf?.t || 0) - st.turn) : 0);   // no game is open on the title screen
 function doLend(D, st, w, h) {""")
 rep("  W.rw = (W.rw || 0) + 1;\n", "  H.bf = { ...stayGift(D, st, w, h), t: st.turn + LEND.bfT }; r.bf = H.bf;\n  W.rw = (W.rw || 0) + 1;\n")
 rep("+${r.loy}` : ''}` + (r.pts ?", "+${r.loy}` : ''}, ${STATN_VI[r.bf.i]} +${r.bf.v} trong ${LEND.bfT} tháng` + (r.pts ?")

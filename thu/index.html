@@ -6475,7 +6475,7 @@ const bestOf = (D, st, id) => [0, 1, 2, 3].reduce((m, i) => (rawStat(D, st, id, 
 const rawStat = (D, st, id, i) => D.officers[id].s[i] + (st.officers[id]?.g?.[i] || 0);
 // her best stat rubs off on him, more when it is his best as well; a new stay replaces the old gift
 const stayGift = (D, st, w, h) => { const i = bestOf(D, st, w); return { i, v: LEND.bfV + (bestOf(D, st, h) === i ? LEND.bfSame : 0) + (rawStat(D, st, w, i) >= LEND.bfTopAt ? LEND.bfTop : 0) }; };
-const stayLeft = (st, id) => Math.max(0, (st?.officers?.[id]?.bf?.t || 0) - st.turn);
+const stayLeft = (st, id) => (st ? Math.max(0, (st.officers?.[id]?.bf?.t || 0) - st.turn) : 0);   // no game is open on the title screen
 function doLend(D, st, w, h) {
   const W = st.officers[w], H = st.officers[h], r = { loy: 0, si: -1, pts: 0 }, was = H.loy ?? 0;
   H.loy = Math.min(100, was + lendGain(D, st, w, h)); r.loy = Math.round((H.loy - was) * 10) / 10;
