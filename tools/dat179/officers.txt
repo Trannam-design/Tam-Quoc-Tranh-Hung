@@ -1,4 +1,4 @@
-# tên | kỹ năng (đầu = kỹ năng chính). Trùng tên thì ghi #id. Không có trong bảng = xếp theo chỉ số (assign trong patch178.py)
+# tên | kỹ năng (đầu = kỹ năng chính). Trùng tên thì ghi #id. Không có trong bảng = xếp theo chỉ số (assign trong patch179.py)
 Gia Cát Lượng|ngoalong vuongta quymuu trungnghia
 Tuân Úc|lenhquan tamhien vanluong nhinthau
 Tư Mã Ý|langco quymuu thongsoai cothu

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Nam 2026-12-26: more and changed officer skills; one officer can have several, at most 4.
-skills: tools/dat178/skills.json (new) + the old ones in balance.skills; who has what: tools/dat178/officers.txt,
+skills: tools/dat179/skills.json (new) + the old ones in balance.skills; who has what: tools/dat179/officers.txt,
 the others by their stats (assign). officers[].k = main skill, .ks = all of them.
-usage: patch178.py <index.html in> <out> <version, e.g. 1.78>"""
+usage: patch179.py <index.html in> <out> <version, e.g. 1.79>"""
 import json
 import re
 import sys
@@ -12,7 +12,7 @@ from pathlib import Path
 
 src, dst, ver = sys.argv[1:4]
 s = open(src, encoding='utf-8').read()
-HERE = Path(__file__).parent / 'dat178'
+HERE = Path(__file__).parent / 'dat179'
 
 
 def rep(old, new, n=1):
@@ -37,7 +37,7 @@ SK['dungtuong']['desc'] = 'Sức mạnh đạo quân +10%'
 SK['thantoan'].update(desc='Mưu kế: sức mạnh đạo quân +10%; đấu trí +5% sức', fx={'wit': 5})   # tacticPower halves the 1.2
 SK['hoake']['desc'] = 'Hỏa công: sức mạnh đạo quân +25%; kế Hỏa công +15% cơ hội'
 SK['kybinh'].update(desc='Kỵ binh tinh nhuệ: khi tấn công sức mạnh +15%', eff={'atkO': 1.15})
-SK['_note'] += ' v1.78: g = nhóm, u = riêng một người, as = tính như kỹ năng kia, fx = phần trăm / điểm cộng (skFx, skTop), atkO = chỉ khi tấn công.'
+SK['_note'] += ' v1.79: g = nhóm, u = riêng một người, as = tính như kỹ năng kia, fx = phần trăm / điểm cộng (skFx, skTop), atkO = chỉ khi tấn công.'
 for k, v in json.loads((HERE / 'skills.json').read_text(encoding='utf-8')).items():
     SK[k] = {**v, 'active': True}
 for k, v in SK.items():   # a personal skill: the card says "Độc nhất", no need to repeat the owner's name
@@ -96,7 +96,7 @@ use = {k: sum(k in o.get('ks', []) for o in OFF) for k in KEYS}
 
 # ---- engine: helpers
 a = s.index('function skillOf(B, D, oid) {'); b = s.index('\nfunction eGov(', a)
-s = s[:a] + """// v1.78 (Nam): an officer has up to 4 skills: .ks, the first (.k) is the main one. A child born in the game takes after both parents.
+s = s[:a] + """// v1.79 (Nam): an officer has up to 4 skills: .ks, the first (.k) is the main one. A child born in the game takes after both parents.
 const SK_MAX = 4, NO_SK = [];
 function skKeys(D, oid) {
   const d = D.officers[oid];
@@ -126,7 +126,7 @@ function skillMult(B, D, oid, type) {
 rep("  const vals = ids.map(id => skillOf(B, D, id)).filter(s => s && s.active && s.eff[key] != null)", "  const vals = ids.flatMap(id => skillsOf(B, D, id)).filter(s => s.active && s.eff[key] != null)")
 rep("  let p = bestEff(B, D, ids, 'atk') * bestEff(B, D, ids, 'fire');", "  let p = Math.max(bestEff(B, D, ids, 'atk'), defending ? 1 : bestEff(B, D, ids, 'atkO')) * bestEff(B, D, ids, 'fire');")
 rep("  const ma = moraleOf((atk.mA ?? 100) + cheerArmy(B, CUR_ST, atk.ids)), md = moraleOf((atk.mD ?? 100) + cheerOf(B, CUR_ST, c));",
-    "  // v1.78: skills on morale: own side up (mor, dmor when holding a city), the other side down (awe)\n"
+    "  // v1.79: skills on morale: own side up (mor, dmor when holding a city), the other side down (awe)\n"
     "  const ma = moraleOf((atk.mA ?? 100) + cheerArmy(B, CUR_ST, atk.ids) + skTop(D, atk.ids, 'mor') - skTop(D, defIds, 'awe'));\n"
     "  const md = moraleOf((atk.mD ?? 100) + cheerOf(B, CUR_ST, c) + skTop(D, defIds, 'mor') + skTop(D, defIds, 'dmor') - skTop(D, atk.ids, 'awe'));")
 rep("wallFactor(B, c.wall * (1 - techSiege(D, CUR_ST, atk)))", "wallFactor(B, c.wall * (1 - Math.min(0.8, techSiege(D, CUR_ST, atk) + skTop(D, atk.ids, 'siege') / 100)) * (1 + skTop(D, defIds, 'wall') / 100))")
@@ -151,7 +151,7 @@ rep("(TE.loy || 0) + wedLoy(D, st, o));", "(TE.loy || 0) + wedLoy(D, st, o) + sk
 rep("x.xp[k] = (x.xp[k] || 0) + n;", "x.xp[k] = (x.xp[k] || 0) + n * (1 + skFx(D, oid, 'grow') / 100);")
 rep("(hasTrait(D, oid, 'tai') ? 1.6 : 1);", "(hasTrait(D, oid, 'tai') ? 1.6 : 1) * (1 + skFx(D, oid, 'tre') / 100);")
 rep("cha = stat(D, oid, 'CHA');\n      if (kind === 'gift')", "cha = envoyCha(D, oid);\n      if (kind === 'gift')")
-rep("function diploChance(B, st,", "const envoyCha = (D, oid) => stat(D, oid, 'CHA') + skFx(D, oid, 'dip');   // v1.78: Sứ tiết\nfunction diploChance(B, st,")
+rep("function diploChance(B, st,", "const envoyCha = (D, oid) => stat(D, oid, 'CHA') + skFx(D, oid, 'dip');   // v1.79: Sứ tiết\nfunction diploChance(B, st,")
 # the envoy as the screens show it
 s, k = re.subn(r"env \? stat\(D, env\.id, 'CHA'\) : 50", "env ? envoyCha(D, env.id) : 50", s)
 assert k >= 3, k
@@ -160,7 +160,7 @@ rep("kind, stat(D, oid, 'CHA')) * 100", "kind, envoyCha(D, oid)) * 100")
 
 # ---- screens
 a = s.index('function skillTag(id, long = false) {'); b = s.index('\n}\n', a) + 3
-s = s[:a] + """// v1.78 (Nam): several skills. In lists: the main one and "+n"; long = all of them, a tap tells what one does
+s = s[:a] + """// v1.79 (Nam): several skills. In lists: the main one and "+n"; long = all of them, a tap tells what one does
 const SKG = { b: 'Chiến trận', m: 'Mưu lược', t: 'Giữ thành', c: 'Nội chính', n: 'Nhân sự' };
 function skillTag(id, long = false) {
   const D = A.D, L = skillsOf(D.balance, D, id);
@@ -188,7 +188,7 @@ rep("filter(id => !f || fold(D.officers[id].n).includes(f))", "filter(id => !f |
 rep("    case 'gx': {", "    case 'sk-tip': { const x = A.D.balance.skills[v]; if (x) toast(`${x.name}: ${x.desc}`, 4200); break; }\n    case 'gx': {")
 rep("  return k ? stat(D, oid, k) : 0;\n}\nfunction ntBest", "  return k ? stat(D, oid, k) * (['search', 'persuade'].includes(t) ? skillMult(B, D, oid, t) : t === 'bribe' ? skillMult(B, D, oid, 'persuade') + skFx(D, oid, 'bribe') / 100 : 1) + (t === 'diplo' ? skFx(D, oid, 'dip') : 0) : 0;\n}\nfunction ntBest")
 i = s.index('</style>')
-s = s[:i] + """/* v1.78 several skills */
+s = s[:i] + """/* v1.79 several skills */
 .g-b { --sg: #a3261a; } .g-m { --sg: #2b4f8f; } .g-t { --sg: #4f5a5e; } .g-c { --sg: #3a6b22; } .g-n { --sg: #8a4a0a; }
 .skrow { display: flex; flex-wrap: wrap; gap: 3px 4px; margin: 3px 0; }
 .skrow .skill { margin: 0; font-style: normal; cursor: pointer; }
