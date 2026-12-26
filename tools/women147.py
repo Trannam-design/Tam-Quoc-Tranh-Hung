@@ -32,11 +32,12 @@ def icon(path, alt=None):
     S = min(W, H, S); l = min(max(0, cx - S / 2), W - S); t = min(max(0, cy - S * .47), H - S)
     b = io.BytesIO(); im.crop((int(l), int(t), int(l + S), int(t + S))).resize((112, 112), Image.LANCZOS).save(b, 'WEBP', quality=82)
     return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
-def bust(path):   # v1.68 (Nam): no icon file -> icon cut from the portrait; v1.7x Nam "Icon nữ tướng là từ phần cổ thôi": neck up
-    im = Image.open(path).convert('RGB'); W, H = im.size; f = face(im)
+BUST = {'chest': (3.6, .55), 'neck': (1.75, .3)}   # Nam: v1.68 "từ ngực dưới trở lên", v1.71 "từ phần cổ"; v1.73 both kept, chest = default, switch in game
+def bust(path, k='chest'):   # icon cut from a portrait: square = a x face height, top = b x face height above the face
+    im = Image.open(path).convert('RGB'); W, H = im.size; f = face(im); a, c = BUST[k]
     x1, y1, x2, y2 = f if f is not None else (W * .35, H * .08, W * .65, H * .25)
-    h = y2 - y1; S = min(W, H, h * 1.75); cx = (x1 + x2) / 2
-    l = min(max(0, cx - S / 2), W - S); t = min(max(0, y1 - h * .3), H - S)
+    h = y2 - y1; S = min(W, H, h * a); cx = (x1 + x2) / 2
+    l = min(max(0, cx - S / 2), W - S); t = min(max(0, y1 - h * c), H - S)
     b = io.BytesIO(); im.crop((int(l), int(t), int(l + S), int(t + S))).resize((112, 112), Image.LANCZOS).save(b, 'WEBP', quality=82)
     return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
 args = sys.argv[1:]; opt = {}
@@ -52,6 +53,7 @@ def jget(name, dflt=None):
 def jset(name, v, **kw):
     global s; m = re.search(r'const %s = (\{.*?\});' % name, s); J = json.dumps(v, ensure_ascii=False, **kw)
     s = s[:m.start(1)] + J + s[m.end(1):] if m else s.replace('const ART_BASE =', f'const {name} = {J};\nconst ART_BASE =', 1)
+ic2 = jget('ART_IC2', {})
 ic, has, rev, full, var = jget('ART_IC'), jget('ART_HAS'), jget('ART_REV'), jget('ART_FULL', {}), jget('ART_VAR', {})
 for d in ('p', 'b', 'fp', 'fb'): os.makedirs(f'art/{d}', exist_ok=True)
 NUM = lambda f, lab: (lambda m: (int(m.group(1) or 1)) if m else None)(re.fullmatch(r'.* - %s(?: (\d+))?\.(png|jpe?g|webp)' % lab, f, re.I))
@@ -65,6 +67,7 @@ for nm in sorted(os.listdir(root)):
         if B: tall(B[0]).resize((400, 600), Image.LANCZOS).save(f'art/b/{oid}.webp', quality=82)
         if I: ic[oid] = icon(I[0], P[0] if P else None) or ic.get(oid)
         elif P: ic[oid] = bust(P[0])
+        if P: ic2[oid] = bust(P[0], 'neck')
         has[oid] = ''.join(c for c in 'pb' if c in has.get(oid, '') + ('p' if P else '') + ('b' if B else ''))
     for k, L in (('p', P), ('b', B)):
         for n, f in enumerate(L):
@@ -77,7 +80,7 @@ for nm in sorted(os.listdir(root)):
     full[oid] = ''.join(c for c in 'pb' if c in full.get(oid, '') + ('p' if P else '') + ('b' if B else ''))
     var[oid] = [len(P), len(B)]; rev[oid] = rev.get(oid, 1) + 1
     print(oid, nm, len(I), len(P), len(B))
-jset('ART_IC', ic, separators=(',', ':')); jset('ART_HAS', has); jset('ART_REV', rev)
+jset('ART_IC', ic, separators=(',', ':')); jset('ART_IC2', ic2, separators=(',', ':')); jset('ART_HAS', has); jset('ART_REV', rev)
 jset('ART_FULL', full, separators=(',', ':')); jset('ART_VAR', var, separators=(',', ':'))
 s = re.sub(r"const GAME_VER = '[^']*';", f"const GAME_VER = '{ver}';", s, count=1)
 open(dst, 'w', encoding='utf8').write(s)
