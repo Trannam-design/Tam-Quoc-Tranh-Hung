@@ -1,0 +1,223 @@
+# tên | kỹ năng (đầu = kỹ năng chính). Trùng tên thì ghi #id. Không có trong bảng = xếp theo chỉ số (assign trong patch178.py)
+Gia Cát Lượng|ngoalong vuongta quymuu trungnghia
+Tuân Úc|lenhquan tamhien vanluong nhinthau
+Tư Mã Ý|langco quymuu thongsoai cothu
+Quan Vũ|vothanh thuyquan dondau trungnghia
+Chu Du|xichbich thuyquan thongsoai quymuu
+Lữ Bố|vosong_lb kybinh dondau thancung
+Tuân Du|thantoan quymuu nhinthau bachoc
+Trương Liêu|tieudao kybinh tienphong thongsoai
+Trương Phi|vannhan uychan tienphong trungnghia
+Lục Tốn|diling thuyquan nhinthau hieuhoc
+Trương Hoằng|tructhanh bachoc sutiet
+Trương Chiêu|vuongta nhanvong bachoc
+Triệu Vân|tudam kybinh dondau trungnghia
+Đặng Ngải|dondien tienphong hieuhoc congthanh
+Lưu Bị|nhanduc_lb thongsoai andan aibinh
+Mã Siêu|cammasieu kybinh uychan dondau
+Bàng Thống|phuongso quymuu hoake nghibinh
+Tôn Sách|tieubavuong hieutrieu tienphong dondau
+Lưu Ngu|nhanduc andan sutiet
+Lỗ Túc|thuongtai sutiet vanluong nhinthau
+Điền Phong|thantoan nhinthau trungnghia
+Quách Gia|quytai quymuu nhinthau nghibinh
+Điêu Thiền|lienhoan duyendang
+Giả Hủ|thantoan quymuu lygian nhinthau
+Khương Duy|thantoan tienphong hieuhoc trungnghia
+Tự Thụ|thantoan vuongta nhinthau trungnghia
+Gia Cát Cẩn|bienthuyet sutiet andan
+Quản Ninh|bachoc nhanduc
+Mã Lương|vuongta sutiet cauhien
+Tôn Quyền|giangdong thongsoai tamhien
+Tào Tháo|gianhung quymuu dondien kybinh
+Hoàng Trung|bachbo dondau tienphong
+Ngụy Diên|dungtuong tienphong cothu datap
+Từ Hoảng|dungtuong congthanh thongsoai truykich
+Dương Hỗ|nhanduc aibinh andan dondien
+Chân Mật|duyendang nhanvong
+Phí Y|vuongta sutiet trithe
+Cam Ninh|thuyquan datap thancung tienphong
+Lục Kháng|hoake cothu thietbich nhinthau
+Sĩ Nhiếp|trithe andan nhanvong
+Thái Sử Từ|dungtuong thancung dondau trungnghia
+Tôn Kiên|hieutrieu thongsoai tienphong uychan
+Hạ Hầu Uyên|dungtuong kybinh thancung tienphong
+Trần Quần|vuongta cauhien trithe
+Bàng Đức|kybinh dondau trungnghia
+Lưu Phức|tructhanh andan dondien
+Trương Giác|hieutrieu nhanvong thongsoai
+Đỗ Dự|thantoan bachoc congthanh
+Giả Quỳ|trithe tructhanh vanluong
+Tưởng Uyển|vuongta trithe cothu
+Tư Mã Chiêu|cauhien nhinthau vuongta
+Văn Sửu|dungtuong tienphong kybinh
+Văn Ương|vosong datap dondau
+Từ Thứ|tamhien quymuu nhinthau
+Nhan Lương|dungtuong tienphong dondau
+Viên Thiệu|cauhien hieutrieu uychan
+Khám Trạch|bienthuyet bachoc sutiet
+Trần Thái|nhinthau cothu thongsoai
+Hoa Hùng|dungtuong dondau
+Trương Lỗ|nhanvong andan trithe
+Chung Hội|thantoan congthanh lygian
+Chung Do|vuongta bachoc andan
+Chúc Dung|dungtuong thancung dondau
+Tôn Thượng Hương|dungtuong thancung duyendang
+Đỗ Kỳ|dondien andan trithe
+Khoái Việt|bienthuyet quymuu lygian
+Lữ Linh Thư|dungtuong kybinh dondau
+Tiểu Kiều|duyendang nhanvong
+Đại Kiều|duyendang nhanvong
+Chu Thái|thuyquan hove trungnghia
+Thái Diễm|bachoc duyendang
+Tư Mã Sư|thongsoai nhinthau cothu
+Gia Cát Quả|quymuu bachoc duyendang
+Tào Nhân|cothu tuthu thietbich thongsoai
+Đổng Trác|hieutrieu uychan kybinh
+Pháp Chính|thantoan quymuu nghibinh
+Hạ Hầu Đôn|dungtuong trungnghia dondien aibinh
+Trương Cáp|dungtuong tienphong cothu nhinthau
+Cao Thuận|luyenbinh congthanh trungnghia tienphong
+Cố Ung|vuongta trithe
+Khoái Lương|thantoan nhinthau
+Lữ Mông|thantoan thuyquan nghibinh hieuhoc
+Mã Vân Lộc|kybinh dondau tienphong
+Đặng Chi|bienthuyet sutiet
+Tào Chương|dungtuong kybinh truykich
+Trần Đăng|dondien nghibinh tructhanh
+Trần Cung|thantoan nhinthau trungnghia
+Lý Nho|thantoan lygian nghibinh
+Lưu Diệp|tamhien congthanh nhinthau
+Mã Đằng|nhanvong kybinh
+Ngột Đột Cốt|dungtuong uychan
+Trương Bảo|hieutrieu nghibinh
+Trương Nhậm|cothu datap trungnghia
+Hoa Man|dungtuong dondau
+Quan Ngân Bình|dungtuong dondau trungnghia
+Gia Cát Khác|bienthuyet nghibinh
+Lăng Thống|thuyquan tienphong hove
+Lư Thực|bachoc thongsoai nhanvong
+Tân Tỳ|bienthuyet nhinthau
+Tân Hiến Anh|nhinthau bachoc
+Hứa Chử|vosong hove dondau trungnghia
+Tào Phi|cauhien bachoc
+Tào Chân|thongsoai aibinh cothu
+Quách Hoài|cothu nhinthau vanluong
+Lưu Yên|hieutrieu trithe
+Y Tịch|bienthuyet sutiet
+Trình Dục|thantoan nghibinh nhinthau
+Nhạc Tiến|luyenbinh tienphong congthanh
+Lương Tập|andan trithe
+Lưu Biểu|nhanvong trithe bachoc
+Vu Cấm|luyenbinh thongsoai cothu
+Công Tôn Toản|kybinh uychan tienphong
+Văn Sính|dungtuong cothu trungnghia
+Từ Vinh|kybinh truykich
+Trình Phổ|thuyquan thongsoai trungnghia
+Đinh Phụng|thuyquan tienphong datap
+Đổng Hòa|vuongta andan
+Hoàng Cái|hoake thuyquan trungnghia
+Mãn Sủng|tructhanh cothu nhinthau
+Mạnh Hoạch|dungtuong hieutrieu
+Vương Bình|cothu nhinthau tuthu
+Vương Dị|nhinthau tuthu trungnghia
+Từ Thịnh|thuyquan nghibinh cothu
+Trương Bao|dungtuong tienphong
+Trương Tú|dungtuong kybinh datap
+Hoàng Phủ Tung|thongsoai hoake truykich
+Mi Trúc|thuongtai vanluong trungnghia
+Tôn Càn|bienthuyet sutiet
+Bộ Luyện Sư|duyendang nhanvong
+Quốc Uyên|dondien trithe
+Hoàng Quyền|nhinthau thuyquan
+Lý Nghiêm|tructhanh vanluong cothu
+Mã Đái|kybinh datap
+Vương Tuấn|thuyquan congthanh
+Trương Xuân Hoa|nhinthau trithe
+Chu Hoàn|luyenbinh nghibinh cothu
+Biện Phu Nhân|nhanvong trithe
+Cam Phu Nhân|nhanduc duyendang
+Phan Chương|dungtuong truykich
+Lục Khang|cothu trithe
+Thái Ung|bachoc tinhmat
+Điển Vi|vosong hove dondau trungnghia
+Công Tôn Nguyệt|kybinh thancung
+Quan Hưng|dungtuong thuyquan trungnghia
+Hác Chiêu|cothu tuthu thietbich trungnghia
+Hoàng Nguyệt Anh|tructhanh bachoc vanluong
+Tưởng Khâm|thuyquan thancung hieuhoc
+Khúc Nghĩa|tienphong thancung
+Hàn Đương|thuyquan thancung
+Quan Bình|dungtuong trungnghia
+Hàn Toại|kybinh lygian
+Hoa Hâm|vuongta sutiet
+Kỷ Linh|dungtuong dondau
+Vương Song|dungtuong dondau
+Hạ Hầu Bá|kybinh tienphong
+Sa Ma Kha|thancung dungtuong
+Vương Doãn|tamhien lygian
+Hí Chí Tài|thantoan quymuu
+Diêm Hành|kybinh dondau
+Chu Tuấn|thongsoai congthanh
+La Hiến|cothu tuthu
+Thẩm Phối|thantoan tuthu trungnghia
+Điền Dự|kybinh nhinthau
+Nghiêm Nhan|cothu thancung trungnghia
+Dương Tu|nhinthau bachoc
+Trương Tùng|bienthuyet lygian
+Trương Yên|hieutrieu datap
+Lý Khôi|bienthuyet sutiet
+Tào Hồng|dungtuong hove tinhmat
+Dương Nghi#0940|vanluong trithe
+Trương Nghi|thongsoai andan
+Lưu Ba|vuongta thuongtai
+Mã Tắc|thantoan bachoc
+Chu Thương|hove trungnghia
+Lý Điển|luyenbinh bachoc nhinthau
+Khổng Dung|tamhien bachoc
+Hàn Hạo|dondien luyenbinh
+Chu Nhiên|cothu tuthu thuyquan
+Thái Mạo|thuyquan luyenbinh
+Trần Đáo|cothu hove trungnghia
+Thôi Diễm|vuongta cauhien
+Hoàng Tổ|thuyquan thancung
+Nhậm Tuấn|dondien vanluong
+Vương Lãng|vuongta bachoc
+Khiên Chiêu|kybinh sutiet andan
+Lữ Khải|trungnghia andan
+Tuân Thầm|thantoan bienthuyet
+Hoắc Tuấn|tuthu cothu thietbich
+Lý Thôi|kybinh truykich
+Quách Dĩ|kybinh datap
+Tang Bá|dungtuong luyenbinh
+Tào Thuần|kybinh tienphong truykich
+Giản Ung|bienthuyet sutiet
+Hứa Du|lygian nghibinh
+Mạnh Đạt|lygian bienthuyet
+Đào Khiêm|nhanvong trithe
+Trương Dực|cothu tienphong
+Liêu Hóa|trungnghia tienphong
+Mao Giới|vuongta cauhien
+Trương Doãn|thuyquan
+Viên Thuật|hieutrieu tinhmat
+Hồ Xa Nhi|datap hove
+Quản Hợi|dondau
+Mộc Lộc Đại Vương|uychan
+Tào Hưu|kybinh truykich
+Tào Thực|bachoc cauhien
+Ngu Phiên|bienthuyet bachoc
+Trương Ký|andan bienthuyet trithe
+Bộ Chất|sutiet andan
+Đổng Chiêu|lygian vanluong
+Tưởng Tế|nhinthau vanluong
+Phan Tuấn|trithe andan
+Toàn Tông|thuyquan aibinh
+Tôn Hoàn|cothu tuthu
+Hạ Tề|thuyquan luyenbinh
+Phó Thiêm|dungtuong trungnghia
+Quan Sách|dungtuong dondau
+Bào Tam Nương|dungtuong dondau
+Trương Tinh Linh|thancung duyendang
+Trương Bá|hieutrieu
+Mã Trung#0530|truykich datap
+Mã Trung#0529|andan cothu
