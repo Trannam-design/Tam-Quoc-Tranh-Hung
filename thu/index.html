@@ -2939,6 +2939,8 @@ img.gi.rd { border-radius: 50%; filter: drop-shadow(0 1px 1.5px #3a1f06aa); }
 .sg-o { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 50px; text-align: left; padding: 3px 8px 3px 5px; margin: 0 0 4px; border: 1.5px solid #a77a34; border-radius: 8px; background: linear-gradient(#fffaf0, #f3dfa9 70%, #e8cb88); color: #3d2a1b; box-shadow: 0 1px 2px #0003; }
 .sg-o:active { filter: brightness(.93); } .sg-o .pt { width: 42px; height: 42px; flex: none; } .sg-o > span { flex: 1; min-width: 0; line-height: 1.2; } .sg-o > span b { display: block; font: 800 16px var(--serif); color: #8c1e10; } .sg-o > span small { display: block; font-size: 12.5px; color: #4a3120; }
 .sg-o > em { flex: none; min-width: 46px; text-align: right; font: 800 18px/1.1 var(--serif); color: #8c5a10; } .sg-o > em small { display: block; font: 600 11.5px var(--ui); color: #5a3a1e; } .sg-o > em.hi { color: #2f7d1e; } .sg-o > em.lo { color: #a3261a; }
+.atkteam { margin-left: auto; }
+.duel.wit .du-vs { background: radial-gradient(#3f78b0, #16324f); }
 .sg-w { margin: 0 0 6px; font-size: 13px; color: #8c1e10; }
 .sg-done { padding: 7px 10px; margin: 0 0 6px; border-radius: 8px; border: 1.5px solid #c9a24f; background: #fff6dc; font-size: 13.5px; line-height: 1.3; color: #3d2a1b; } .sg-done b { display: block; font: 800 16px var(--serif); } .sg-done.ok b { color: #2f7d1e; } .sg-done.bad b { color: #a3170e; }
 #modal.sgm .ribbon { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-top: 6px; padding-bottom: 6px; } #modal.sgm .ribbon b, #modal.sgm .ribbon span { white-space: nowrap; } #modal.sgm .ribbon span { font-size: 15px; }
@@ -3531,7 +3533,7 @@ function itemsCheck(st, monthly) {
   if (ch) st.itemsV = (st.itemsV || 0) + 1;
   if (monthly) for (const [oid, f] of Object.entries(itemCache(st).fx)) { const o = st.officers[oid]; if (f.loy && o?.st === 'active' && o.loy != null) o.loy = Math.min(100, o.loy + f.loy); }
 }
-// v1.78 (Nam): an officer who was lent a wife of the ruler has a better stat for a few months
+// v1.79 (Nam): an officer who was lent a wife of the ruler has a better stat for a few months
 const stayPlus = (st, oid, i) => { const b = st?.officers?.[oid]?.bf; return b && b.i === i && st.turn < b.t ? b.v : 0; };
 const stat = (D, oid, name) => D.officers[oid].s[STAT[name]] + ((CUR_ST && CUR_ST.items && itemBonus(CUR_ST, oid)?.[STAT[name]]) || 0) + (CUR_ST?.officers?.[oid]?.g?.[STAT[name]] || 0) + stayPlus(CUR_ST, oid, STAT[name]) + (CUR_ST?.mar ? rulerPlus(D, CUR_ST, oid, STAT[name]) : 0);
 // v1.25 (Nam): kin (blood: parents, children, brothers, clan cousins) and sworn brothers, built once per data set
@@ -3880,13 +3882,89 @@ function doDuel(D, st, fac, from, target, a, d) {
 // what the duel changes in the coming battle: morale of each side (100 normal) and who may fight
 function duelAdj(st, fac, target, ids, defIds) {
   const mor = k => st.factions[k]?.rabble?.morale ?? 100;
-  const d = duelOf(st, fac, target), out = { ids, defIds, atk: 1, def: 1, mA: mor(fac), mD: mor(st.cities[target]?.owner) };
+  const d = duelOf(st, fac, target), out = { ids, defIds, atk: 1, def: 1, mA: mor(fac), mD: mor(st.cities[target]?.owner), kA: 0, kD: 0 };
+  const w = witOf(st, fac, target);   // v1.78: kA / kD = share of the men lost to the battle of wits
+  if (w) { if (w.atkWon) { out.mD -= w.mor; out.kD = w.share; } else { out.mA -= w.mor; out.kA = w.share; } }
   if (!d) return out;
   if (d.res === 'refused') out.mD -= DUEL.refuse;
   if (d.res === 'won') { out.mD -= DUEL.lose; out.defIds = defIds.filter(x => x !== d.d); }
   if (d.res === 'lost') { out.mA -= DUEL.lose; out.ids = ids.length > 1 ? ids.filter(x => x !== d.a) : ids; }
   return out;
 }
+// ---- v1.78 (Nam): đấu trí, the battle of wits, beside the duel: the best Trí of each side plot against each other before
+// the battle. No refusal; the losing army loses men and heart. st.wits is kept from the attacker's side for the battle.
+const WITS = { min: 60, mor: 12, base: 0.04, per: 0.4, max: 0.1, luck: 0.18, edge: 1.06, aiP: 0.5 };   // min = least Trí to start one
+const skEx = (D, id, k) => (typeof skFx === 'function' ? skFx(D, id, k) : 0);   // skills of the several-skills version, in %
+function witPow(D, st, id) { return stat(D, id, 'INT') * (1 + (typeof skFx === 'function' ? skFx(D, id, 'wit') : D.officers[id].k === 'thantoan' ? 5 : 0) / 100); }
+const witChamp = (D, st, ids) => ids.reduce((a, id) => (!a || witPow(D, st, id) > witPow(D, st, a) ? id : a), null);
+const witOk = (D, id) => !!id && stat(D, id, 'INT') >= WITS.min;
+function witOf(st, fac, target) { const w = st.wits; return w && w.turn === st.turn && w.fac === fac && w.target === target ? w : null; }
+// chance that x beats y (both rolls even within ± luck)
+function witP(D, st, x, y) {
+  const a = witPow(D, st, x), b = witPow(D, st, y), N = 24, at = i => 1 + ((i + 0.5) / N * 2 - 1) * WITS.luck;
+  let n = 0;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (a * at(i) >= b * at(j)) n++;
+  return n / N / N;
+}
+// a = the attackers' sage, d = the defenders'; by = the side that starts it ('a' / 'd')
+function doWits(D, st, fac, target, a, d, by) {
+  if (!a || !d || witOf(st, fac, target)) return null;
+  const roll = id => witPow(D, st, id) * (1 + (rand(st) * 2 - 1) * WITS.luck), pa = roll(a), pd = roll(d), won = pa >= pd, w = won ? a : d, l = won ? d : a;
+  const guard = 1 - Math.min(80, skEx(D, l, 'witGuard')) / 100;
+  const share = Math.min(WITS.max, WITS.base + WITS.per * Math.abs(pa - pd) / Math.max(pa, pd)) * (1 + skEx(D, w, 'witHit') / 100) * guard;
+  const res = { turn: st.turn, fac, target, a, d, by, atkWon: won, w, l, pa: Math.round(pa), pd: Math.round(pd), share: Math.round(share * 1000) / 1000, mor: Math.round(WITS.mor * guard) };
+  for (const [id, k] of [[w, 'ww'], [l, 'wl']]) { const x = st.officers[id]; x.rec = x.rec || {}; x.rec[k] = (x.rec[k] || 0) + 1; if (k === 'ww') x.merit = st.turn; }
+  const m = growAdd(D, st, w, 'i'); if (m) res.note = m;
+  return (st.wits = res);
+}
+const witText = (D, w) => `${D.officers[w.w].n} đấu trí thắng ${D.officers[w.l].n} (bên thua mất ${Math.round(w.share * 100)}% quân, sĩ khí −${w.mor})`;
+// contests the officers start themselves. The attackers of a computer realm or of a managed city open with a duel when theirs
+// is clearly the better fighter; then the side with the clearly better mind starts a battle of wits. A side the player leads
+// himself never starts one by itself. Returns the lines for the report.
+function autoContest(D, st, fac, from, target, ids, defIds, SG, manual) {
+  const me = st.player, out = [], n = id => D.officers[id].n, own = st.cities[target].owner;
+  if (!own || !defIds.length || !ids.length) return out;
+  const go = f => (f === me ? 1 : WITS.aiP);
+  if (!manual && !SG && !duelOf(st, fac, target)) {
+    const a = duelChamp(D, st, ids), d = duelChamp(D, st, defIds);
+    if (a && d && duelPow(D, st, a) >= duelPow(D, st, d) * 1.1 && rand(st) < go(fac)) {
+      const r = doDuel(D, st, fac, from, target, a, d);
+      out.push(r.res === 'refused' ? `${n(a)} khiêu chiến, ${n(d)} không dám ra` : `${n(a)} đấu tướng ${r.res === 'won' ? 'thắng' : 'thua'} ${n(d)}`);
+    }
+  }
+  if (!witOf(st, fac, target)) {
+    const a = witChamp(D, st, ids), d = witChamp(D, st, defIds), r = witPow(D, st, a) / Math.max(1, witPow(D, st, d));
+    const by = r >= WITS.edge ? 'a' : r <= 1 / WITS.edge ? 'd' : null, f = by === 'a' ? fac : own, x = by === 'a' ? a : d;
+    // SG.asked: the player has just seen the window for this city and chose for himself
+    if (by && witOk(D, x) && !(f === me && (manual || SG?.asked)) && rand(st) < go(f)) out.push(witText(D, doWits(D, st, fac, target, a, d, by)));
+  }
+  return out;
+}
+// an army chosen by the computer or by a manager: a good commander, a strong fighter and a clever mind side by side.
+// ids[0] leads and carries the men; n = how many may go
+function pickTeam(D, st, offs, n) {
+  const L = offs.filter(o => !injLeft(st, o.id)).map(o => ({ o, c: stat(D, o.id, 'CMD'), s: stat(D, o.id, 'STR'), i: stat(D, o.id, 'INT'), e: eager(D, o.id) }));
+  if (n <= 0 || !L.length) return [];
+  const top = k => L.slice().sort((a, b) => k(b) - k(a)).slice(0, 4);
+  const P = [...new Set([...top(x => x.c), ...top(x => x.s + x.e), ...top(x => x.i), ...top(x => x.c + x.s)])];
+  const val = T => { const lead = Math.max(...T.map(x => x.c)); return lead * 0.4 + Math.max(...T.map(x => x.s + x.e)) * 0.36 + Math.max(...T.map(x => x.i)) * 0.36 + (T.reduce((a, x) => a + x.c, 0) - lead) * 0.05; };
+  let best = null, bv = -1;
+  const walk = (i, T) => {
+    if (T.length) { const v = val(T); if (v > bv) { bv = v; best = T; } }
+    if (T.length < n) for (let j = i; j < P.length; j++) walk(j + 1, [...T, P[j]]);
+  };
+  walk(0, []);
+  return best.slice().sort((a, b) => b.c - a.c).map(x => x.o);
+}
+// how many of our men and theirs are left after the battle of wits, before the fight itself
+function siegeMen(D, st, sg) { const w = witOf(st, sg.fac, sg.target), a = sg.troops - sg.kill, d = st.cities[sg.target].troops; return [w && !w.atkWon ? a - Math.round(a * w.share) : a, w && w.atkWon ? d - Math.round(d * w.share) : d]; }
+function siegeWits(D, st, sg) {
+  if (sg.back || witOf(st, sg.fac, sg.target)) return null;
+  const w = doWits(D, st, sg.fac, sg.target, witChamp(D, st, sg.ids.filter(id => !sg.outA.includes(id))) || witChamp(D, st, sg.ids), witChamp(D, st, siegeFit(st, sg)), 'd');
+  if (w) sg.notes.push(witText(D, w));
+  return w;
+}
+
 // ---- v1.75 (Nam): when a computer realm attacks one of the player's cities the garrison may answer before the battle:
 // one duel and one stratagem. Good minds, commanders and fighters weaken the attackers; a clever enemy officer sees through it.
 // The turn stops for it (endTurnG); delegated cities, Tự chơi and the simulations let the officers decide (siegeAuto).
@@ -3919,13 +3997,13 @@ function siegeOpen(D, st, oid) {
 // both sides as they will meet, x = what a stratagem would add
 function siegeSides(D, st, sg, x = {}) {
   const DA = duelAdj(st, sg.fac, sg.target, sg.ids, sg.defIds), ids = DA.ids.filter(id => !sg.outA.includes(id));
-  return { defIds: DA.defIds.filter(id => !sg.outD.includes(id)), atk: { troops: sg.troops - sg.kill - (x.kill || 0), training: sg.training, power: sg.power, ids: ids.length ? ids : DA.ids,
+  return { defIds: DA.defIds.filter(id => !sg.outD.includes(id)), atk: { troops: Math.round((sg.troops - sg.kill - (x.kill || 0)) * (1 - DA.kA)), training: sg.training, power: sg.power, ids: ids.length ? ids : DA.ids,
     mA: DA.mA + sg.mA + (x.mA || 0), mD: DA.mD + sg.mD + (x.mD || 0), defMul: sg.def * (x.def || 1) } };
 }
 function siegeHold(D, st, sg, x = {}) {
   if (sg.back || x.back) return 1;
-  const c = st.cities[sg.target], S = siegeSides(D, st, sg, x);
-  return 1 - battleOdds(D.balance, D, S.atk, { ...c, troops: c.troops - (x.lost || 0) }, S.defIds).p;
+  const c = st.cities[sg.target], S = siegeSides(D, st, sg, x), w = witOf(st, sg.fac, sg.target);
+  return 1 - battleOdds(D.balance, D, S.atk, { ...c, troops: Math.round((c.troops - (x.lost || 0)) * (1 - (w?.atkWon ? w.share : 0))) }, S.defIds).p;
 }
 const siegeFit = (st, sg) => sg.defIds.filter(id => !sg.outD.includes(id) && !injLeft(st, id));
 const siegeFighters = (D, st, sg) => siegeFit(st, sg).filter(id => duelOk(D, id));
@@ -4005,6 +4083,10 @@ function siegeAuto(D, st, sg) {
   if (!sg.duel) {
     const a = duelChamp(D, st, siegeFighters(D, st, sg)), d = duelChamp(D, st, sg.ids);
     if (a && (!d || duelPow(D, st, a) > duelPow(D, st, d) * 1.05)) siegeDuel(D, st, sg, a);
+  }
+  if (!witOf(st, sg.fac, sg.target)) {
+    const x = witChamp(D, st, siegeFit(st, sg)), y = witChamp(D, st, sg.ids);
+    if (witOk(D, x) && y && witPow(D, st, x) >= witPow(D, st, y) * WITS.edge) siegeWits(D, st, sg);
   }
   if (!sg.ke) {
     const now = siegeHold(D, st, sg), best = siegeOptions(D, st, sg).map(x => ({ k: x.k, ev: x.p * x.hold + (1 - x.p) * siegeHold(D, st, sg, x.bad) })).sort((a, b) => b.ev - a.ev)[0];
@@ -5255,16 +5337,21 @@ function resolveTask(D, st, oid) {
       if (SG?.back) { goHome(troops); msg = `${names} ngờ ${cname(D, tc.key)} có phục binh, rút quân`; other = { fac: loser, text: `${cname(D, tc.key)} thoát trận đánh của ${f.name}: ${SG.notes.join('; ')}` }; break; }
       if (B.combat.abortBelow && tc.owner && tc.troops > 0 && !t.now && !SG) { const pp = battleOdds(B, D, { troops, training, ids: ids.slice(0, B.combat.maxOfficers), power: cityBld(B, home, 'power') }, tc, defIds).p; if (pp < B.combat.abortBelow) { f.food += Math.round(B.economy.upkeepFoodPer1000 * troops / 1000 * (B.economy.attackFoodMult - 1)); goHome(troops); msg = `${names}: trinh sát báo ${cname(D, tc.key)} vừa được tăng viện, rút quân`; break; } }
       const hero = SG?.duel ? '' : heroineDuel(D, st, o.fac, t.from, tc.key, ids, defIds);   // v1.45
+      const con = autoContest(D, st, o.fac, t.from, tc.key, ids, defIds, SG, !!t.now), conT = con.map(x => `; ${x}`).join('');   // v1.78
+      if (SG) SG.notes.push(...con);
       const DA = duelAdj(st, o.fac, tc.key, ids, defIds);
       if (o.fac === st.player || loser === st.player) intelAdd(st, [...ids, ...defIds], 2);
       const SS = SG && siegeSides(D, st, SG);
       if (SS) DA.defIds = SS.defIds;
-      const res = fight(D, st, SS ? SS.atk : { troops, training, ids: DA.ids, power: cityBld(B, home, 'power'), mA: DA.mA, mD: DA.mD }, tc, DA.defIds);
+      const wA = Math.round((troops - (SG?.kill || 0)) * DA.kA), wD = Math.round(tc.troops * DA.kD);
+      tc.troops -= wD;
+      const res = fight(D, st, SS ? SS.atk : { troops: troops - wA, training, ids: DA.ids, power: cityBld(B, home, 'power'), mA: DA.mA, mD: DA.mD }, tc, DA.defIds);
       if (SG) { res.atkLost += SG.kill; res.defLost += SG.lost; }
+      res.atkLost += wA; res.defLost += wD;
       if (st.duel?.target === tc.key && st.duel.fac === o.fac) st.duel.used = true;
       st.lastBattle = { fac: o.fac, win: res.win, p: res.p, atkLost: res.atkLost, defLost: res.defLost, wallLost: res.wallLost || 0, troops, defTroops: tc.troops, target: tc.key, from: t.from, ids, defIds, loser };
       const odds = Number.isFinite(res.r) ? ` (cơ hội ${Math.round(res.p * 100)}%)` : '';
-      const tail = res.defLost || res.atkLost ? ` · ta mất ${res.atkLost.toLocaleString('vi')}, địch mất ${res.defLost.toLocaleString('vi')}` + hero : hero;
+      const tail = res.defLost || res.atkLost ? ` · ta mất ${res.atkLost.toLocaleString('vi')}, địch mất ${res.defLost.toLocaleString('vi')}` + hero + conT : hero + conT;
       if (res.win) {
         const K = B.combat.capture;
         const capNote = captureCity(D, st, tc, o.fac) || '';
@@ -5536,8 +5623,8 @@ function smartAttack(D, st, fid, c, S, scope, q, try_) {
   const B = D.balance, DL = B.delegation;
   const idle = officersIn(st, c.key, fid).filter(o => !o.task);
   if (idle.length < 2) return;
-  const by = o => stat(D, o.id, 'CMD') * 0.6 + stat(D, o.id, 'STR') * 0.4 + eager(D, o.id);
-  const army = idle.slice().sort((a, b) => by(b) - by(a)).slice(0, Math.min(B.combat.maxOfficers, idle.length - 1));
+  const army = pickTeam(D, st, idle, Math.min(B.combat.maxOfficers, idle.length - 1));   // v1.78
+  if (!army.length) return;
   const ids = army.map(o => o.id);
   let best = null;
   for (const k of D.adj[c.key]) {
@@ -5710,7 +5797,9 @@ function planFaction(D, st, fid, strategy, scope = {}) {
     let moves = B.delegation.moves ?? Infinity;   // v0.46 (Nam): no limit
     // v1.66 (Nam): the best fighters belong on the border: up to an army's worth (maxOfficers) stay in each front city
     const field = o => fieldScore(D, st, o.id), slots = B.combat.maxOfficers;
-    const stay = x => new Set(front(x) ? officersIn(st, x.key, fid).sort((a, b) => field(b) - field(a)).slice(0, slots).map(o => o.id) : []);
+    const stay = x => new Set(front(x) ? pickTeam(D, st, officersIn(st, x.key, fid), slots).map(o => o.id) : []);
+    // v1.78: every front city wants a fighter and a sage too (or one on the way)
+    const NEED = { CMD: 70, STR: 80, INT: 80 }, has = (x, k) => factionOfficers(st, fid).some(o => stat(D, o.id, k) >= NEED[k] && (o.task?.type === 'move' ? o.task.target === x.key : o.city === x.key));
     const inland = o => stat(D, o.id, 'GOV') - field(o) * 0.5;
     const wants = [
       ...cities.filter(x => officersIn(st, x.key, fid).length === 0).map(x => ({ x, by: 'GOV' })),
@@ -5720,11 +5809,12 @@ function planFaction(D, st, fid, strategy, scope = {}) {
       ...cities.filter(x => front(x) && (scope.target || S.frontier) && officersIn(st, x.key, fid).filter(o => stat(D, o.id, 'CMD') >= 70).length < 3).map(x => ({ x, by: 'CMD' })),
       // v0.76: key cities always hold three good commanders (+1 to govern), even from less crowded cities
       ...(B.delegation.gather === false ? [] : keyCities).flatMap(x => { const n = officersIn(st, x.key, fid).filter(o => stat(D, o.id, 'CMD') >= 70).length; return Array.from({ length: Math.max(0, 3 - n) }, () => ({ x, by: 'CMD', crowd: 3 })); }),
+      ...['STR', 'INT'].flatMap(k => cities.filter(x => front(x) && (scope.target || S.frontier) && !has(x, k)).map(x => ({ x, by: k }))),
     ];
     for (const w of wants) {
       if (moves <= 0) break;
       const donors = cities.filter(y => y !== w.x && idleIn(y).length >= (w.crowd || 3) && !(front(y) && shortT(y) > 0));
-      const pool = donors.flatMap(y => idleIn(y)).filter(o => w.by !== 'CMD' || stat(D, o.id, 'CMD') >= 70).sort((a, b) => w.by === 'CMD' ? field(b) - field(a) : inland(b) - inland(a));
+      const pool = donors.flatMap(y => idleIn(y)).filter(o => !NEED[w.by] || (stat(D, o.id, w.by) >= NEED[w.by] && (w.by === 'CMD' || !stay(st.cities[o.city]).has(o.id)))).sort((a, b) => w.by === 'CMD' ? field(b) - field(a) : NEED[w.by] ? stat(D, b.id, w.by) - stat(D, a.id, w.by) : inland(b) - inland(a));
       if (pool[0] && try_(pool[0].id, { type: 'move', target: w.x.key })) moves--;
     }
     if (cities.some(front) && !cities.every(front)) {
@@ -5808,11 +5898,10 @@ function planFaction(D, st, fid, strategy, scope = {}) {
     // war: the best commander leads part of the garrison against the weakest neighbour, if the odds are good
     if (!scope.cities && !S.smart && S.expand && !foodLow && c.troops >= S.attackMinTroops) {
       const idle = officersIn(st, c.key, fid).filter(o => !o.task);
-      if (idle.length >= 2) {
-        const lead = idle.reduce((a, b) => (stat(D, b.id, 'CMD') > stat(D, a.id, 'CMD') ? b : a));
-        // v0.9: up to two more idle officers join the army (by CMD + STR); a bigger share of the garrison goes if needed
-        const mates = idle.filter(o => o !== lead).sort((a, b) => stat(D, b.id, 'CMD') + stat(D, b.id, 'STR') + 2 * eager(D, b.id) - stat(D, a.id, 'CMD') - stat(D, a.id, 'STR') - 2 * eager(D, a.id))
-          .slice(0, Math.min(B.combat.maxOfficers - 1, idle.length - 2));
+      // v1.78 (Nam): a commander, a fighter and a sage go together; someone stays behind
+      const squad = idle.length >= 2 ? pickTeam(D, st, idle, Math.min(B.combat.maxOfficers, idle.length - 1)) : [];
+      if (squad.length) {
+        const lead = squad[0], mates = squad.slice(1);
         const ids = [lead.id, ...mates.map(o => o.id)];
         const shares = [S.attackShare, ...(S.maxAttackShare > S.attackShare ? [S.maxAttackShare] : [])];
         let best = null;
@@ -6042,7 +6131,7 @@ function* endTurnG(D, st, opts = {}) {
       for (const o of factionOfficers(st, fid)) {
         if (!o.task || MOVEMENT.has(o.task.type) !== phase) continue;
         const sg = o.task.type === 'attack' ? siegeOpen(D, st, o.id) : null, ask = sg && opts.ask && st.siegeAsk !== false && !siegeManaged(st, sg.target);
-        if (ask) { st.lastBattle = null; yield { sg }; } else if (sg) siegeAuto(D, st, sg);
+        if (ask) { st.lastBattle = null; sg.asked = true; yield { sg }; } else if (sg) siegeAuto(D, st, sg);
         const line = resolveTask(D, st, o.id);
         if (ask) yield { end: true, sg, battle: st.lastBattle, text: line?.other?.text || '' };
         if (fid === st.player && line) st.lastDone[o.id] = typeof line === 'string' ? line : line.text;
@@ -6596,7 +6685,7 @@ function lendMonth(D, st, say) {
     if (!me && rand(st) < LEND.aiLendP) lendAuto(D, st, f.id, null, 2);
   }
 }
-// v1.78 (Nam): a ruler, a Đô đốc or the automatic mode lends the wives by itself. keys = the cities whose officers count (null = all);
+// v1.79 (Nam): a ruler, a Đô đốc or the automatic mode lends the wives by itself. keys = the cities whose officers count (null = all);
 // the wives may live anywhere. judge(city) = who decides, for the player's report.
 function lendAuto(D, st, fid, keys, max, judge) {
   const R = st.factions[fid].ruler, all = factionOfficers(st, fid);
@@ -8854,7 +8943,7 @@ function openOff(oid) {
   if (injLeft(st, oid)) extra.push(`Bị thương: còn ${injLeft(st, oid)} tháng, chưa xuất chinh hay đấu tướng được`);
   const kinHere = o?.fac ? [...(kinMap(D).get(oid) || new Map())].filter(([id, t]) => t !== 'spouse' && st.officers[id]?.st === 'active' && st.officers[id].fac === o.fac).map(([id, t]) => D.officers[id].n + (t === 'sworn' ? ' (kết nghĩa)' : '')) : [];
   if (kinHere.length) extra.push(`Người thân cùng phe: ${kinHere.join(', ')}`);
-  const rc = o?.rec; if (rc && (rc.bw || rc.bl || rc.dw || rc.dl)) extra.push(`Chiến tích: thắng ${rc.bw || 0}, thua ${rc.bl || 0} trận; đấu tướng thắng ${rc.dw || 0}, thua ${rc.dl || 0}`);
+  const rc = o?.rec; if (rc && (rc.bw || rc.bl || rc.dw || rc.dl || rc.ww || rc.wl)) extra.push(`Chiến tích: thắng ${rc.bw || 0}, thua ${rc.bl || 0} trận; đấu tướng thắng ${rc.dw || 0}, thua ${rc.dl || 0}; đấu trí thắng ${rc.ww || 0}, thua ${rc.wl || 0}`);
   let h = `<div class="oc"><div class="oc-art">${portrait(oid, 'pt oc-pt')}${pic ? `<img src="${pic}" alt="" onerror="this.remove()">` : ''}</div><div class="oc-t">
     <b class="oc-n">${esc(d.n)}</b><small>${fac ? esc(fac.name) : o?.st === 'free' ? 'Tại dã' : o?.st === 'captive' ? 'Tù binh' : ''}${o?.loy != null && fac?.ruler !== oid ? ` · Trung thành ${Math.round(o.loy)}` : fac?.ruler === oid ? ' · Chúa công' : ''}</small>${skillTag(oid, true)}
     <div class="oc-st">${ITEM_STATN.map((l, i) => `<div><span>${l}</span><b>${seeIt ? sv(oid, i) : d.s[i]}</b></div>`).join('')}</div>
@@ -8885,14 +8974,14 @@ function openDuel(anim) {
   if (!prev) {
     if (fighters.length > 1) h += `<div class="du-pick"><span>Tướng ra đấu:</span>${fighters.map(id => `<button class="mini${id === a ? ' on' : ''}" data-a="duel-a" data-v="${id}">${esc(D.officers[id].n)}</button>`).join('')}</div>`;
     h += `<p class="du-note">${d ? `${esc(fD.name)} sẽ cử <b>${esc(D.officers[d].n)}</b>, ${duelAcceptHint(D, st, a, d)}.` : `${esc(fD.name)} không có võ tướng nào ra đấu.`} Từ chối: quân địch mất ${DUEL.refuse} sĩ khí. Nhận lời: đấu theo Võ ±10% may rủi; bên thua mất ${DUEL.lose} sĩ khí và tướng thua không ra trận. Chỉ tướng có Võ từ 50 mới ra đấu.</p>
-      <div class="actions">${g.march ? '<button class="parch-btn" data-a="duel-fight">Không đấu, công thành</button>' : '<button class="parch-btn" data-a="duel-back">Quay lại</button>'}<button class="endturn" data-a="duel-go" data-v="${a}">⚔ Thách đấu</button></div>`;
+      <div class="actions"><button class="parch-btn" data-a="${g.march ? 'march' : 'duel-back'}">Quay lại</button><button class="endturn" data-a="duel-go" data-v="${a}">⚔ Thách đấu</button></div>`;
   } else {
     const an = esc(D.officers[a].n), dn = d ? esc(D.officers[d].n) : 'Không ai';
     const txt = prev.res === 'refused' ? `${dn} không ra nhận lời. Quân ${esc(fD.name)} nao núng: sĩ khí −${DUEL.refuse} trong trận này.`
       : prev.res === 'won' ? `${an} đánh bại ${dn} (${prev.pa} – ${prev.pd})! Quân địch mất ${DUEL.lose} sĩ khí, ${dn} không thể ra trận.`
       : `${an} thua ${dn} (${prev.pa} – ${prev.pd}). Quân ta mất ${DUEL.lose} sĩ khí${g.ids.length > 1 ? `, ${an} không thể ra trận` : ''}.`;
     h += `<div class="du-res ${prev.res}"><b>${prev.res === 'won' ? 'Thắng' : prev.res === 'lost' ? 'Thua' : 'Từ chối'}</b><p>${txt}</p></div>
-<div class="actions">${g.march ? '<button class="endturn" data-a="duel-fight">⚔ Vào trận</button>' : '<button class="endturn" data-a="duel-back">Về bảng xuất chinh</button>'}</div>`;
+<div class="actions">${g.march ? '<button class="endturn" data-a="march">Tiếp tục</button>' : '<button class="endturn" data-a="duel-back">Về bảng xuất chinh</button>'}</div>`;
   }
   modal(h); $('#modal').classList.add('dum');
 }
@@ -9246,7 +9335,7 @@ function relHtml(id, act) {
   if (!G.length) return '';
   return `<div class="ro-rel">${G.map(([k, L]) => `<div><span class="k">${k}</span><p>${L.map(([x, dn]) => `<span class="rb"><button data-a="${act}" data-v="${x}">${esc(D.officers[x].n)}</button>${dn ? '<i>(diễn nghĩa)</i>' : ''}</span>`).join(' ')}</p></div>`).join('')}</div>`;
 }
-// v1.78 (Nam): the strength an officer has from a stay of the ruler's wife
+// v1.79 (Nam): the strength an officer has from a stay of the ruler's wife
 const stayShort = id => { const l = stayLeft(A.st, id), b = A.st?.officers?.[id]?.bf; return l ? `${STATN_VI[b.i]} +${b.v}, còn ${l} tháng` : ''; };
 function traitHtml(id) {
   const d = A.D.officers[id];
@@ -10683,7 +10772,7 @@ function openAttack(from, target) {
   const SK = { CMD: 'Thống', STR: 'Võ', INT: 'Trí' }, sk = g.sort || 'CMD';
   const list = idle.filter(o => gxOk(o.id) || g.ids.includes(o.id)).sort((a, b) => (sk === 'AZ' ? 0 : stat(D, b.id, sk) - stat(D, a.id, sk)) || abcCmp(a.id, b.id));
   h += `<div class="sec">2. Tướng xuất chinh <small>(${g.ids.length}/${B.combat.maxOfficers} · ${idle.length} tướng rảnh)</small></div>`;
-  h += `<div class="atkpicked">${g.ids.map((id, i) => `<button class="dgchip" data-a="atk-unoff" data-v="${id}">${i ? '' : '★ '}${esc(D.officers[id].n)} ✕</button>`).join('') || '<span class="muted small">Chưa chọn tướng</span>'}</div>`;
+  h += `<div class="atkpicked">${g.ids.map((id, i) => `<button class="dgchip" data-a="atk-unoff" data-v="${id}">${i ? '' : '★ '}${esc(D.officers[id].n)} ✕</button>`).join('') || '<span class="muted small">Chưa chọn tướng</span>'}<button class="mini atkteam" data-a="atk-team">Ghép đội giỏi</button></div>`;
   h += `<div class="atktools"><input id="atkq" type="search" placeholder="Tìm tên tướng…" value="${esc(g.q || '')}" autocomplete="off">${Object.entries(SK).map(([k, l]) => `<button class="mini${sk === k ? ' on' : ''}" data-a="atk-sort" data-v="${k}">${l} ▾</button>`).join('')}<button class="mini${sk === 'AZ' ? ' on' : ''}" data-a="atk-sort" data-v="AZ">ABC</button>${gxChips('atk')}</div>`;
   h += `<div class="atkhead"><span></span><span></span><span></span><i>Thống</i><i>Võ</i><i>Trí</i></div><div class="atklist">`;
   for (const o of list) {
@@ -10751,7 +10840,7 @@ function forecastHtml2(g) {
   const defIds0 = c.owner ? officersIn(st, g.target, c.owner).map(x => x.id) : [];
   const DA = duelAdj(st, st.player, g.target, g.ids, defIds0), defIds = DA.defIds;
   const AR = atkArmy(g);
-  const F = battleForecast(B, D, { troops: AR.troops, training: AR.training, ids: [...DA.ids, ...AR.joins.map(j => j.id)], power: cityBld(B, here, 'power'), mA: DA.mA, mD: DA.mD }, c, defIds);
+  const F = battleForecast(B, D, { troops: AR.troops - Math.round(AR.troops * DA.kA), training: AR.training, ids: [...DA.ids, ...AR.joins.map(j => j.id)], power: cityBld(B, here, 'power'), mA: DA.mA, mD: DA.mD }, DA.kD ? { ...c, troops: c.troops - Math.round(c.troops * DA.kD) } : c, defIds);
   g.mA = DA.mA; g.mD = DA.mD;
   A.lastF = F; A.afOpen = !!window.__afOpen;
   const la = leaderOf(D, AR.ids), ld = defIds.length ? leaderOf(D, defIds) : null;
@@ -10985,6 +11074,64 @@ function apTick() {
   A.ap.t = setTimeout(apTick, 1600);
 }
 
+// ---------- v1.78 (Nam): đấu trí: the window of the battle of wits, before our attack and when a city of ours is attacked ----------
+const witSides = () => {   // [ours, theirs, target, contest already held]
+  const { D, st } = A, sg = A.sg, g = A.atk;
+  if (sg) { const w = witOf(st, sg.fac, sg.target), en = sg.ids.filter(id => !sg.outA.includes(id)); return [w ? w.d : witChamp(D, st, siegeFit(st, sg)), w ? w.a : witChamp(D, st, en.length ? en : sg.ids), sg.target, w, sg.fac]; }
+  const c = st.cities[g.target], w = witOf(st, st.player, g.target);
+  return [w ? w.a : witChamp(D, st, atkArmy(g).ids), w ? w.d : witChamp(D, st, officersIn(st, g.target, c.owner).map(x => x.id)), g.target, w, c.owner];
+};
+const witWon = w => (w.w === (w.fac === A.st.player ? w.a : w.d));
+const pcCls = p => (p >= 0.6 ? 'hi' : p >= 0.4 ? 'mid' : 'lo');
+function witDone(w) {
+  const { D } = A, ok = witWon(w);
+  return `<div class="sg-done ${ok ? 'ok' : 'bad'}"><b>Đấu trí: ${ok ? 'thắng' : 'thua'}</b><span>${esc(D.officers[w.w].n)} cao tay hơn ${esc(D.officers[w.l].n)}. ${ok ? 'Quân địch' : 'Quân ta'} mất ${Math.round(w.share * 100)}%, sĩ khí −${w.mor}.</span></div>`;
+}
+function witRow(x, y) {
+  const { D, st } = A, p = witP(D, st, x, y);
+  return `<button class="sg-o" data-a="wit-open">${portrait(x, 'pt')}<span><b>Đấu trí</b><small>${esc(D.officers[x].n)} (Trí ${stat(D, x, 'INT')}) đấu ${esc(D.officers[y].n)} (Trí ${stat(D, y, 'INT')})</small></span><em class="${pcCls(p)}">${Math.round(p * 100)}%<small>thắng</small></em></button>`;
+}
+function openWits(anim) {
+  const { D, st } = A, [x, y, target, w, foe] = witSides();
+  if (!x || !y) return;
+  const card = (id, side, f) => { const u = artUrl(id, 'p'); return `<div class="du-c ${side}"><div class="du-f ${side}">${portrait(id, 'pt du-pt')}${u ? `<img src="${u}" alt="" onerror="this.remove()">` : ''}</div><div class="du-n"><b>${esc(D.officers[id].n)}</b><small><i class="fdot" style="background:${f.color}"></i>${esc(f.name)}</small><span>Trí ${sv(id, 2)}</span></div></div>`; };
+  let h = `<div class="ribbon"><b>Đấu trí</b><span>${esc(D.cities[target].name.vi)}</span></div><div class="duel wit${anim ? ' anim' : ''}${w ? (witWon(w) ? ' r-won' : ' r-lost') : ''}">${card(x, 'l', st.factions[st.player])}<div class="du-vs">VS</div>${card(y, 'r', st.factions[foe])}</div>`;
+  if (!w) h += `<p class="du-note">Cơ hội thắng ≈ <b>${Math.round(witP(D, st, x, y) * 100)}%</b>. Hai bên bày mưu, so Trí ±${Math.round(WITS.luck * 100)}% may rủi. Bên thua mất ${Math.round(WITS.base * 100)}–${Math.round(WITS.max * 100)}% quân (chênh càng nhiều mất càng nhiều) và ${WITS.mor} sĩ khí.</p>
+    <div class="actions"><button class="parch-btn" data-a="wit-back">Quay lại</button><button class="endturn" data-a="wit-go">Bày mưu</button></div>`;
+  else { const ok = witWon(w), [p, q] = w.fac === st.player ? [w.pa, w.pd] : [w.pd, w.pa]; h += `<div class="du-res ${ok ? 'won' : 'lost'}"><b>${ok ? 'Thắng' : 'Thua'}</b><p>${esc(D.officers[x].n)} ${ok ? 'phá được mưu của' : 'trúng kế của'} ${esc(D.officers[y].n)} (${p} – ${q}). ${ok ? 'Quân địch' : 'Quân ta'} mất ${Math.round(w.share * 100)}%, sĩ khí −${w.mor}${w.note ? `, ${esc(w.note)}` : ''}.</p></div>
+    <div class="actions"><button class="endturn" data-a="wit-back">Tiếp tục</button></div>`; }
+  modal(h); $('#modal').classList.add('dum');
+}
+// our army is before the city: duel, battle of wits, or straight to the assault
+function marchCan() {
+  const { D, st } = A, g = A.atk, tc = g?.target && st.cities[g.target];
+  if (!tc?.owner || !g.ids.length || !(tc.troops > 0)) return null;
+  const def = officersIn(st, g.target, tc.owner).map(x => x.id);
+  if (!def.length) return null;
+  const x = witChamp(D, st, atkArmy(g).ids);
+  return { def, duel: !duelOf(st, st.player, g.target) && g.ids.some(id => duelOk(D, id)), wit: !witOf(st, st.player, g.target) && witOk(D, x) };
+}
+function openMarch() {
+  const { D, st } = A, g = A.atk, m = marchCan();
+  if (!m) { doAttackNow(); return; }
+  g.march = 1;
+  intelAdd(st, m.def, 2);
+  forecastHtml2(g);
+  const AR = atkArmy(g), c = st.cities[g.target], DA = duelAdj(st, st.player, g.target, g.ids, m.def), fA = st.factions[st.player], fD = st.factions[c.owner], pc = Math.round(A.lastF.p * 100);
+  const top = ids => ids.slice().sort((a, b) => stat(D, b, 'CMD') - stat(D, a, 'CMD'));
+  let h = `<div class="ribbon"><b>⚔ Quân đã đến</b><span>${esc(D.cities[g.target].name.vi)}</span></div>
+    <div class="sg-t">${siegeSide(top(AR.ids), fA.name, fA.color, AR.troops - Math.round(AR.troops * DA.kA), AR.troops)}<i class="sg-vs">VS</i>${siegeSide(top(m.def), fD.name, fD.color, c.troops - Math.round(c.troops * DA.kD), c.troops)}</div>
+    <div class="sg-h ${pcCls(pc / 100)}"><span>Khả năng chiếm thành</span><i><u style="width:${pc}%"></u></i><b>≈ ${pc}%</b></div>`;
+  const du = duelOf(st, st.player, g.target), w = witOf(st, st.player, g.target);
+  if (du) h += `<div class="sg-done ${du.res === 'lost' ? 'bad' : 'ok'}"><b>Đấu tướng: ${du.res === 'won' ? 'thắng' : du.res === 'lost' ? 'thua' : 'địch từ chối'}</b><span>${du.res === 'lost' ? `Sĩ khí ta −${DUEL.lose}.` : `Sĩ khí địch −${du.res === 'won' ? DUEL.lose : DUEL.refuse}.`}</span></div>`;
+  else if (m.duel) { const a = duelChamp(D, st, g.ids.filter(id => duelOk(D, id))), d = duelChamp(D, st, m.def); h += `<button class="sg-o" data-a="duel-open">${portrait(a, 'pt')}<span><b>Đấu tướng</b><small>${esc(D.officers[a].n)} (Võ ${stat(D, a, 'STR')}) ${d ? `thách ${esc(D.officers[d].n)} (Võ ${stat(D, d, 'STR')}), ${duelAcceptHint(D, st, a, d)}` : 'khiêu chiến, địch không có võ tướng'}</small></span><em>›</em></button>`; }
+  const x = witChamp(D, st, AR.ids), y = witChamp(D, st, m.def);
+  if (w) h += witDone(w);
+  else if (m.wit) h += witRow(x, y);
+  if (!w && witOk(D, y) && witPow(D, st, y) >= witPow(D, st, x) * WITS.edge) h += `<p class="sg-w">${esc(D.officers[y].n)} (Trí ${stat(D, y, 'INT')}) mưu trí hơn ta, có thể tự bày mưu khi ta công thành.</p>`;
+  h += `<div class="actions"><button class="parch-btn" data-a="duel-back">Quay lại</button><button class="endturn" data-a="duel-fight">⚔ Công thành</button></div>`;
+  modal(h); $('#modal').classList.add('sgm');
+}
 // ---------- v1.75 (Nam): the enemy is at the gates: choose a duel and a stratagem before the battle ----------
 const KE_TXT = {
   fire: x => `địch mất ≈ ${fmt(x.win.kill)} quân, sĩ khí −8`,
@@ -10997,23 +11144,26 @@ const siegeSide = (ids, name, color, troops, was) => `<div class="sg-s"><div cla
 function openSiege() {
   const { D, st } = A, sg = A.sg;
   if (!sg) return;
-  const c = st.cities[sg.target], fA = st.factions[sg.fac], fD = st.factions[st.player], hold = Math.round(siegeHold(D, st, sg) * 100);
+  const [mA, mD] = siegeMen(D, st, sg), fA = st.factions[sg.fac], fD = st.factions[st.player], hold = Math.round(siegeHold(D, st, sg) * 100);
   const top = ids => ids.slice().sort((a, b) => stat(D, b, 'CMD') - stat(D, a, 'CMD'));
   let h = `<div class="ribbon"><b>⚔ Địch công thành</b><span>${esc(D.cities[sg.target].name.vi)}</span></div>
-    <div class="sg-t">${siegeSide(top(sg.ids), fA.name, fA.color, sg.troops - sg.kill, sg.troops)}<i class="sg-vs">VS</i>${siegeSide(top(sg.defIds), fD.name, fD.color, c.troops, sg.def0)}</div>
+    <div class="sg-t">${siegeSide(top(sg.ids), fA.name, fA.color, mA, sg.troops)}<i class="sg-vs">VS</i>${siegeSide(top(sg.defIds), fD.name, fD.color, mD, sg.def0)}</div>
     <div class="sg-h ${hold >= 60 ? 'hi' : hold >= 40 ? 'mid' : 'lo'}"><span>Khả năng giữ thành</span><i><u style="width:${hold}%"></u></i><b>≈ ${hold}%</b></div>`;
   // duel
   const F = siegeFighters(D, st, sg), a = duelChamp(D, st, F), d = duelChamp(D, st, sg.ids);
   if (sg.duel) h += `<div class="sg-done ${sg.duel.res === 'lost' ? 'bad' : 'ok'}"><b>Đấu tướng</b><span>${esc(sg.notes.find(x => /khiêu chiến|đấu tướng/.test(x)) || '')}. ${sg.duel.res === 'lost' ? `Sĩ khí ta −${DUEL.lose}` : `Sĩ khí địch −${sg.duel.res === 'won' ? DUEL.lose : DUEL.refuse}`}.</span></div>`;
   else if (a && !sg.back) h += `<button class="sg-o" data-a="sg-duel">${portrait(a, 'pt')}<span><b>Đấu tướng</b><small>${esc(D.officers[a].n)} (Võ ${stat(D, a, 'STR')}) ${d ? `thách ${esc(D.officers[d].n)} (Võ ${stat(D, d, 'STR')}), ${duelAcceptHint(D, st, a, d)}` : 'khiêu chiến, địch không có võ tướng'}</small></span><em>›</em></button>`;
+  // battle of wits (v1.78)
+  const W = witOf(st, sg.fac, sg.target), wx = witChamp(D, st, siegeFit(st, sg)), canW = !W && !sg.back && witOk(D, wx);
+  if (W) h += witDone(W); else if (canW) { const en = sg.ids.filter(id => !sg.outA.includes(id)); h += witRow(wx, witChamp(D, st, en.length ? en : sg.ids)); }
   // stratagem
   const L = siegeOptions(D, st, sg), sage = siegeSage(D, sg), si = sage ? stat(D, sage, 'INT') : 0;
   if (sg.ke) h += `<div class="sg-done ${sg.ke.ok ? 'ok' : 'bad'}"><b>${SIEGE[sg.ke.k].n}: ${sg.ke.ok ? 'thành công' : 'thất bại'}</b><span>${esc(sg.ke.text)}.</span></div>`;
   else if (L.length) {
-    h += `<div class="sec">Kế sách <small>chọn một · % thành công</small></div>${si >= 70 ? `<p class="sg-w">Địch có ${esc(D.officers[sage].n)} (Trí ${si}), mưu kế khó thành hơn.</p>` : ''}`;
+    h += `<div class="sec">Kế sách <small>${si >= 70 ? `địch có ${esc(D.officers[sage].n)} (Trí ${si}), khó hơn` : 'chọn một · % thành công'}</small></div>`;
     h += L.map(x => `<button class="sg-o" data-a="sg-ke" data-v="${x.k}">${portrait(x.id, 'pt')}<span><b>${SIEGE[x.k].n}</b><small>${esc(D.officers[x.id].n)} (${{ INT: 'Trí', STR: 'Võ', CMD: 'Thống' }[SIEGE[x.k].stat]} ${stat(D, x.id, SIEGE[x.k].stat)}) · ${KE_TXT[x.k](x)}</small></span><em class="${x.p >= 0.6 ? 'hi' : x.p >= 0.4 ? 'mid' : 'lo'}">${Math.round(x.p * 100)}%<small>giữ ${Math.round(x.hold * 100)}%</small></em></button>`).join('');
   } else if (!sg.back) h += '<p class="sg-w">Trong thành không có tướng đủ tài để bày kế (Trí từ 65, Thống từ 70 hoặc Võ từ 75).</p>';
-  const more = !sg.back && ((!sg.duel && a) || L.length);
+  const more = !sg.back && ((!sg.duel && a) || canW || L.length);
   h += `<div class="actions">${more ? '<button class="parch-btn" data-a="sg-auto">Tướng tự liệu</button>' : ''}<button class="endturn" data-a="sg-go">${sg.back ? 'Tiếp tục' : '⚔ Nghênh chiến'}</button></div>`;
   modal(h); $('#modal').classList.add('sgm');
 }
@@ -11607,9 +11757,12 @@ function onClick(e) {
     case 'atk-unoff': A.atk.ids = A.atk.ids.filter(x => x !== v); openAttack(A.atk.from); break;
     case 'atk-map': A.atkPick = true; closeModal(); if (!WIDE()) A.sheet = null; draw(); if (PHONE() && A.atk) A.map.centerOn(D, A.atk.from, 0.5, 0.42); break;
     case 'atk-pick-cancel': A.atkPick = false; draw(); if (A.atk) openAttack(A.atk.from); break;
-    case 'atk-now': { const g = A.atk, tc = g?.target && st.cities[g.target];
-      const dd = st.duel && st.duel.turn === st.turn && st.duel.target === g?.target && st.duel.fac === st.player;
-      if (g && tc?.owner && !dd && g.ids.some(id => duelOk(D, id)) && officersIn(st, g.target, tc.owner).length) { g.march = 1; openDuel(); } else doAttackNow(); break; }
+    case 'atk-now': { const m = marchCan(); if (m && (m.duel || m.wit)) openMarch(); else doAttackNow(); break; }
+    case 'march': openMarch(); break;
+    case 'wit-open': openWits(); break;
+    case 'wit-back': A.sg ? openSiege() : openMarch(); break;
+    case 'wit-go': if (A.sg) { if (siegeWits(D, st, A.sg)) openWits(true); } else if (A.atk) { const [x, y, k, w] = witSides(); if (!w && doWits(D, st, st.player, k, x, y, 'a')) { saveGame(st, 'auto'); openWits(true); } } break;
+    case 'atk-team': if (A.atk) { const g = A.atk; g.ids = pickTeam(D, st, officersIn(st, g.from, st.player).filter(o => !o.task), D.balance.combat.maxOfficers).map(o => o.id); openAttack(g.from); } break;
     case 'sg-duel': openSiegeDuel(); break;
     case 'sg-a': A.sgA = v; openSiegeDuel(); break;
     case 'sg-dgo': if (A.sg && siegeDuel(D, st, A.sg, v)) openSiegeDuel(true); break;
@@ -11813,7 +11966,7 @@ function closeModal() { ntfHide(); $('#modal').hidden = true; $('#modal').innerH
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.classList.toggle('pg', PHONE() && !$('#sheet').hidden); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '1.78';
+const GAME_VER = '1.79';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

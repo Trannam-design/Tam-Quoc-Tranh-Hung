@@ -3,7 +3,7 @@
 """Nam 2026-12-26: lending a wife no longer takes her turn (work, harem bonus and gift go on); under a Đô đốc / Tự động the
 loans are made by themselves: wavering officers first (within 15 points of loyalty the abler one), then every free wife
 goes to an able officer whose strength is her own; the officer is stronger for 3 months.
-usage: patch178.py <index.html in> <out> <version, e.g. 1.78>"""
+usage: patch179.py <index.html in> <out> <version, e.g. 1.79>"""
 import re
 import sys
 
@@ -29,7 +29,7 @@ rep("function wedInit(D, st) {\n  womenFill(D, st);\n", "function wedInit(D, st)
 
 # ---- 2. the officer is stronger for LEND.bfT months: o.bf = { i: stat, v: points, t: turn it ends }
 rep("(CUR_ST?.officers?.[oid]?.g?.[STAT[name]] || 0) + (CUR_ST?.mar", "(CUR_ST?.officers?.[oid]?.g?.[STAT[name]] || 0) + stayPlus(CUR_ST, oid, STAT[name]) + (CUR_ST?.mar")
-rep("const stat = (D, oid, name) =>", """// v1.78 (Nam): an officer who was lent a wife of the ruler has a better stat for a few months
+rep("const stat = (D, oid, name) =>", """// v1.79 (Nam): an officer who was lent a wife of the ruler has a better stat for a few months
 const stayPlus = (st, oid, i) => { const b = st?.officers?.[oid]?.bf; return b && b.i === i && st.turn < b.t ? b.v : 0; };
 const stat = (D, oid, name) =>""")
 rep("grudge: 15, need: 24, long: 18 };", "grudge: 15, need: 24, long: 18, near: 15, able: 75, bfT: 3, bfV: 3, bfSame: 2, bfTop: 1, bfTopAt: 85 };")
@@ -47,7 +47,7 @@ rep("+${r.loy}` : ''}` + (r.pts ?", "+${r.loy}` : ''}, ${STATN_VI[r.bf.i]} +${r.
 # ---- 3. who goes where, all by itself
 a = s.index("// a ruler, a Đô đốc or the automatic mode keeps wavering officers")
 b = s.index("// ---- v1.59 (Nam): a governor below 50 loyalty")
-s = s[:a] + """// v1.78 (Nam): a ruler, a Đô đốc or the automatic mode lends the wives by itself. keys = the cities whose officers count (null = all);
+s = s[:a] + """// v1.79 (Nam): a ruler, a Đô đốc or the automatic mode lends the wives by itself. keys = the cities whose officers count (null = all);
 // the wives may live anywhere. judge(city) = who decides, for the player's report.
 function lendAuto(D, st, fid, keys, max, judge) {
   const R = st.factions[fid].ruler, all = factionOfficers(st, fid);
@@ -97,7 +97,7 @@ rep("  const gold0 = f.gold;\n  const taken = new Set();\n", """  // one round f
 
 # ---- 4. on screen
 rep("(A.st?.officers?.[oid]?.g?.[i] || 0), v = A.D.officers[oid].s[i] + b;", "(A.st?.officers?.[oid]?.g?.[i] || 0) + stayPlus(A.st, oid, i), v = A.D.officers[oid].s[i] + b;")
-rep("function traitHtml(id) {", """// v1.78 (Nam): the strength an officer has from a stay of the ruler's wife
+rep("function traitHtml(id) {", """// v1.79 (Nam): the strength an officer has from a stay of the ruler's wife
 const stayShort = id => { const l = stayLeft(A.st, id), b = A.st?.officers?.[id]?.bf; return l ? `${STATN_VI[b.i]} +${b.v}, còn ${l} tháng` : ''; };
 function traitHtml(id) {""")
 rep("'Thích nhiều người đẹp khác nhau, chóng chán'}</p>`; }", "'Thích nhiều người đẹp khác nhau, chóng chán'}</p>${stayShort(id) ? `<p class=\"ro-tr\"><b>❀ Hồng nhan tương trợ</b> ${stayShort(id)}</p>` : ''}`; }")
