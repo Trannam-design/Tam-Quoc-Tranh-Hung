@@ -3748,7 +3748,7 @@ const skillOf = (B, D, oid) => skillsOf(B, D, oid)[0] || null;   // the main ski
 const hasSk = (D, oid, k) => skKeys(D, oid).some(x => x === k || D.balance.skills[x]?.as === k);
 // percent (or points) of one effect: summed over an officer's skills / the best officer of a group
 const skFx = (D, oid, key) => oid ? skillsOf(D.balance, D, oid).reduce((a, x) => a + (x.fx?.[key] || 0), 0) + (itemFx(CUR_ST, oid)[key] || 0) : 0;   // v1.81: worn items too
-const skTop = (D, ids, key) => (ids?.length ? ids.reduce((a, id) => Math.max(a, skFx(D, id, key)), 0) + facFx(CUR_ST, CUR_ST?.officers?.[ids[0]]?.fac, key) : 0);
+const skTop = (D, ids, key) => (ids?.length ? Math.min(key === 'sup' ? 90 : 1e9, ids.reduce((a, id) => Math.max(a, skFx(D, id, key)), 0) + facFx(CUR_ST, CUR_ST?.officers?.[ids[0]]?.fac, key)) : 0);
 function skillMult(B, D, oid, type) {
   let m = 1;
   for (const x of skillsOf(B, D, oid)) if (x.active) m += (x.eff[type] ?? 1) * (DEV_TASKS.has(type) ? (x.eff.dev ?? 1) : 1) - 1;
@@ -5474,7 +5474,7 @@ function resolveTask(D, st, oid) {
       st.siege = null;
       if (tc.owner === o.fac) { goHome(troops); msg = `${names}: ${cname(D, tc.key)} đã về tay ta, rút quân`; break; }
       // attacking troops eat attackFoodMult × normal food this month (CF-22); normal upkeep is paid later
-      f.food -= Math.round(B.economy.upkeepFoodPer1000 * troops / 1000 * (B.economy.attackFoodMult - 1) * (1 - Math.min(90, skTop(D, ids, 'sup')) / 100));
+      f.food -= Math.round(B.economy.upkeepFoodPer1000 * troops / 1000 * (B.economy.attackFoodMult - 1) * (1 - skTop(D, ids, 'sup') / 100));
       const loser = tc.owner;
       if (loser) rel(st, o.fac, loser).hit = st.turn;   // v1.66
       // cb1: troops about to march out of the attacked city this month stay and defend it
@@ -5483,7 +5483,7 @@ function resolveTask(D, st, oid) {
       hostile(B, st, o.fac, loser);
       f.lastAtk = st.turn;
       if (SG?.back) { goHome(troops); msg = `${names} ngờ ${cname(D, tc.key)} có phục binh, rút quân`; other = { fac: loser, text: `${cname(D, tc.key)} thoát trận đánh của ${f.name}: ${SG.notes.join('; ')}` }; break; }
-      if (B.combat.abortBelow && tc.owner && tc.troops > 0 && !t.now && !SG) { const pp = battleOdds(B, D, { troops, training, ids: ids.slice(0, B.combat.maxOfficers), power: cityBld(B, home, 'power') }, tc, defIds).p; if (pp < B.combat.abortBelow) { f.food += Math.round(B.economy.upkeepFoodPer1000 * troops / 1000 * (B.economy.attackFoodMult - 1) * (1 - Math.min(90, skTop(D, ids, 'sup')) / 100)); goHome(troops); msg = `${names}: trinh sát báo ${cname(D, tc.key)} vừa được tăng viện, rút quân`; break; } }
+      if (B.combat.abortBelow && tc.owner && tc.troops > 0 && !t.now && !SG) { const pp = battleOdds(B, D, { troops, training, ids: ids.slice(0, B.combat.maxOfficers), power: cityBld(B, home, 'power') }, tc, defIds).p; if (pp < B.combat.abortBelow) { f.food += Math.round(B.economy.upkeepFoodPer1000 * troops / 1000 * (B.economy.attackFoodMult - 1) * (1 - skTop(D, ids, 'sup') / 100)); goHome(troops); msg = `${names}: trinh sát báo ${cname(D, tc.key)} vừa được tăng viện, rút quân`; break; } }
       const hero = SG?.duel ? '' : heroineDuel(D, st, o.fac, t.from, tc.key, ids, defIds);   // v1.45
       const con = autoContest(D, st, o.fac, t.from, tc.key, ids, defIds, SG, !!t.now), conT = con.map(x => `; ${x}`).join('');   // v1.78
       if (SG) SG.notes.push(...con);

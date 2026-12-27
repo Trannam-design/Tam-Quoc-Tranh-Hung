@@ -147,10 +147,10 @@ rep("  const o = st.officers[oid], x = ITEM_BY[k], old = itemSlot(st, oid, x.c);
     "  const o = st.officers[oid], x = ITEM_BY[k];\n  if (x.c === 'k') { st.items[k] = o.fac ? 'K:' + o.fac : null; if (st.itemsF) delete st.itemsF[k]; st.itemsV = (st.itemsV || 0) + 1; return null; }\n  const old = itemSlot(st, oid, x.c);\n")
 rep("if (f.loy && o?.st === 'active' && o.loy != null) o.loy = Math.min(100, o.loy + f.loy);", "if (f.loyM && o?.st === 'active' && o.loy != null) o.loy = Math.min(100, o.loy + f.loyM);")
 # skills and gear add up; the vault adds to the best officer of an army
-rep("const skFx = (D, oid, key) => oid ? skillsOf(D.balance, D, oid).reduce((a, x) => a + (x.fx?.[key] || 0), 0) : 0;",
-    "const skFx = (D, oid, key) => oid ? skillsOf(D.balance, D, oid).reduce((a, x) => a + (x.fx?.[key] || 0), 0) + (itemFx(CUR_ST, oid)[key] || 0) : 0;   // v1.81: worn items too")
+i = s.index('const skFx = (D, oid, key) => oid ? '); j = s.index(' : 0;', s.index('a + (x.fx?.[key] || 0), 0)', i))
+s = s[:j] + " + (itemFx(CUR_ST, oid)[key] || 0) : 0;   // v1.81: worn items too" + s[j + len(' : 0;'):]
 rep("const skTop = (D, ids, key) => (ids || []).reduce((a, id) => Math.max(a, skFx(D, id, key)), 0);",
-    "const skTop = (D, ids, key) => (ids?.length ? ids.reduce((a, id) => Math.max(a, skFx(D, id, key)), 0) + facFx(CUR_ST, CUR_ST?.officers?.[ids[0]]?.fac, key) : 0);")
+    "const skTop = (D, ids, key) => (ids?.length ? Math.min(key === 'sup' ? 90 : 1e9, ids.reduce((a, id) => Math.max(a, skFx(D, id, key)), 0) + facFx(CUR_ST, CUR_ST?.officers?.[ids[0]]?.fac, key)) : 0);")
 rep("(1 + skFx(D, oid, 'grow') / 100)", "(1 + (skFx(D, oid, 'grow') + facFx(st, x.fac, 'grow')) / 100)")
 rep("  x.inj = st.turn + a + Math.floor(rand(st) * (b - a + 1));", "  const len = a + Math.floor(rand(st) * (b - a + 1));\n  x.inj = st.turn + (facFx(st, x.fac, 'heal') ? Math.min(1, len) : len);")
 rep("(1 + (itemFx(st, oid).duel + skFx(D, oid, 'duel')) / 100)", "(1 + skFx(D, oid, 'duel') / 100)")
@@ -160,7 +160,6 @@ rep("const wm = wound(st, l, 0.4, [1, 3]);", "const wm = wound(st, l, 0.4 + skFx
 rep("(1 - (CUR_ST?.items ? itemFx(CUR_ST, x.id).esc : 0))", "(1 - Math.min(80, skFx(D, x.id, 'esc') + facFx(CUR_ST, x.fac, 'esc')) / 100)")
 rep(" * ma * bondMul(D, atk.ids) * valorMul(D, atk.ids);", " * ma * bondMul(D, atk.ids) * valorMul(D, atk.ids) * (1 + skTop(D, atk.ids, 'atkp') / 100);")
 rep(" * (atk.defMul || 1) * md * valorMul(D, defIds);", " * (atk.defMul || 1) * md * valorMul(D, defIds) * (1 + skTop(D, defIds, 'hold') / 100);")
-rep("(1 - skTop(D, ids, 'sup') / 100)", "(1 - Math.min(90, skTop(D, ids, 'sup')) / 100)", 2)
 # quốc sách effects of the vault
 rep("S = st?.items ? itemSetsOf(st, fid) : [], H = harem", "V = vaultFx(st, fid), H = harem")
 rep("  if (!S.length && !H.key && !G.key) return E;\n  const key = S.join(',') + '|'", "  if (!V && !H.key && !G.key) return E;\n  const key = (V?.key || '') + '|'")
