@@ -1,0 +1,108 @@
+# Woman: main effect, second effect. Values are computed in patch_nutuong.py from one budget, so that no gift is a poor one.
+Bào Tam Nương: solo recruit
+Công Tôn Nguyệt: lead train
+Quan Ngân Bình: lead dmor
+Lữ Linh Thư: solo duel
+Mã Vân Lộc: catch lead
+Tôn Thượng Hương: guard lead
+Hoa Man: borderT lead
+Chúc Dung: lead awe
+Triệu Nga: solo stab
+Vương Dị: def ke_hold
+Lữ Oánh: ke_raid solo
+Tôn Anh: save lead
+Tôn Nghi: lead persuade
+Trương Anh: talent solo
+Đổng Uyển: train atk
+Lữ Uyển: siege solo
+Tào Anh: witHit lead
+Tôn Chi: recruit mor
+Tôn Tuyết: dmor def
+Viên Anh: duel lead
+Vương Đào: train solo
+Vương Duyệt: def wall
+Trương Tinh Linh: awe solo
+Hà Thục: wit lead
+Dương Uyển: train borderT
+Trương Lan: ke_hold tre
+Tân Hiến Anh: see def
+Hoàng Nguyệt Anh: sup siege
+Quách Nữ Vương: ke bribe
+Trương Xuân Hoa: firm see
+Tôn Nhu: wall rp
+Gia Cát Quả: ke rp
+Gia Cát Mộng Tuyết: wit rp
+Hạ Hầu Huy: wit loy
+Trương Dao: stab witGuard
+Nguyễn Thị: witGuard guard
+Trương Uyển: harvest ke_fire
+Vương Nguyên Cơ: firm talent
+Tôn Lỗ Ban: bribe wit
+Điêu Thiền: bribe persuade
+Trâu Thị: ke_bluff bribe
+Nghiêm Thị: ke_empty dmor
+Lưu Phu Nhân: persuade borderT
+Lý Xuân Hương: see talent
+Thanh Hà Công Chúa: see stab
+Triệu Phu Nhân: siege ke_bluff
+Ngô Quốc Thái: loy def
+Đổng Quý Nhân: talent loy
+Phục Thọ: talent rp
+Tuân Thái: talent newLoy
+Hoàn Phu Nhân: grow popg
+Thái Uyển: grow newLoy
+Trương Xương Bồ: rp train
+Dương Huy Du: grow stab
+Từ Phu Nhân: newLoy stab
+Thái Diễm: rp diplo
+Tiểu Kiều: mor rp
+Đại Kiều: loy dmor
+Đường Cơ: mor loy
+Bộ Luyện Sư: loy popg
+Biện Phu Nhân: goldAll stab
+Thái Phu Nhân: persuade market
+Tào Hoa: stab farm
+Tào Tiết: awe loy
+Tào Hiến: diplo commerce
+Đinh Phu Nhân: commerce farm
+Đổng Bạch: goldAll recruit
+Đỗ Thị: persuade popg
+Phàn Thị: newLoy market
+Cam Phu Nhân: stab harvest
+Hà Hậu: goldCapital diplo
+Mi Phu Nhân: recruit market
+Tôn Lỗ Dục: stab loy
+Tôn Thị: diplo harvest
+Ngô Hiện: tre goldAll
+Tập Thị: farm popg
+Hạ Hầu Thị: diplo guard
+Viên Phu Nhân: loy harvest
+Trương Kỳ Anh: popg harvest
+Triệu Viện Khương: guard loy
+Chân Đạo: market commerce
+Chân Khương: farm market
+Chân Mật: persuade stab
+Chân Vinh: popg stab
+Chân Thoát: market stab
+Phùng Phương Nữ: goldCapital persuade
+Thành Ngọc: diplo persuade
+Hà Uyển: goldCapital talent
+Quách Hòe: firm newLoy
+Quách Thược Dược: popg market
+Quách Dục: reward goldCapital
+Hồ Thị: sell goldAll
+Kim Hương Công Chúa: guard persuade
+Lưu Mạn: talent diplo
+Lục Úc Sinh: loy newLoy
+Phan Thục: commerce persuade
+Vương Lỗ Liên: goldAll harvest
+Hạ Hầu Lệnh Nữ: firm loy
+Từ Lang: market mor
+Vân Anh: harvest farm
+Địch Tố: newLoy persuade
+Trương Tinh Nguyệt: gov stab
+Trương Ngọc Lan: popg recruit
+Triệu Ái Nhi: reward loy
+Chung Diễm: talent reward
+Gia Cát Nhược Tuyết: gov infra
+Tả Phân: rp commerce
