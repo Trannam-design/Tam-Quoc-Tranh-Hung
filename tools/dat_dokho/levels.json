@@ -1,0 +1,37 @@
+{
+ "easy": {
+  "ke": 0.1,
+  "troopShare": 0.32,
+  "recruitMult": 0.6
+ },
+ "normal": {
+  "ke": 0.4,
+  "troopShare": 0.65,
+  "recruitMult": 1.1,
+  "playerBias": 0.05,
+  "chance": 0.88,
+  "desc": "AI phát triển đều, nuôi nhiều quân, đánh khi cơ hội thắng từ 62%; bị ta đánh thì thỉnh thoảng dùng kế sách giữ thành. 8 tháng đầu không đánh thành của người chơi."
+ },
+ "hard": {
+  "ke": 0.75,
+  "troopShare": 0.95,
+  "recruitMult": 1.55,
+  "playerBias": 0.1,
+  "chance": 1,
+  "desc": "AI tính toán tốt hơn: dồn quân và tướng ra biên giới, hợp binh, chọn mục tiêu đáng giá, hay dùng kế sách giữ thành, +8% thu nhập. Khi ta giữ 60% bản đồ, các chư hầu lập liên minh chống ta. 8 tháng đầu không đánh thành của người chơi.",
+  "joint": 4,
+  "incomeBonus": 0.08
+ },
+ "veryhard": {
+  "ke": 0.95,
+  "troopShare": 1.1,
+  "recruitMult": 1.9,
+  "playerBias": 0.13,
+  "chance": 1,
+  "incomeBonus": 0.25,
+  "coalition": 0.45,
+  "joint": 5,
+  "desc": "AI tính toán kỹ, đánh ta quyết liệt, hợp binh nhiều nơi, nuôi rất nhiều quân, gần như luôn dùng kế sách giữ thành, +25% thu nhập. Khi ta giữ 45% bản đồ, các chư hầu lập liên minh chống ta. 8 tháng đầu không đánh thành của người chơi.",
+  "attackOdds": 0.58
+ }
+}
