@@ -6816,7 +6816,7 @@ const GREEDY = new Set(['Tào Tháo', 'Lữ Bố', 'Đổng Trác', 'Viên Thu�
 const isFaithful = (D, id) => { const d = D.officers[id]; return !!d && !d.f && (FAITHFUL.has(d.n) || (!GREEDY.has(d.n) && hash01(id + 'tinh') < 0.5)); };
 // a faithful man has one woman in his heart: his wife, or else the first one he was with
 const lovedBy = (D, st, h) => (isFaithful(D, h) ? wivesOf(st, h)[0] || (aliveIn(st, st.officers[h]?.love) ? st.officers[h].love : null) : null);
-const LEND = { loy: 3, again: 1, per: 3, strong: 80, rest: 3, low: 70, keep: 85, refuse: 6, sulk: 12, sulkMax: 45, cd: 4, askP: 0.45, wishP: 0.35, meritP: 0.35, meritT: 2, tries: 12, aiAskP: 0.25, aiWishP: 0.1, aiLendP: 0.5, aiYes: 0.55, grudge: 15, need: 24, long: 18, near: 15, able: 75, bfT: 3, bfV: 3, bfSame: 2, bfTop: 1, bfTopAt: 85, gap: 12, perMax: 10, quick: 85, kingCap: 10 };
+const LEND = { loy: 3, again: 1, per: 8, strong: 80, rest: 3, low: 70, keep: 85, refuse: 6, sulk: 12, sulkMax: 45, cd: 4, askP: 0.45, wishP: 0.35, meritP: 0.35, meritT: 2, tries: 12, aiAskP: 0.25, aiWishP: 0.1, aiLendP: 0.5, aiYes: 0.55, grudge: 15, need: 24, long: 18, near: 15, able: 75, bfT: 3, bfV: 3, bfSame: 2, bfTop: 1, bfTopAt: 85, gap: 8, perMax: 20, quick: 85, kingCap: 10 };
 const hasMerit = (st, o) => o.merit != null && st.turn - o.merit <= LEND.meritT;
 // the player's notices about lending are off unless he switched them on
 const lendQuiet = st => st.lendMsg !== true;
@@ -6850,16 +6850,14 @@ function lendCheck(D, st, w, h, wish) {
 // a greedy man is less pleased with the same woman twice in a row
 const lendGain = (D, st, w, h) => (!isFaithful(D, h) && st.officers[h].was?.[0] === w ? LEND.again : LEND.loy);
 const topStat = (D, h) => Math.max(...['CMD', 'STR', 'INT', 'GOV', 'CHA'].map(k => stat(D, h, k)));
-// every LEND.per stays: +1 to +4 in a random stat, more after an outstanding officer
-const lendPts = (D, h) => { const t = topStat(D, h); return t >= 95 ? 4 : t >= 90 ? 3 : t >= 80 ? 2 : 1; };
 // v1.81 (Nam): the points depend on his ability and on hers, and the further he is ahead of her the longer it takes.
 // i = the best stat of his that she can still raise, need = loans to fill the bar alone, pts = hers, king = the ruler's
 function stayPlan(D, st, w, h) {
   const hs = [0, 1, 2, 3, 4].map(i => rawStat(D, st, h, i)), i = [0, 1, 2, 3, 4].filter(i => rawStat(D, st, w, i) < 100).sort((a, b) => hs[b] - hs[a] || a - b)[0];
   if (i == null) return null;
-  const need = Math.min(LEND.perMax, LEND.per + Math.ceil(Math.max(0, hs[i] - rawStat(D, st, w, i)) / LEND.gap) + (hs[i] >= 90 ? 2 : hs[i] >= 80 ? 1 : 0)), top = Math.max(...[0, 1, 2, 3, 4].map(k => rawStat(D, st, w, k)));
-  const pts = lendPts(D, h) + (top >= LEND.quick ? 1 : 0);
-  return { i, need, pts, king: pts >= 4 ? 2 : 1, left: Math.max(1, Math.ceil((1 - stayBar(st, w)) * need - 1e-6)) };
+  const need = Math.min(LEND.perMax, LEND.per + Math.ceil(Math.max(0, hs[i] - rawStat(D, st, w, i)) / LEND.gap) + (hs[i] >= 90 ? 4 : hs[i] >= 80 ? 2 : 0)), top = Math.max(...[0, 1, 2, 3, 4].map(k => rawStat(D, st, w, k)));
+  const pts = hs[i] >= 90 && top >= LEND.quick ? 2 : 1;   // v1.87 (Nam: too fast): two points only between two outstanding people
+  return { i, need, pts, king: 1, left: Math.max(1, Math.ceil((1 - stayBar(st, w)) * need - 1e-6)) };
 }
 const stayBar = (st, w) => { const W = st.officers[w]; return W.sp ?? ((W.rw || 0) % 3) / 3; };   // saves before v1.81 counted to three
 const gainStat = (D, W, i, n) => { W.g = W.g || [0, 0, 0, 0, 0]; const v = Math.max(0, Math.min(n, 100 - D.officers[W.id].s[i] - W.g[i])); W.g[i] += v; return v; };
@@ -6899,7 +6897,7 @@ function lendBack(D, st, say) {
     let t = husbandOf(st, w) === st.factions[W.fac]?.ruler ? `${n} đã trở về hậu cung` : `${n} đã rời phủ ${D.officers[h].n}`;
     if (str >= LEND.strong && rand(st) < Math.min(0.6, 0.25 + (str - LEND.strong) * 0.0175)) {
       W.rest = st.turn + LEND.rest;
-      const v = gainStat(D, W, 1, 3 + Math.floor((Math.min(100, str) - LEND.strong) / 7));
+      const v = gainStat(D, W, 1, 1);
       t += `, kiệt sức nên phải tĩnh dưỡng ${LEND.rest} tháng${v ? `, bù lại Võ +${v}` : ''}`;
     }
     if (W.fac === st.player && (W.rest > st.turn || husbandOf(st, w) === st.factions[W.fac].ruler)) t += `. Nàng nói: ${lineOf(D, st, W.rest > st.turn ? 'tired' : 'back', { w, h })}`;
@@ -7022,7 +7020,7 @@ function lendAuto(D, st, fid, keys, max, judge) {
     for (const o of men) {
       const v = rawStat(D, st, o.id, i);
       if (v < LEND.able || (stayLeft(st, o.id) && (o.loy ?? 100) >= LEND.keep)) continue;
-      pairs.push([v + (bestOf(D, st, o.id) === i ? 10 : 0) + Math.max(0, LEND.keep - (o.loy ?? 100)) / 2 + 4 * lendGain(D, st, w, o.id) + (p => (p ? 4 * p.pts / p.need : 0))(stayPlan(D, st, w, o.id)) - (stayLeft(st, o.id) ? 20 : 0), w, o]);
+      pairs.push([v + (bestOf(D, st, o.id) === i ? 10 : 0) + Math.max(0, LEND.keep - (o.loy ?? 100)) / 2 + 4 * lendGain(D, st, w, o.id) + (p => (p ? 16 * p.pts / p.need : 0))(stayPlan(D, st, w, o.id)) - (stayLeft(st, o.id) ? 20 : 0), w, o]);
     }
   }
   pairs.sort((a, b) => b[0] - a[0] || (a[1] < b[1] ? -1 : 1));
@@ -9700,7 +9698,7 @@ function haremPage(tab) {
   if (isFem(D, R)) return '<p class="nt-hint">Quân chủ là nữ nên không lập hậu cung. Vẫn có thể ban hôn và kết bái.</p>';
   const W = wivesOf(st, R).sort((a, b) => miOf(D, b) - miOf(D, a)), B = haremBless(), can = women.filter(o => wedCheck(D, st, R, o.id).ok);
   return `<div class="hr-top">${portrait(R)}<div><b>${esc(D.officers[R].n)}</b><small>${W.length} phu nhân</small>${B.length ? `<p>${B.map(x => `<i>${x}</i>`).join('')}</p>` : '<small>Cưới phu nhân để hậu cung giúp sức cho quân chủ và cả thế lực.</small>'}</div></div>${azBar('harem', 'Mị', Math.max(W.length, can.length))}
-    ${W.length ? `<div class="sec2"><div class="rib2">Hậu cung</div>${azSort('harem', W, x => x).map(w => { const o = st.officers[w], here = o.fac === st.player && o.st === 'active'; return wedRow(w, `Mị ${miOf(D, w)} · ${esc(D.cities[o.city].name.vi)}${o.rw ? ` · mượn ${o.rw} lần` : ''}<br><b class="gfx">${wedTr(w)}</b>: ${giftFx(giftOf(D, w))}${(h => h && st.officers[h]?.fac === st.player && stayLeft(st, h) ? `<br>${lendOf(st, w) ? 'Đang ở' : 'Vừa ở'} phủ ${esc(D.officers[h].n)} (${stayShort(h)})` : '')(lendOf(st, w) || o.was?.[0])}`, here ? lendBtn(w) : '<span class="tag2 busy">Xa cách</span>'); }).join('')}<p class="nt-hint">Cho mượn vợ 1 tháng: tướng ấy trung thành +${LEND.loy} và mạnh hơn trong ${LEND.bfT} tháng ở chỉ số giỏi nhất của nàng, hợp sở trường thì cộng nhiều hơn. Nàng vẫn làm việc và ra trận như thường. Sau vài lần, nàng và quân chủ được cộng điểm vào chỉ số giỏi nhất của tướng ấy: tướng càng giỏi, nàng càng tài thì cộng càng nhiều, nhưng tướng càng hơn nàng thì càng lâu.</p></div>` : ''}
+    ${W.length ? `<div class="sec2"><div class="rib2">Hậu cung</div>${azSort('harem', W, x => x).map(w => { const o = st.officers[w], here = o.fac === st.player && o.st === 'active'; return wedRow(w, `Mị ${miOf(D, w)} · ${esc(D.cities[o.city].name.vi)}${o.rw ? ` · mượn ${o.rw} lần` : ''}<br><b class="gfx">${wedTr(w)}</b>: ${giftFx(giftOf(D, w))}${(h => h && st.officers[h]?.fac === st.player && stayLeft(st, h) ? `<br>${lendOf(st, w) ? 'Đang ở' : 'Vừa ở'} phủ ${esc(D.officers[h].n)} (${stayShort(h)})` : '')(lendOf(st, w) || o.was?.[0])}`, here ? lendBtn(w) : '<span class="tag2 busy">Xa cách</span>'); }).join('')}<p class="nt-hint">Cho mượn vợ 1 tháng: tướng ấy trung thành +${LEND.loy} và mạnh hơn trong ${LEND.bfT} tháng ở chỉ số giỏi nhất của nàng, hợp sở trường thì cộng nhiều hơn. Nàng vẫn làm việc và ra trận như thường. Sau nhiều lần, nàng và quân chủ được cộng điểm vào chỉ số giỏi nhất của tướng ấy: tướng càng giỏi, nàng càng tài thì cộng càng nhiều, nhưng tướng càng hơn nàng thì càng lâu.</p></div>` : ''}
     <div class="sec2"><div class="rib2">Có thể cưới <small>${can.length} người · ${fmt(WED.ruler)} lượng</small></div>${azSort('harem', can).map(o => wedRow(o.id, `Mị ${miOf(D, o.id)} · ${wedSt(o.id)}<br><b class="gfx">${wedTr(o.id)}</b>: ${giftFx(giftOf(D, o.id))}`, `<button class="mini red" data-a="wed-ask" data-v="${R}" data-w="${o.id}">Cưới</button>`)).join('') || '<p class="nt-hint">Trong triều chưa có nữ nhân phù hợp. Hãy chiêu mộ nữ tướng tại dã, hoặc thuyết phục nữ tù binh.</p>'}</div>`;
 }
 const wedReady = (cost, ruler) => { const st = A.st; if (!ruler && st.wedT === st.turn) { toast('Tháng này đã ban hôn rồi'); return false; } if (st.factions[st.player].gold < cost) { toast(`Không đủ ngân lượng (cần ${fmt(cost)})`); return false; } return true; };
@@ -9717,7 +9715,7 @@ function openLendPick(w) {
   const { D, st } = A, n = id => esc(D.officers[id].n), c = lendWifeCheck(D, st, w);
   if (!c.ok) return toast(c.reason);
   const L = factionOfficers(st, st.player).filter(o => lendCheck(D, st, w, o.id).ok).sort((a, b) => (a.loy ?? 0) - (b.loy ?? 0));
-  modal(`<div class="ribbon"><b>${n(w)}</b><span>Cho mượn vợ 1 tháng</span></div><p class="nt-hint">Sau vài lần, nàng và quân chủ được cộng chỉ số giỏi nhất của tướng ấy (đã được ${Math.round(stayBar(st, w) * 100)}%). Tướng càng hơn nàng thì càng cần nhiều tháng. Tướng Võ từ ${LEND.strong} có thể khiến nàng kiệt sức, phải tĩnh dưỡng ${LEND.rest} tháng, bù lại Võ tăng nhiều. Mỗi tướng chỉ được mượn 1 lần mỗi tháng.</p>
+  modal(`<div class="ribbon"><b>${n(w)}</b><span>Cho mượn vợ 1 tháng</span></div><p class="nt-hint">Sau nhiều lần, nàng và quân chủ được cộng chỉ số giỏi nhất của tướng ấy (đã được ${Math.round(stayBar(st, w) * 100)}%). Tướng càng hơn nàng thì càng cần nhiều tháng. Tướng Võ từ ${LEND.strong} có thể khiến nàng kiệt sức, phải tĩnh dưỡng ${LEND.rest} tháng, bù lại Võ +1. Mỗi tướng chỉ được mượn 1 lần mỗi tháng.</p>
     ${azBar('lend', 'Trung thành', L.length, () => openLendPick(w))}<div class="wd-l">${azSort('lend', L).map(o => wedRow(o.id, `<span class='fv'>${five(o.id)}</span><br>Trung thành ${Math.round(o.loy ?? 0)} · ${esc(D.cities[o.city].name.vi)}<br>${heartOf(o.id)}${hasMerit(st, o) ? ' · vừa lập công' : ''}<br>${(p => (p ? `${p.left === 1 ? 'Lần này' : `Sau ${p.left} lần`}: ${STATN_VI[p.i]} +${p.pts}, chúa +${p.king}` : ''))(stayPlan(D, st, w, o.id))}<br><b class="stg">${(g => `${STATN_VI[g.i]} +${g.v} trong ${LEND.bfT} tháng`)(stayGift(D, st, w, o.id))}</b>${stayLeft(st, o.id) ? ` · thay ${stayShort(o.id)}` : ''}`, `<button class="mini red" data-a="lend-go" data-v="${w}" data-h="${o.id}">${(o.loy ?? 0) >= 100 ? 'Cho mượn' : `+${Math.min(lendGain(D, st, w, o.id), Math.ceil(100 - (o.loy ?? 0)))}`}</button>`)).join('') || '<p class="nt-hint">Không có tướng nào phù hợp.</p>'}</div>
     <div class="actions"><button class="parch-btn" data-a="close">Đóng</button></div>`);
 }
@@ -12325,7 +12323,7 @@ function closeModal() { ntfHide(); $('#modal').hidden = true; $('#modal').innerH
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.classList.toggle('pg', PHONE() && !$('#sheet').hidden); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '1.87';
+const GAME_VER = '1.88';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
