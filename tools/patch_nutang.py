@@ -20,7 +20,7 @@ def rep(old, new, count=1):
 rep("again: 1, per: 3, strong: 80,", "again: 1, per: 8, strong: 80,")
 rep("gap: 12, perMax: 10,", "gap: 8, perMax: 20,")
 rep("(hs[i] >= 90 ? 2 : hs[i] >= 80 ? 1 : 0)", "(hs[i] >= 90 ? 4 : hs[i] >= 80 ? 2 : 0)")
-rep("  const pts = lendPts(D, h) + (top >= LEND.quick ? 1 : 0);", "  const pts = hs[i] >= 90 && top >= LEND.quick ? 2 : 1;   // v1.86 (Nam: too fast): two points only between two outstanding people")
+rep("  const pts = lendPts(D, h) + (top >= LEND.quick ? 1 : 0);", "  const pts = hs[i] >= 90 && top >= LEND.quick ? 2 : 1;   // v1.87 (Nam: too fast): two points only between two outstanding people")
 rep("king: pts >= 4 ? 2 : 1,", "king: 1,")
 rep("const lendPts = (D, h) => { const t = topStat(D, h); return t >= 95 ? 4 : t >= 90 ? 3 : t >= 80 ? 2 : 1; };\n", "")
 rep("// every LEND.per stays: +1 to +4 in a random stat, more after an outstanding officer\n", "")
