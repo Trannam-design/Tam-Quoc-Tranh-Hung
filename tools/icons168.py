@@ -20,6 +20,10 @@ PICK.update({'O0374': 'art/fp/O0374_2.webp', 'O0818': 'art/fb/O0818.webp', 'O014
              'O0044': 'art/fb/O0044.webp', 'O0831': 'art/fp/O0831_2.webp', 'O1364': 'art/fp/O1364_2.webp', 'O0826': 'art/fp/O0826_5.webp',
              'O9709': 'art/fp/O9709_13.webp', 'O0014': 'art/fp/O0014_12.webp', 'O0027': 'art/fb/O0027.webp', 'O0136': 'art/fp/O0136_2.webp',
              'O0983': 'art/fp/O0983_9.webp', 'O0579': 'art/fp/O0579_5.webp'})
+# v1.98 (Nam 2026-12-30 "Kiếm ảnh nào có ngực mà cắt. Ưu tiên mấy ảnh có kính"): close-ups where the chest square did not fit -> a picture where it fits, glasses first
+PICK.update({'O0145': 'art/fp/O0145_3.webp', 'O1071': 'art/fp/O1071_2.webp', 'O0850': 'art/fb/O0850.webp', 'O9709': 'art/fp/O9709_4.webp',
+             'O9715': 'art/fp/O9715_3.webp', 'O0441': 'art/fb/O0441_6.webp', 'O0489': 'art/fb/O0489_12.webp', 'O0555': 'art/fb/O0555.webp',
+             'O0607': 'art/fp/O0607_27.webp', 'O0983': 'art/fp/O0983_2.webp'})
 def top_sq(frac):   # close-up portrait where the usual chest framing stops at the collarbone: full-width square from frac x height down
     def f(path):
         import io, base64
