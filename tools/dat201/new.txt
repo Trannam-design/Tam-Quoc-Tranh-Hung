@@ -1,0 +1,13 @@
+# zh|name|skills|placements "scenario faction city;..."|bio ("-" = free)
+许汜||sutiet|S198 lubo xiapi;S200 bieu xiangyang|Người Tương Dương, danh sĩ. Theo Trương Mạc rước Lữ Bố vào Duyện Châu, rồi theo Lữ Bố xuống Từ Châu. Cuối năm 198 cùng Vương Khải sang cầu cứu Viên Thuật. Về sau nương nhờ Lưu Biểu, bị Lưu Bị chê là chỉ biết hỏi ruộng mua nhà.
+王楷||sutiet|S198 lubo xiapi|Cùng Hứa Tĩ, Trần Cung theo Trương Mạc rước Lữ Bố vào Duyện Châu. Khi Hạ Bì bị vây, ông cùng Hứa Tĩ đi cầu cứu Viên Thuật.
+秦宜禄||sutiet|S198 lubo xiapi|Người Tân Hưng, chồng cũ của Đỗ Thị, cha Tần Lãng. Làm thuộc tướng của Lữ Bố, được sai đi sứ Viên Thuật. Sau hàng Tào Tháo, rồi bị Trương Phi giết.
+刘勋||thuyquan|S198 thuat lujiang;S200 tao xuchang;S208 tao xuchang|Tự Tử Đài, người Lang Gia. Được Viên Thuật cho làm thái thú Lư Giang. Năm 199 trúng kế Tôn Sách, mất Hoản Thành, chạy về với Tào Tháo.
+张先||dungtuong|S198 tu wan|Tướng của Trương Tú ở Uyển Thành. Theo Tam Quốc diễn nghĩa, ông ra trận và bị Hứa Chử chém.
+雷叙||truykich|S198 tu wan|Tướng của Trương Tú trong Tam Quốc diễn nghĩa, cùng Trương Tiên ra trận chống Tào Tháo.
+薛洪||tructhanh|S198 duong shangdang;S200 tao xuchang|Trưởng sử của Trương Dương ở Hà Nội. Sau khi Trương Dương và Tuy Cố chết, năm 199 ông cùng Mâu Thượng đem quân hàng Tào Tháo, được phong hầu.
+缪尚||cothu|S198 duong shangdang;S200 tao xuchang|Giữ quận Hà Nội sau khi Trương Dương chết. Năm 199 cùng Tiết Hồng hàng Tào Tháo, được phong hầu.
+李暹||datap|S198 thoi changan|Cháu Lý Thôi. Năm 195 đem mấy nghìn quân vây cung, ép Hiến Đế dời sang doanh trại của Lý Thôi.
+伍习||dungtuong|S198 thoi changan|Bộ tướng của Quách Dĩ. Năm 197 giết Quách Dĩ ở Mi Ổ, quân còn lại về dưới quyền Lý Thôi.
+文则||sutiet|S198 toan ji|Người đưa thư của Công Tôn Toản. Khi Dịch Kinh bị vây, ông mang thư hẹn Công Tôn Tục đốt lửa đánh úp, giữa đường bị quân Viên Thiệu bắt được.
+祖郎||tienphong|S198 - jianye;S200 ton jianye|Thủ lĩnh ở Kính Huyện, quận Đan Dương, từng vây đánh Tôn Sách. Năm 198 bị Tôn Sách bắt, được tha và dùng làm tướng.
