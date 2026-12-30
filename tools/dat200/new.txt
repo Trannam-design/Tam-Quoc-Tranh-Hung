@@ -1,0 +1,244 @@
+# zh|Vietnamese name if changed|skills|placements (year faction city)|biography
+# --- 184: Lương Châu, Hoàng Cân
+边章||hieutrieu|184 toai jincheng|Danh sĩ Kim Thành, vốn tên Biên Doãn. Bị quân nổi dậy Lương Châu bắt ép làm chủ soái năm 184, cùng Hàn Toại đem mấy vạn kỵ binh uy hiếp Tam Phụ. Mất khoảng năm 186.
+北宫伯玉||kybinh,tienphong|184 toai jincheng|Thủ lĩnh quân Nghĩa tòng người Hồ ở Hoàng Trung. Năm 184 nổi dậy, giết quan trấn thủ, dựng Biên Chương và Hàn Toại lên. Chết trong cuộc tranh giành nội bộ khoảng năm 186.
+李文侯||kybinh|184 toai jincheng|Cùng Bắc Cung Bá Ngọc cầm đầu quân Nghĩa tòng Hoàng Trung nổi dậy ở Lương Châu năm 184. Chết trong cuộc tranh giành nội bộ khoảng năm 186.
+王国||hieutrieu|184 toai jincheng|Người Hán Dương, theo quân nổi dậy Lương Châu, sau tự xưng Hợp Chúng tướng quân. Vây Trần Thương không được, bị Hoàng Phủ Tung đánh bại rồi bị Hàn Toại phế năm 189.
+程远志||dungtuong|184 hc nanpi|Tướng Khăn Vàng trong Tam Quốc diễn nghĩa, đem năm vạn quân đánh Trác quận, bị Quan Vũ chém ngay trận đầu.
+邓茂||dondau|184 hc nanpi|Phó tướng của Trình Viễn Chí trong Tam Quốc diễn nghĩa, bị Trương Phi đâm chết.
+高升||dondau|184 hc puyang|Tướng dưới quyền Trương Bảo trong Tam Quốc diễn nghĩa, ra khiêu chiến thì bị Trương Phi đâm chết.
+严政|||184 hc nanpi|Tướng Khăn Vàng trong Tam Quốc diễn nghĩa, về sau giết Trương Bảo để hàng triều đình.
+周昕||andan|184 mao kuaiji|Tự Đại Minh, người Cối Kê, học trò Trần Phồn. Làm Đan Dương thái thú, từng giúp Tào Tháo mộ quân đánh Đổng Trác. Chống Tôn Sách rồi bị giết năm 196.
+周昂|||184 mao kuaiji;190 F00 nanpi|Người Cối Kê, em Chu Hân, từng làm Cửu Giang thái thú. Được Viên Thiệu sai tranh đất Dự Châu với Tôn Kiên.
+邹靖||kybinh|184 yen ji|Hiệu úy ở U Châu. Lưu Bị từng dẫn nghĩa quân theo ông đánh Khăn Vàng, lập công đầu tiên trong đời.
+郝萌||tienphong|184 dinh jinyang;189 dinh jinyang;190 F15 luoyang|Người Hà Nội, tướng dưới quyền Lữ Bố. Năm 196 nửa đêm làm phản ở Hạ Bì, bị Cao Thuận dẹp và giết chết.
+董璜|||189 dong tianshui;190 F15 luoyang|Cháu gọi Đổng Trác bằng chú, làm Thị trung, Trung quân hiệu úy, nắm binh quyền trong kinh. Bị giết cả họ sau khi Đổng Trác chết.
+# --- 189-190: triều đình, Đổng Trác, Đinh Nguyên
+毌丘毅|||189 hatien luoyang|Đô úy được Hà Tiến sai xuống Đan Dương mộ quân. Lưu Bị từng đi theo ông, đánh giặc ở Hạ Bì lập công.
+黄琬||vuongta|189 hatien luoyang;190 F15 changan|Tự Tử Diễm, người Giang Hạ, từ nhỏ nổi tiếng thông minh. Làm Dự Châu mục rồi Thái úy, can Đổng Trác dời đô. Cùng Vương Doãn mưu giết Đổng Trác, bị Lý Thôi hại năm 192.
+杨彪||bachoc|189 hatien luoyang;190 F15 changan|Tự Văn Tiên, bốn đời nhà họ Dương làm Tam công. Can Đổng Trác dời đô, theo hộ giá Hiến Đế qua cơn loạn lạc. Cha của Dương Tu.
+马日磾||bachoc,sutiet|189 hatien luoyang;190 F15 changan|Tự Ông Thúc, cháu trong họ của đại nho Mã Dung, cùng Thái Ung hiệu đính kinh sách. Đi sứ phương đông bị Viên Thuật cướp cờ tiết, uất ức mà chết năm 194.
+李肃||bienthuyet|189 dong anding;190 F15 luoyang|Người Ngũ Nguyên, đồng hương Lữ Bố. Diễn nghĩa kể ông đem ngựa Xích Thố dụ Lữ Bố theo Đổng Trác. Giúp giết Đổng Trác, sau thua Ngưu Phụ nên bị Lữ Bố chém.
+段煨||dondien|189 dong anding;190 F15 luoyang;200 tao luoyang|Tự Trung Minh, người Vũ Uy, tướng của Đổng Trác. Đóng quân ở Hoa Âm lo cày cấy, không cướp bóc dân. Năm 198 dẫn quân đánh giết Lý Thôi.
+成廉||tienphong|189 dinh jinyang;190 F15 luoyang|Kiện tướng của Lữ Bố, cùng Lữ Bố và Ngụy Việt phi ngựa xông vào trận quân Trương Yên mỗi ngày ba bốn lần. Bị Tào Tháo bắt năm 198.
+魏越||tienphong|189 dinh jinyang;190 F15 luoyang|Kiện tướng thân cận của Lữ Bố, nổi tiếng cùng Thành Liêm xông pha phá quân Hắc Sơn của Trương Yên cho Viên Thiệu.
+# --- Lưu Ngu, Công Tôn Toản, Liêu Đông
+阎柔||kybinh,sutiet|189 ngu ji;190 F04 ji;200 vien beiping;208 tao beiping;219 tao beiping;221 nguy beiping|Người Quảng Dương, từ nhỏ bị Ô Hoàn, Tiên Ti bắt rồi được họ tin yêu. Cầm đầu quân báo thù cho Lưu Ngu, sau theo Tào Tháo làm Hộ Ô Hoàn hiệu úy.
+鲜于银||kybinh|189 ngu ji;190 F04 ji|Tòng sự của Lưu Ngu, cùng Tiên Vu Phụ và Diêm Nhu dấy quân đánh Công Tôn Toản để báo thù cho chủ.
+程绪||trungnghia|189 ngu ji;190 F04 ji|Tòng sự của Lưu Ngu. Cản Lưu Ngu đánh Công Tôn Toản năm 193, bị chém vì làm nản lòng quân.
+公孙纪|||189 ngu ji;190 F04 ji|Tòng sự của Lưu Ngu. Vì cùng họ mà thân với Công Tôn Toản, đêm báo trước cho Toản biết Lưu Ngu sắp đánh.
+尾敦||trungnghia|189 ngu ji;190 F04 ji|Thuộc hạ cũ của Lưu Ngu. Khi đầu Lưu Ngu bị đưa về kinh, ông chặn đường cướp lại đem chôn cất.
+张逸||trungnghia|189 ngu ji;190 F04 ji|Người Thường Sơn, thuộc hạ của Lưu Ngu. Khi Lưu Ngu bị Công Tôn Toản bắt, ông cùng đồng liêu chửi Toản rồi chịu chết theo chủ năm 193.
+张瓒||trungnghia|189 ngu ji;190 F04 ji|Cùng Trương Dật, Tôn Cẩn theo Lưu Ngu đến phút cuối, mắng Công Tôn Toản rồi cùng chết năm 193.
+孙瑾||trungnghia|189 ngu ji;190 F04 ji|Người Thường Sơn, thuộc hạ của Lưu Ngu, từng làm tướng quốc. Thà chết theo chủ chứ không hàng Công Tôn Toản, mất năm 193.
+王门||kybinh|189 toan beiping;190 F05 beiping;200 vien ji|Tướng của Công Tôn Toản, sau phản sang Viên Thiệu, dẫn hơn vạn quân đánh huyện Đông Châu thì bị Điền Dự mắng lui.
+张敞|||200 cong xiangping;208 cong xiangping|Tướng của Công Tôn Khang, cùng Công Tôn Mô thu gom dân lưu tán, đánh Hàn và Uế, lập ra quận Đới Phương.
+卑衍||tienphong|219 cong xiangping;221 cong xiangping;225 cong xiangping;228 cong xiangping|Tướng Liêu Đông. Năm 238 đem mấy vạn quân giữ Liêu Toại chống Tư Mã Ý, bị đánh bại.
+伦直||nhinthau|219 cong xiangping;221 cong xiangping;225 cong xiangping;228 cong xiangping|Quan ở Liêu Đông, cùng Giả Phạm hết lời can Công Tôn Uyên đừng phản Ngụy nên bị giết năm 237. Tư Mã Ý về sau đắp mộ cho hai người.
+王建||sutiet|219 cong xiangping;221 cong xiangping;225 cong xiangping;228 cong xiangping|Lão thần Liêu Đông, làm Tướng quốc cho Công Tôn Uyên. Năm 238 ra xin Tư Mã Ý lui quân thì bị chém.
+柳甫|||225 cong xiangping;228 cong xiangping|Lão thần Liêu Đông, làm Ngự sử đại phu cho Công Tôn Uyên. Cùng Vương Kiến ra xin hàng Tư Mã Ý năm 238 thì bị chém.
+杨祚|||225 cong xiangping;228 cong xiangping|Tướng Liêu Đông, cùng Ti Diễn giữ Liêu Toại chống quân Ngụy năm 238.
+# --- Từ Châu, Bắc Hải
+曹豹|||189 khiem xiapi;190 F12 xiapi|Tướng Đan Dương của Đào Khiêm. Làm tướng quốc Hạ Bì dưới quyền Lưu Bị, bất hòa với Trương Phi nên mở đường cho Lữ Bố chiếm thành, chết năm 196.
+赵昱||nhanduc,trithe|189 khiem xiapi;190 F12 xiapi|Tự Nguyên Đạt, người Lang Nha, nổi tiếng hiếu thảo liêm khiết. Làm Biệt giá cho Đào Khiêm rồi Quảng Lăng thái thú, tiếp đãi Trách Dung và bị chính hắn giết.
+曹宏|||189 khiem xiapi;190 F12 xiapi|Người được Đào Khiêm tin dùng, sử chép là kẻ gian nịnh, làm chính sự Từ Châu rối loạn.
+许耽|||190 F12 xiapi|Trung lang tướng người Đan Dương ở Từ Châu. Năm 196 sai người báo cho Lữ Bố biết thành Hạ Bì rối loạn và mở cửa thành cho vào.
+吕由|||190 F12 xiapi|Tướng của Đào Khiêm, từng đem quân giao chiến với Tào Tháo ở miền tây Từ Châu.
+张闿||datap|190 F12 xiapi|Đô úy của Đào Khiêm. Được sai hộ tống Tào Tung, tham của nên giết cả nhà Tào Tung rồi chạy sang Hoài Nam, gây ra họa Tào Tháo đánh Từ Châu.
+孙观||tienphong,dungtuong|189 khiem xiapi;190 F12 xiapi;200 tao puyang;208 tao beihai|Tự Trọng Đài, người Thái Sơn, cùng Tang Bá tụ quân ở Khai Dương. Về với Tào Tháo, đánh trận luôn đi đầu, làm Thứ sử Thanh Châu. Trúng tên ở Nhu Tu mà mất năm 217.
+孙康|||189 khiem xiapi;190 F12 xiapi;200 tao puyang;208 tao xiapi|Người Thái Sơn, anh Tôn Quan, cùng Tang Bá giữ Khai Dương. Tào Tháo cho làm Thành Dương thái thú.
+吴敦|||190 F12 xiapi;200 tao puyang;208 tao beihai|Tên thường gọi Ảm Nô, một trong các hào soái Thái Sơn theo Tang Bá. Tào Tháo cho làm Lợi Thành thái thú.
+尹礼|||190 F12 xiapi;200 tao puyang;208 tao xiapi;219 tao xiapi;221 nguy xiapi|Hào soái Thái Sơn theo Tang Bá ở Khai Dương. Tào Tháo cho làm Đông Hoàn thái thú.
+昌豨||datap|190 F12 xiapi;200 luu xiapi|Còn gọi Xương Bá, hào soái Đông Hải. Đầu năm 200 bỏ Tào Tháo theo Lưu Bị, sau nhiều lần hàng rồi phản, bị Vu Cấm chém năm 206.
+是仪||vuongta,trungnghia|190 F08 beihai;208 ton jianye;219 ton jianye;221 ngo jiangxia;225 ngo jiangxia;228 ngo jiangxia|Tự Tử Vũ, người Bắc Hải, vốn họ Thị (氏), Khổng Dung trêu nên đổi chữ. Theo Tôn Quyền mấy chục năm chưa từng phạm lỗi, sống thanh bạch.
+孙邵||vuongta|190 F08 beihai;208 ton jianye;219 ton lujiang;221 ngo jiangxia;225 ngo jiangxia|Tự Trường Tự, người Bắc Hải, cao tám thước. Làm Công tào cho Khổng Dung, sang Giang Đông theo Lưu Do rồi Tôn Quyền, là thừa tướng đầu tiên của nước Ngô.
+彭璆|||190 F08 beihai|Người Bắc Hải, được Khổng Dung tiến cử là bậc phương chính.
+王子法|||190 F08 beihai|Môn khách của Khổng Dung ở Bắc Hải, người khôn lanh được Khổng Dung tin dùng làm tâm phúc.
+刘孔慈|||190 F08 beihai|Môn khách ăn nói hoạt bát của Khổng Dung ở Bắc Hải, được tin dùng làm tâm phúc.
+武安国||dondau,dungtuong|190 F08 beihai|Bộ tướng của Khổng Dung trong Tam Quốc diễn nghĩa, dùng chùy sắt đấu Lữ Bố ở Hổ Lao, hơn mười hiệp thì bị chém đứt cổ tay.
+# --- Hàn Phức, Viên Thiệu
+耿武||trungnghia|190 F01 ye|Tự Văn Uy, Trưởng sử của Hàn Phức. Hết lời can Hàn Phức đừng nhường Ký Châu, cầm đao chặn Viên Thiệu ở cửa thành rồi bị giết.
+闵纯||trungnghia|190 F01 ye|Tự Bá Điển, Biệt giá của Hàn Phức. Cùng Cảnh Vũ chống việc nhường Ký Châu cho Viên Thiệu, bị Điền Phong giết.
+李历|||190 F01 zhongshan|Trị trung của Hàn Phức, can rằng Viên Thiệu quân ít hết lương, chỉ cần cắt sữa là chết đói, sao lại đem cả châu dâng cho.
+赵浮|||190 F01 ye|Đô đốc tòng sự của Hàn Phức, giữ Mạnh Tân với một vạn cung nỏ. Nghe tin nhường Ký Châu liền kéo về xin đánh Viên Thiệu nhưng không được nghe.
+程奂|||190 F01 zhongshan|Tướng của Hàn Phức, cùng Triệu Phù chỉ huy đội cung nỏ ở Hà Dương, xin đem quân chống Viên Thiệu.
+辛评||lygian|190 F01 ye;200 vien ye|Tự Trọng Trị, người Dĩnh Xuyên, anh Tân Tỳ. Khuyên Hàn Phức nhường Ký Châu, về sau phò Viên Đàm trong cuộc tranh giành giữa các con Viên Thiệu.
+潘凤||dondau|190 F01 ye|Thượng tướng của Hàn Phức trong Tam Quốc diễn nghĩa, dùng búa lớn, ra trận gặp Hoa Hùng thì bị chém.
+高干||cothu|190 F00 nanpi;200 vien jinyang|Tự Nguyên Tài, cháu ngoại nhà họ Viên, được Viên Thiệu giao Tịnh Châu. Hàng Tào Tháo rồi lại phản, giữ Hồ Quan, thua chạy và bị giết năm 206.
+朱灵||tienphong|190 F00 nanpi;200 tao xuchang;208 tao jiangling;219 tao changan;221 nguy xuchang;225 nguy xuchang;228 nguy shouchun|Tự Văn Bác, người Thanh Hà. Viên Thiệu sai giúp Tào Tháo đánh Đào Khiêm, ông ở lại luôn vì cho Tào Tháo là minh chủ. Danh tiếng chỉ kém Từ Hoảng.
+韩猛||tienphong|190 F00 nanpi;200 vien ye|Mãnh tướng của Viên Thiệu, hộ tống mấy nghìn xe lương trong trận Quan Độ. Tuân Du chê là dũng mà khinh địch, bị Từ Hoảng đốt xe lương.
+蒋义渠|||190 F00 nanpi;200 vien ye|Tướng của Viên Thiệu đóng ở Lê Dương. Sau trận Quan Độ, Viên Thiệu chạy về nắm tay ông giao phó tính mạng, ông nhường trướng để chủ ra lệnh.
+沮鹄||cothu|200 vien ye|Con Tự Thụ, được Viên Thượng sai giữ Hàm Đan, bị Tào Tháo đánh bại năm 204.
+审荣|||200 vien ye|Cháu Thẩm Phối, giữ cửa đông Nghiệp Thành. Năm 204 nửa đêm mở cửa đón quân Tào Tháo.
+眭元进|||200 vien ye|Tướng của Viên Thiệu, cùng Thuần Vu Quỳnh giữ kho lương Ô Sào, bị Tào Tháo tập kích giết chết.
+吕威璜|||200 vien ye|Tướng của Viên Thiệu, làm đốc quân giữ kho lương Ô Sào, chết khi Tào Tháo tập kích ban đêm.
+韩莒子|||200 vien ye|Tướng của Viên Thiệu, giữ kho lương Ô Sào cùng Thuần Vu Quỳnh, chết trong trận Quan Độ.
+蒋奇|||200 vien zhongshan|Tướng của Viên Thiệu. Tự Thụ khuyên cho ông dẫn một cánh quân bảo vệ bên ngoài Ô Sào, Viên Thiệu không nghe.
+郭援||tienphong|200 vien shangdang|Cháu gọi Chung Do bằng cậu, được Viên Thượng cho làm Hà Đông thái thú. Khinh địch vượt sông Phần, bị Bàng Đức chém năm 202.
+尹楷|||200 vien shangdang|Tướng của họ Viên, làm Huyện trưởng Vũ An, giữ đường lương từ Thượng Đảng về Nghiệp Thành, bị Tào Tháo đánh bại năm 204.
+马延|||200 vien ye|Tướng của Viên Thượng, ra hàng Tào Tháo trước trận năm 204. Diễn nghĩa kể ông chết ở Xích Bích.
+焦触|||200 vien nanpi;208 tao beiping|Tướng của Viên Hi. Năm 205 làm phản đuổi anh em họ Viên, tự xưng U Châu thứ sử rồi hàng Tào Tháo.
+# --- Lưu Đái, Khổng Trụ, Viên Thuật
+王彧||nhinthau|190 F09 puyang|Biệt giá của Duyện Châu thứ sử Lưu Đái, khuyên chủ hỏi mưu Trình Dục khi phải chọn giữa Viên Thiệu và Công Tôn Toản.
+鲍韬|||190 F09 puyang|Em Bào Tín, người Thái Sơn, cùng anh dấy quân đánh Đổng Trác. Tử trận ở Huỳnh Dương năm 190.
+李旻|||190 F11 xuchang|Dĩnh Xuyên thái thú, hợp quân với Tôn Kiên đánh Đổng Trác. Bị Từ Vinh bắt ở Lương Đông và bị giết rất thảm năm 191.
+袁忠||nhanvong|190 F11 xuchang|Tự Chính Phủ, người Nhữ Nam, làm tướng quốc nước Bái, nổi tiếng thanh liêm. Loạn lạc tránh xuống Cối Kê rồi Giao Châu.
+桥蕤||dungtuong|190 F13 wan|Đại tướng của Viên Thuật, từng cùng Trương Huân đánh Lữ Bố. Năm 197 bị Tào Tháo đánh bại và chém ở huyện Kỳ.
+乐就|||190 F13 wan|Tướng của Viên Thuật, giữ thành chống Tào Tháo năm 197, thua trận bị giết.
+李丰@1||cothu|190 F13 wan|Tướng của Viên Thuật, giữ thành chống Tào Tháo năm 197. Diễn nghĩa kể ông giữ Thọ Xuân đến khi thành vỡ.
+梁纲||truykich|190 F13 wan|Tướng của Viên Thuật. Cùng Lý Phong, Nhạc Tựu ở lại chống Tào Tháo năm 197, thua trận bị giết.
+阎象||nhinthau|190 F13 wan|Chủ bạ của Viên Thuật, dẫn chuyện Chu Văn vương để can Viên Thuật đừng xưng đế.
+袁胤|||190 F13 wan|Em họ Viên Thuật, làm Đan Dương thái thú. Sau khi Viên Thuật chết, đưa linh cữu sang nương nhờ Lưu Huân ở Lư Giang.
+韩胤||sutiet|190 F13 wan|Sứ giả của Viên Thuật sang Từ Châu xin cưới con gái Lữ Bố cho con trai chủ. Bị Lữ Bố trói giải về Hứa Xương và bị chém năm 197.
+俞涉||dondau|190 F13 wan|Kiêu tướng của Viên Thuật trong Tam Quốc diễn nghĩa, xin ra đấu Hoa Hùng, chưa đầy ba hiệp thì bị chém.
+# --- Tào Tháo buổi đầu
+卫兹||trungnghia|190 F10 chenliu|Tự Tử Hứa, người Trần Lưu, bỏ gia tài giúp Tào Tháo dấy quân, nói rằng người dẹp yên thiên hạ ắt là ông ấy. Tử trận ở Huỳnh Dương năm 190.
+枣祗||dondien|190 F10 chenliu|Người Dĩnh Xuyên, theo Tào Tháo từ lúc dấy quân, giữ vững Đông A khi Duyện Châu làm phản. Người đề xướng phép đồn điền.
+史涣||truykich,trungnghia|190 F10 chenliu;200 tao xuchang;208 tao shangdang|Tự Công Lưu, người nước Bái, theo Tào Tháo từ đầu, làm Trung lĩnh quân. Chém Tuy Cố, cùng Từ Hoảng đốt xe lương quân Viên.
+卞秉|||190 F10 chenliu;200 tao xuchang;208 tao zhongshan|Em trai Biện phu nhân, theo Tào Tháo từ sớm, làm Biệt bộ tư mã nhiều năm mà không được thăng chức vì là họ ngoại.
+# --- Mã Đằng, Mã Siêu, Hán Trung
+成宜||tienphong|190 F17 wuwei;200 han jincheng;208 ma anding|Một trong các tướng Quan Trung, dấy quân cùng Mã Siêu và Hàn Toại chống Tào Tháo ở Đồng Quan, bị chém tại trận năm 211.
+傅干||nhinthau|200 ma wuwei|Tự Ngạn Tài, người Bắc Địa, con Phó Nhiếp. Khuyên Mã Đằng bỏ họ Viên theo Tào Tháo, sau làm Tham quân cho Tào Tháo.
+阿贵|||208 ma wuwei|Vua người Đê ở Hưng Quốc, có hơn vạn bộ lạc. Theo Mã Siêu dấy binh năm 211, bị Hạ Hầu Uyên diệt.
+杨昂||truykich|190 F18 hanzhong;200 lo hanzhong;208 lo hanzhong|Tướng của Trương Lỗ, từng được sai giúp Mã Siêu đánh Ký Thành, giữ Dương Bình quan chống Tào Tháo.
+杨任||dungtuong|190 F18 hanzhong;200 lo hanzhong;208 lo hanzhong|Tướng của Trương Lỗ, cùng Trương Vệ, Dương Ngang giữ Dương Bình quan. Diễn nghĩa kể ông bị Hạ Hầu Uyên chém.
+杨柏||lygian|190 F18 hanzhong;200 lo hanzhong;208 lo hanzhong|Tướng của Trương Lỗ, ghen ghét Mã Siêu nên gièm pha, khiến Mã Siêu bỏ sang Lưu Bị.
+昌奇|||190 F18 hanzhong;200 lo hanzhong;208 lo hanzhong|Bộ tướng của Dương Nhậm trong Tam Quốc diễn nghĩa, ra trận gặp Hạ Hầu Uyên thì bị chém.
+# --- Ích Châu
+贾龙||hieutrieu|189 yen chengdu;190 F19 chengdu|Tòng sự Ích Châu, dẹp quân Khăn Vàng Mã Tương rồi đón Lưu Yên vào Thục. Năm 191 đem quân chống Lưu Yên, thua và bị giết.
+任岐|||189 yen yongan;190 F19 chengdu|Kiền Vi thái thú, người Thục. Cùng Giả Long dấy quân chống Lưu Yên năm 191, bị giết.
+董扶||bachoc|189 yen chengdu;190 F19 chengdu|Tự Mậu An, người Quảng Hán, học rộng, giỏi đồ sấm. Nói với Lưu Yên rằng đất Ích Châu có khí thiên tử, rồi cùng ông vào Thục.
+赵韪||hieutrieu|189 yen yongan;190 F19 yongan;200 chuong yongan|Người Ba Tây, bỏ chức ở kinh theo Lưu Yên vào Thục, sau dựng Lưu Chương nối nghiệp. Năm 200 dấy quân chống Lưu Chương, bị giết ở Giang Châu năm 201.
+王商||trithe|189 yen zitong;190 F19 zitong;200 chuong zitong|Tự Văn Biểu, người Quảng Hán, nổi tiếng tài đức. Làm Thục quận thái thú mười năm, khuyến học khuyến nông, tiến cử nhiều hiền sĩ.
+程畿||trungnghia,tuthu|200 chuong jiangzhou;208 chuong jiangzhou;219 luu zitong;221 thuc jiangzhou|Tự Quý Nhiên, người Ba Tây, không chịu theo Bàng Hy phản Lưu Chương. Theo Lưu Bị đánh Ngô, thua ở Di Lăng vẫn không chịu chạy, tử trận năm 222.
+刘璝||cothu|200 chuong chengdu;208 chuong chengdu|Tướng của Lưu Chương, cùng Trương Nhậm, Lãnh Bao, Đặng Hiền chống Lưu Bị ở Phù Thành, thua lui về Miên Trúc.
+庞羲|||200 chuong zitong;208 chuong zitong|Người Hà Nam, bạn cũ của Lưu Yên, đưa các cháu Lưu Yên vào Thục. Làm Ba Tây thái thú, thông gia với Lưu Chương.
+高沛||cothu|200 chuong zitong;208 chuong zitong|Danh tướng của Lưu Chương, cùng Dương Hoài giữ Bạch Thủy quan. Bị Lưu Bị lừa đến gặp rồi chém năm 212.
+杨怀||cothu|200 chuong zitong;208 chuong zitong|Danh tướng của Lưu Chương giữ Bạch Thủy quan, nhiều lần khuyên đuổi Lưu Bị về Kinh Châu. Bị Lưu Bị giết năm 212.
+王累||trungnghia|200 chuong chengdu;208 chuong chengdu|Tòng sự của Lưu Chương. Treo ngược mình ở cửa châu can việc đón Lưu Bị vào Thục, không được nghe thì tự vẫn.
+张裔||vuongta|200 chuong chengdu;208 chuong chengdu;219 luu chengdu;221 thuc chengdu;225 thuc chengdu;228 thuc chengdu|Tự Quân Tự, người Thục, giỏi việc quan, được ví với Chung Do. Bị Ung Khải bắt đưa sang Ngô rồi trở về, coi việc phủ thừa tướng khi Gia Cát Lượng bắc phạt.
+张肃|||200 chuong chengdu;208 chuong chengdu|Anh Trương Tùng, làm Quảng Hán thái thú, dáng vẻ oai vệ. Sợ vạ lây nên tố cáo em ngầm theo Lưu Bị.
+郑度||thantoan|200 chuong zitong;208 chuong zitong|Người Quảng Hán, khuyên Lưu Chương đốt lúa bỏ đồng để tuyệt lương Lưu Bị. Lưu Chương không nỡ làm khổ dân nên không nghe.
+泠苞|Lãnh Bao|dungtuong|208 chuong chengdu|Tướng của Lưu Chương, giữ Phù Thành chống Lưu Bị. Diễn nghĩa kể ông định phá đê Phù Giang dìm quân Lưu Bị thì bị Ngụy Diên bắt.
+费诗||bienthuyet,trungnghia|208 chuong zitong;219 luu chengdu;221 thuc yongchang;225 thuc yongchang;228 thuc chengdu|Tự Công Cử, người Kiền Vi. Khéo lời thuyết phục Quan Vũ nhận ấn Tiền tướng quân. Can Lưu Bị xưng đế nên bị giáng xuống quận Vĩnh Xương.
+# --- Kinh Châu, Trương Tiện, bốn quận
+庞季||sutiet|190 F20 xiangyang;200 bieu xiangyang|Người Kinh Châu, một mình một ngựa cùng Khoái Việt vào thành Tương Dương khuyên hàng Trương Hổ, Trần Sinh cho Lưu Biểu.
+蔡勋|||190 F20 xiangyang;200 bieu xiangyang|Người họ Thái ở Tương Dương, tướng thủy quân dưới quyền Lưu Biểu trong Tam Quốc diễn nghĩa.
+王威||trungnghia|190 F20 xiangyang;200 bieu xiangyang|Tướng của Lưu Biểu. Khi Lưu Tông hàng Tào, ông xin mấy nghìn quân chặn đường hiểm bắt Tào Tháo nhưng Lưu Tông không nghe.
+刘先||bachoc|190 F20 jiangling;200 bieu xiangyang;208 tao xiangyang|Tự Thủy Tông, người Linh Lăng, học rộng nhớ dai. Biệt giá của Lưu Biểu, khuyên chủ theo Tào Tháo; sau làm Thượng thư lệnh nước Ngụy.
+韩嵩||nhinthau|190 F20 xiangyang;200 bieu xiangyang;208 tao xiangyang|Tự Đức Cao, người Nghĩa Dương. Đi sứ Hứa Xương về khen Tào Tháo, suýt bị Lưu Biểu giết. Tào Tháo lấy Kinh Châu thì cho làm Đại hồng lư.
+黄射||thuyquan|190 F20 jiangxia;200 bieu jiangxia|Con trưởng Hoàng Tổ, làm Chương Lăng thái thú, thân với Nễ Hành, xin Nễ Hành làm bài Anh vũ phú ngay giữa tiệc.
+苏飞||cauhien|190 F20 jiangxia;200 bieu jiangxia;208 ton chaisang|Đô đốc của Hoàng Tổ, quý tài Cam Ninh, giúp Cam Ninh sang Ngô. Khi bị bắt được Cam Ninh khóc xin tha mạng.
+邓龙||thuyquan|200 bieu jiangxia|Tướng của Hoàng Tổ, đem mấy nghìn quân vào Sài Tang, bị Chu Du bắt sống năm 206.
+陈就||thuyquan|200 bieu jiangxia|Đô đốc thủy quân của Hoàng Tổ, bị Lữ Mông chém ngay tại trận Hạ Khẩu năm 208.
+傅巽||bienthuyet|200 bieu xiangyang;208 tao xiangyang;219 tao xuchang;221 nguy luoyang;225 nguy luoyang;228 nguy luoyang|Tự Công Đễ, giỏi xét người, khen Bàng Thống là bậc nửa anh hùng. Khuyên Lưu Tông hàng Tào Tháo, làm Thượng thư nhà Ngụy.
+宋忠||bachoc|200 bieu xiangyang;208 tao xiangyang|Tự Trọng Tử, đại nho người Nam Dương, soạn Ngũ kinh chương cú cho Lưu Biểu. Người được sai sang báo Lưu Bị biết Lưu Tông đã hàng.
+向朗||bachoc|200 bieu jiangling;208 luu jiangxia;219 luu lingling;221 thuc zitong;225 thuc chengdu;228 thuc hanzhong|Tự Cự Đạt, người Nghi Thành, học trò Tư Mã Huy. Theo Lưu Bị coi bốn huyện ven sông. Giấu việc Mã Tắc bỏ trốn nên bị cách chức, về già vẫn tự tay sửa sách.
+杨龄||dondau|200 tien changsha;208 huyen changsha|Quản quân hiệu úy ở Trường Sa trong Tam Quốc diễn nghĩa, xin ra bắt Quan Vũ, chưa đầy ba hiệp thì bị chém.
+陈应||dondau|200 tien guiyang;208 pham guiyang|Quân hiệu ở quận Quế Dương trong Tam Quốc diễn nghĩa, giỏi dùng phi xoa. Thua Triệu Vân, trá hàng rồi bị chém.
+鲍隆||thancung|200 tien guiyang;208 pham guiyang|Quân hiệu ở quận Quế Dương trong Tam Quốc diễn nghĩa, từng bắn chết hai con hổ. Cùng Trần Ứng trá hàng Triệu Vân rồi bị chém.
+# --- Tôn thị
+孙河||hove|189 kien changsha;190 F21 changsha;200 ton lujiang|Tự Bá Hải, người trong họ Tôn Kiên, theo Tôn Kiên từ lúc dấy quân, coi quân tả hữu làm tâm phúc. Bị Quy Lãm, Đái Viên giết năm 204.
+凌操||tienphong,dungtuong|200 ton wu|Người Dư Hàng, theo Tôn Sách chinh chiến luôn xông lên trước. Đánh Hạ Khẩu phá tiên phong địch, trúng tên lạc tử trận năm 203. Cha của Lăng Thống.
+宋谦||dondau|200 ton chaisang;208 ton lujiang;219 ton guiyang;221 ngo jiangling;225 ngo guiyang|Tướng cũ của Tôn Sách, có mặt khi Tôn Sách đấu Thái Sử Từ ở Thần Đình. Theo Lục Tốn đánh Thục, phá năm trại địch.
+孙辅|||200 ton chaisang|Tự Quốc Nghi, em Tôn Bôn, cùng Tôn Sách dẹp Lư Lăng, làm Lư Lăng thái thú. Ngầm gửi thư cho Tào Tháo nên bị Tôn Quyền giam lỏng.
+全柔||andan|200 ton kuaiji;208 ton wu|Người Tiền Đường, từng làm quan trong triều, bỏ về khi Đổng Trác làm loạn. Đem quân theo Tôn Sách trước tiên, làm Quế Dương thái thú. Cha của Toàn Tông.
+贾华||hove|200 ton jianye;208 ton jianye|Tướng nhà Ngô. Diễn nghĩa kể ông được sai phục đao phủ ở chùa Cam Lộ định hại Lưu Bị.
+严畯||bachoc|208 ton jianye;219 ton jianye;221 ngo jiangxia;225 ngo jiangxia;228 ngo jiangxia|Tự Mạn Tài, người Bành Thành, thật thà ham học. Khi Lỗ Túc mất, ông khóc từ chối thay chức vì tự biết không quen việc quân.
+张承||vuongta,cauhien|208 ton jianye;219 ton changsha;221 ngo jianye;225 ngo jianye;228 ngo jianye|Tự Trọng Tự, con trưởng Trương Chiêu, cương trực, giỏi xét người. Làm Nhu Tu đô đốc, Phấn uy tướng quân. Thường quở Gia Cát Khác rằng kẻ làm bại họ Gia Cát chính là anh.
+顾劭||cauhien,trithe|208 ton wu|Tự Hiếu Tắc, con Cố Ung, bạn của Lục Tích, Bàng Thống. Hai mươi bảy tuổi làm Dự Chương thái thú, giáo hóa dân chúng, mất sớm.
+胡综||bachoc|208 ton chaisang;219 ton jianye;221 ngo jiangxia;225 ngo jiangxia;228 ngo jiangxia|Tự Vĩ Tắc, người Nhữ Nam, bạn học của Tôn Quyền. Văn thư, hịch, minh ước của nước Ngô phần nhiều do ông soạn.
+孙皎||cauhien,dungtuong|208 ton jianye;219 ton jiangxia|Tự Thúc Lãng, con Tôn Tĩnh, trọng nghĩa khinh tài, hay kết giao. Cùng Lữ Mông đánh Kinh Châu, bắt Quan Vũ, mất ngay cuối năm 219.
+吴范||bachoc|208 ton chaisang;219 ton jianye;221 ngo jiangxia|Tự Văn Tắc, người Thượng Ngu, giỏi xem khí trời. Đoán trước năm Lưu Biểu mất và ngày bắt được Quan Vũ.
+骆统||andan,vuongta|219 ton changsha;221 ngo jiangling;225 ngo jiangxia;228 ngo jiangxia|Tự Công Tự, người Cối Kê. Nhiều lần dâng lời xin nhẹ thuế thương dân. Theo Lục Tốn phá Thục, giữ Nhu Tu đánh lui Tào Nhân, mất năm 228.
+朱据||nhanduc|219 ton jianye;221 ngo jiangxia;225 ngo jiangxia;228 ngo jianye|Tự Tử Phạm, người Ngô quận, văn võ song toàn, con rể Tôn Quyền. Liều chết bênh thái tử Tôn Hòa nên bị ban chết năm 250.
+薛综||bienthuyet,bachoc|219 ton guiyang;221 ngo guiyang;225 ngo lingling;228 ngo kuaiji|Tự Kính Văn, người nước Bái, học trò Lưu Hi. Làm thái thú Hợp Phố, Giao Chỉ, ứng đối nhanh khiến sứ Thục cứng lời.
+郝普|||219 ton jiangxia;221 ngo guiyang;225 ngo guiyang;228 ngo guiyang|Tự Tử Thái, người Nghĩa Dương. Làm Linh Lăng thái thú cho Lưu Bị, bị Lữ Mông lừa nên mở thành hàng năm 215. Làm Đình úy nước Ngô, sau tự vẫn vì vụ Ẩn Phiên.
+留赞||dungtuong,tienphong|219 ton lujiang;221 ngo lujiang;225 ngo lujiang;228 ngo jianye|Tự Chính Minh, người Cối Kê. Chân bị thương co lại, tự cắt gân cho duỗi ra để ra trận. Trước khi đánh thường xõa tóc hét gọi trời rồi hát. Tử trận năm 255.
+赵咨||sutiet|221 ngo jiangxia|Tự Đức Độ, người Nam Dương, học rộng nhớ nhiều. Đi sứ nước Ngụy, ứng đối trước Tào Phi không làm nhục mệnh vua: người như thần thì xe chở đấu đong không xuể.
+张温||sutiet,bachoc|221 ngo wu|Tự Huệ Thứ, người Ngô quận, dung mạo tài hoa. Đi sứ nước Thục năm 224 được trọng vọng, về bị Tôn Quyền ghét danh tiếng nên phế bỏ.
+孙奂||hieuhoc|221 ngo jiangxia;225 ngo jiangxia;228 ngo jiangxia|Tự Quý Minh, em Tôn Kiểu, nối chức Giang Hạ thái thú. Thích đãi học trò, lập công trong trận Thạch Dương năm 226.
+吾粲||andan|221 ngo kuaiji;225 ngo kuaiji;228 ngo kuaiji|Tự Khổng Hưu, người Ngô quận, xuất thân nghèo mà cùng tiếng với Lục Tốn. Trong trận Động Khẩu cứu thuyền binh sĩ rơi xuống nước. Bênh thái tử nên bị hại năm 245.
+丁封|||221 ngo lujiang;225 ngo lujiang;228 ngo lujiang|Em Đinh Phụng, làm Hậu tướng quân nước Ngô, mất trước anh.
+周鲂||nghibinh,lygian|228 ngo chaisang|Tự Tử Ngư, người Dương Tiễn, Bà Dương thái thú. Năm 228 cắt tóc làm tin, viết bảy bức thư trá hàng lừa Tào Hưu vào trận Thạch Đình.
+陈表||nhanduc|228 ngo jianye|Tự Văn Áo, con thứ Trần Vũ, làm bạn với thái tử Tôn Đăng. Đem hết của nhà nuôi binh sĩ, ai cũng nguyện chết vì ông.
+唐咨||thuyquan|228 ngo lujiang|Người Lợi Thành nước Ngụy, bị quân nổi loạn tôn làm chủ năm 225, thua chạy ra biển sang Ngô, làm đến Tả tướng quân.
+朱异||tienphong|228 ngo guiyang|Tự Quý Văn, con Chu Hoàn. Mang quân cứu Gia Cát Đản ở Thọ Xuân không xong, bị Tôn Lâm giết năm 257.
+滕胤||andan|228 ngo jianye|Tự Thừa Tự, người Bắc Hải, mặt mũi khôi ngô, con rể Tôn Quyền. Thương dân, xử kiện rất tận tâm. Chống Tôn Lâm nên bị hại năm 256.
+吕据|||228 ngo jiangxia|Tự Thế Nghị, con Lữ Phạm. Đêm bão lớn lo giữ thuyền bè nên được Tôn Quyền khen. Dấy quân chống Tôn Lâm, thua thì tự vẫn năm 256.
+顾谭||vuongta|228 ngo wu|Tự Tử Mặc, cháu nội Cố Ung, bạn của thái tử Tôn Đăng, tính toán sổ sách chỉ bấm đốt tay. Bị gièm pha, đày sang Giao Châu.
+# --- Lưu Bị, Thục Hán
+刘琰||bienthuyet|200 luu xiapi;208 luu jiangxia;219 luu chengdu;221 thuc chengdu;225 thuc chengdu;228 thuc hanzhong|Tự Uy Thạc, người nước Lỗ, theo Lưu Bị từ Dự Châu, phong lưu giỏi đàm luận, luôn ngồi tiệc bên chủ. Nghi vợ có tư tình rồi hành hạ vợ nên bị xử chém năm 234.
+陈震||sutiet|200 vien pingyuan;208 luu jiangxia;219 luu chengdu;221 thuc chengdu;225 thuc chengdu;228 thuc chengdu|Tự Hiếu Khởi, người Nam Dương. Diễn nghĩa kể ông từng là mưu sĩ của Viên Thiệu. Năm 229 đi sứ Ngô mừng Tôn Quyền xưng đế, cùng ăn thề chia thiên hạ.
+夏侯兰|||208 luu jiangxia|Người Thường Sơn, đồng hương từ nhỏ của Triệu Vân. Bị Triệu Vân bắt ở Bác Vọng rồi tiến cử với Lưu Bị, làm Quân chính vì thông hiểu pháp luật.
+傅士仁|||219 luu jiangling|Chính sử chép là Sĩ Nhân, tự Quân Nghĩa, người Quảng Dương. Giữ Công An, oán Quan Vũ coi thường nên mở thành hàng Lữ Mông cuối năm 219.
+赵累||trungnghia|219 luu jiangling|Đô đốc dưới quyền Quan Vũ ở Kinh Châu, theo Quan Vũ đến cùng, bị bắt ở Chương Hương cuối năm 219.
+王甫||nhinthau,trungnghia|208 chuong chengdu;219 luu jiangling;221 thuc jiangzhou|Tự Quốc Sơn, người Quảng Hán, giỏi bàn luận về nhân vật. Làm Nghị tào tòng sự ở Kinh Châu, theo Lưu Bị đánh Ngô và mất ở Tỷ Quy năm 222.
+冯习|||219 luu yongan;221 thuc yongan|Tự Hưu Nguyên, người Nam Quận, làm Đại đốc của Lưu Bị khi đánh Ngô. Khinh địch nên thua, tử trận ở Di Lăng năm 222.
+张南@2|||219 luu jiangzhou;221 thuc yongan|Tự Văn Tiến, theo Lưu Bị từ Kinh Châu vào Thục. Lĩnh quân tiên phong đánh Ngô, tử trận ở Di Lăng năm 222.
+傅彤||tuthu,trungnghia|219 luu jiangzhou;221 thuc yongan|Người Nghĩa Dương. Đi chặn hậu khi Lưu Bị thua ở Di Lăng, quân chết hết vẫn mắng: chó Ngô, làm gì có tướng nhà Hán chịu hàng, rồi tử trận.
+陈式|||219 luu hanzhong;221 thuc yongan;225 thuc hanzhong;228 thuc hanzhong|Tướng nhà Thục, từng đánh Mã Minh các, coi thủy quân trong trận đánh Ngô. Năm 229 lấy hai quận Vũ Đô, Âm Bình.
+高翔||tienphong|219 luu hanzhong;221 thuc hanzhong;225 thuc hanzhong;228 thuc hanzhong|Người Nam Quận, theo Lưu Bị đánh Hán Trung. Đóng ở Liệt Liễu thành khi Mã Tắc mất Nhai Đình. Năm 231 cùng Ngụy Diên phá Tư Mã Ý.
+辅匡|||219 luu jiangzhou;221 thuc jiangzhou;225 thuc jiangzhou;228 thuc jiangzhou|Tự Nguyên Bật, người Tương Dương, theo Lưu Bị vào Thục, làm một cánh đốc quân khi đánh Ngô, đến chức Hữu tướng quân.
+王连||thuongtai|219 luu chengdu;221 thuc chengdu|Tự Văn Nghi, người Nam Dương, giữ thành không hàng nên được Lưu Bị quý. Làm Tư diêm hiệu úy, quản muối sắt thu lợi lớn cho nước.
+杨洪||trithe,nhinthau|219 luu chengdu;221 thuc chengdu;225 thuc chengdu;228 thuc chengdu|Tự Quý Hưu, người Kiền Vi. Khuyên Gia Cát Lượng dốc hết quân giữ Hán Trung: trai đánh trận, gái chở lương. Làm Thục quận thái thú, mất năm 228.
+李福|||221 thuc zitong;225 thuc jiangzhou;228 thuc chengdu|Tự Tôn Đức, người Phù huyện. Năm 234 được sai đến Ngũ Trượng Nguyên hỏi Gia Cát Lượng về người nối chức.
+费观|||219 luu jiangzhou;221 thuc jiangzhou;225 thuc jiangzhou|Tự Tân Bá, người Giang Hạ, con rể Lưu Chương, ra hàng Lưu Bị ở Miên Trúc. Làm Ba quận thái thú, Giang Châu đô đốc.
+宗预||sutiet|221 thuc chengdu;225 thuc chengdu;228 thuc hanzhong|Tự Đức Diễm, người Nam Dương. Đi sứ Ngô nói thẳng mà được Tôn Quyền quý như Đặng Chi, Phí Y.
+向宠||luyenbinh,aibinh|221 thuc jiangzhou;225 thuc chengdu;228 thuc chengdu|Cháu Hướng Lãng. Trận Di Lăng thua to riêng trại ông còn nguyên. Xuất sư biểu khen ông tính nết công bằng, am hiểu việc quân.
+郭攸之||trungnghia|225 thuc chengdu;228 thuc chengdu|Tự Diễn Trường, người Nam Dương, làm Thị trung, tính ôn hòa. Được Gia Cát Lượng nhắc tên trong Xuất sư biểu cùng Phí Y, Đổng Doãn.
+霍弋||cothu,andan|225 thuc chengdu;228 thuc hanzhong|Tự Thiệu Tiên, con Hoắc Tuấn. Gia Cát Lượng cho ở cùng Gia Cát Kiều. Về sau trấn giữ Nam Trung, dẹp Vĩnh Xương, đến khi Hậu chủ hàng mới chịu theo.
+董厥||vuongta|228 thuc hanzhong|Tự Cung Tập, người Nghĩa Dương, được Gia Cát Lượng khen là bậc lương sĩ, sau thay Trần Chi làm Thượng thư lệnh.
+诸葛乔|||225 thuc chengdu;228 thuc hanzhong|Tự Bá Tùng, con Gia Cát Cẩn, làm con nuôi Gia Cát Lượng. Cùng con em các tướng chở lương trong hang núi, mất năm 228 khi mới 25 tuổi.
+赵统|||228 thuc hanzhong|Con trưởng Triệu Vân, nối tước cha, làm Hổ bôn trung lang tướng, Đốc hành lĩnh quân.
+# --- Tào Ngụy
+李通||dungtuong,trungnghia|200 tao xuchang;208 tao xiangyang|Tự Văn Đạt, người Giang Hạ, giữ Dương An. Năm 200 chém sứ giả Viên Thiệu, một lòng theo Tào Tháo. Phá vòng vây Quan Vũ cứu Tào Nhân, mất trên đường năm 209.
+王忠|||200 tao xuchang|Người Phù Phong, cùng Lưu Đái nước Bái được Tào Tháo sai đánh Lưu Bị cuối năm 199 nhưng không thắng.
+吕虔||andan|200 tao puyang;208 tao puyang;219 tao puyang;221 nguy xiapi;225 nguy xiapi;228 nguy xiapi|Tự Tử Khác, người Nhậm Thành, Thái Sơn thái thú hơn mười năm, dẹp yên giặc núi. Tặng Vương Tường thanh đao báu dành cho bậc Tam công.
+赵俨||vuongta,nhinthau|200 tao xuchang;208 tao xiangyang;219 tao wan;221 nguy luoyang;225 nguy luoyang;228 nguy changan|Tự Bá Nhiên, người Dĩnh Xuyên, giữ yên huyện Lãng Lăng lúc Viên Thiệu dụ hàng. Theo Từ Hoảng cứu Phàn Thành, bày kế không đuổi Quan Vũ.
+杜袭||andan,tuthu|200 tao wan;208 tao xuchang;219 tao changan;221 nguy luoyang;225 nguy luoyang;228 nguy changan|Tự Tử Tự, người Dĩnh Xuyên. Giữ huyện Tây Ngạc chống quân Lưu Biểu bằng dăm chục người. Hạ Hầu Uyên chết, ông cùng Quách Hoài cử Trương Cáp thay, giữ yên lòng quân.
+刘延||cothu|200 tao puyang;208 tao puyang|Đông quận thái thú, bị Nhan Lương vây ở Bạch Mã đầu năm 200, mở đầu trận Quan Độ.
+王必||trungnghia|200 tao xuchang;208 tao xuchang|Theo Tào Tháo từ buổi gian nan, từng liều mình đi sứ Trường An. Giữ quân ở Hứa Đô, bị thương khi dẹp loạn Cảnh Kỷ và mất năm 218.
+牛金||tienphong|208 tao jiangling;219 tao xiangyang;221 nguy xiangyang;225 nguy xiangyang;228 nguy shangyong|Bộ tướng của Tào Nhân. Đem ba trăm quân ra Giang Lăng bị Chu Du vây kín, được Tào Nhân xông vào cứu. Về sau theo Tư Mã Ý.
+郑浑||dondien,trithe|208 tao shangdang;219 tao changan;221 nguy zhongshan|Tự Văn Công, em Trịnh Thái, người Khai Phong. Đi đâu cũng khuyên dân cày cấy, mở đập tưới ruộng, dân gọi là đập Trịnh Bi.
+徐宣||trungnghia|208 tao xiapi;219 tao ye;221 nguy luoyang;225 nguy luoyang;228 nguy luoyang|Tự Bảo Kiên, người Quảng Lăng, cùng tiếng với Trần Kiểu. Ngăn việc thay tướng giữ thành khi Tào Tháo mất, làm Thượng thư tả bộc xạ.
+徐商|||219 tao wan;221 nguy wan|Tướng nhà Ngụy, được Tào Tháo sai đem quân giúp Từ Hoảng giải vây Phàn Thành năm 219.
+吕建|||219 tao wan;221 nguy wan|Tướng nhà Ngụy, cùng Từ Thương đem quân đến chỗ Từ Hoảng giải vây Phàn Thành năm 219.
+吕常||cothu|219 tao xiangyang;221 nguy xiangyang|Tướng giữ Tương Dương khi Quan Vũ vây thành năm 219, kiên trì đến lúc được giải vây. Mất năm 221.
+裴潜||trithe|219 tao puyang;221 nguy luoyang;225 nguy xiangyang;228 nguy luoyang|Tự Văn Hành, người Hà Đông. Làm Đại quận thái thú khiến ba Thiền vu Ô Hoàn chịu phục. Từng nói Lưu Bị giữ được chỗ hiểm thì đủ làm chủ một phương.
+吴质||lygian|219 tao ye;221 nguy nanpi;225 nguy zhongshan;228 nguy zhongshan|Tự Quý Trọng, người Tế Âm, bạn thân của Tào Phi, bày kế khóc tiễn cha giúp Tào Phi được lòng Tào Tháo. Coi việc quân Hà Bắc, mất năm 230.
+刘放||bachoc|219 tao ye;221 nguy luoyang;225 nguy luoyang;228 nguy luoyang|Tự Tử Khí, người Trác quận, giỏi viết thư hịch. Cùng Tôn Tư nắm cơ mật ba đời vua Ngụy, thuyết Tào Duệ trao quyền cho Tào Sảng và Tư Mã Ý.
+孙资||nhinthau|219 tao ye;221 nguy luoyang;225 nguy luoyang;228 nguy luoyang|Tự Ngạn Long, người Thái Nguyên, Trung thư lệnh nhà Ngụy. Năm 228 khuyên Tào Duệ giữ chỗ hiểm chứ đừng đánh Hán Trung.
+王凌||trithe|219 tao zhongshan;221 nguy puyang;225 nguy puyang;228 nguy puyang|Tự Ngạn Vân, cháu Vương Doãn. Làm thứ sử Duyện, Thanh, Dương, Dự đều được lòng dân. Mưu phế Tào Phương chống Tư Mã Ý, việc lộ, uống thuốc độc năm 251.
+卫臻||vuongta|221 nguy luoyang;225 nguy luoyang;228 nguy luoyang|Tự Công Chấn, con Vệ Tư, người Trần Lưu. Làm Thượng thư bộ Lại, bàn việc thẳng thắn. Đoán đúng Gia Cát Lượng ra Tà Cốc chỉ để nhử quân.
+韩暨||tructhanh|221 nguy luoyang;225 nguy luoyang;228 nguy luoyang|Tự Công Chí, người Nam Dương. Làm guồng nước thổi bễ lò luyện sắt, lợi gấp ba sức ngựa, đồ sắt trong nước dư dùng.
+胡质||andan,trithe|221 nguy beihai;225 nguy beihai;228 nguy beihai|Tự Văn Đức, người Thọ Xuân, nổi tiếng thanh liêm, chết đi nhà chỉ còn áo vua ban và rương sách. Làm Đông Hoàn thái thú chín năm.
+乐綝||tienphong|221 nguy shouchun;225 nguy shouchun;228 nguy shouchun|Con Nhạc Tiến, quả cảm giống cha. Làm Dương Châu thứ sử, bị Gia Cát Đản tập kích giết năm 257.
+夏侯楙|||221 nguy changan;225 nguy changan;228 nguy changan|Tự Tử Lâm, con Hạ Hầu Đôn, con rể Tào Tháo. Trấn thủ Trường An mà không biết cầm quân. Ngụy Diên vì thế xin đi đường Tý Ngọ đánh úp.
+张虎@1|||225 nguy shouchun;228 nguy shouchun|Con Trương Liêu, nối tước cha, làm Thiên tướng quân.
+戴陵|||225 nguy luoyang;228 nguy changan|Can Tào Phi đi săn suýt mất mạng. Năm 231 theo Tư Mã Ý giữ Thượng Khuê chống Gia Cát Lượng.
+仓慈||andan,nhanduc|225 nguy changan;228 nguy wuwei|Tự Hiếu Nhân, người Hoài Nam. Làm Đôn Hoàng thái thú, nén bọn cường hào, bảo vệ thương nhân Tây Vực. Khi mất, người Hồ rạch mặt khóc thương.
+马遵|||225 nguy tianshui;228 nguy tianshui|Thiên Thủy thái thú năm 228. Nghe quân Thục ra Kỳ Sơn, nghi các quan theo địch nên bỏ chạy về Thượng Khuê, khiến Khương Duy phải sang Thục.
+梁绪|||225 nguy tianshui;228 nguy tianshui|Công tào quận Thiên Thủy, đồng liêu của Khương Duy. Theo Thục năm 228, làm đến Đại hồng lư.
+尹赏|||225 nguy tianshui;228 nguy tianshui|Chủ bạ quận Thiên Thủy, đồng liêu của Khương Duy. Theo Thục năm 228, làm đến Chấp kim ngô.
+梁虔|||228 nguy tianshui|Chủ ký quận Thiên Thủy, đồng liêu của Khương Duy. Theo Thục năm 228, làm đến Đại trường thu.
+秦朗|||228 nguy luoyang|Tự Nguyên Minh, con Đỗ thị, được Tào Tháo nuôi trong cung. Làm Kiêu kỵ tướng quân, phá Kha Bỉ Năng, đi giúp Tư Mã Ý năm 234.
+毌丘俭||kybinh|228 nguy luoyang|Tự Trọng Cung, người Hà Đông, bạn cũ của Tào Duệ. Phá Cao Câu Ly, chiếm kinh đô Hoàn Đô. Năm 255 dấy quân ở Thọ Xuân chống Tư Mã Sư, thua mà chết.
+苏由|||200 vien zhongshan|Tướng của Viên Thượng, ở lại giữ Nghiệp Thành cùng Thẩm Phối. Năm 204 định làm nội ứng cho Tào Tháo, việc lộ, đánh nhau trong thành rồi chạy sang Tào.
+吕旷|||200 vien shangdang|Tướng nhà họ Viên, giữ Đông Bình, năm 203 hàng Tào Tháo và được phong hầu. Diễn nghĩa kể ông bị Triệu Vân đâm chết ở Tân Dã.
+吕翔|||200 vien pingyuan|Tướng nhà họ Viên, cùng Lữ Khoáng hàng Tào Tháo năm 203. Diễn nghĩa kể ông bị Trương Phi giết ở Tân Dã.
+张顗|||200 vien zhongshan|Tướng của Viên Thượng, cùng Mã Diên ra hàng trước trận khi Tào Tháo vây Nghiệp Thành năm 204, làm quân Viên tan vỡ.
+李孚||bienthuyet,nhinthau|200 vien pingyuan|Tự Tử Hiến, người Cự Lộc, Chủ bạ của Viên Thượng. Năm 204 giả làm Đô đốc quân Tào, đi xuyên vòng vây vào Nghiệp Thành báo tin rồi lại lọt ra.
+韩珩||trungnghia|200 vien ji|Tự Tử Bội, người Đại quận, Biệt giá U Châu. Khi Tiêu Xúc bắt mọi người ăn thề theo Tào Tháo, ông nhất định không chịu vì chịu ơn họ Viên.
+孟岱|||200 vien ye|Tướng của Viên Thiệu, hiềm khích với Thẩm Phối. Sau trận Quan Độ xúi Viên Thiệu cho mình thay Thẩm Phối giữ Nghiệp Thành.
+管统||trungnghia|200 vien beihai|Đông Lai thái thú của Viên Đàm. Cả Thanh Châu làm phản, chỉ mình ông bỏ vợ con chạy đến với chủ; vợ con bị giặc giết.
+应劭||bachoc|200 vien ye|Tự Trọng Viễn, người Nhữ Nam, Thái Sơn thái thú. Lỡ việc đón Tào Tung nên bỏ sang Viên Thiệu. Soạn Phong tục thông nghĩa, Hán quan nghi.
+刘德然|||190 F02 pingyuan|Người Trác quận, cùng họ với Lưu Bị. Hồi trẻ hai người cùng theo học Lư Thực.
+刘元起||nhanduc|190 F02 pingyuan|Cha Lưu Đức Nhiên, chú trong họ của Lưu Bị. Thường chu cấp cho Lưu Bị ăn học như con mình, nói rằng trong họ có đứa trẻ này không phải người thường.
+申耽||nhinthau|200 lo shangyong;208 lo shangyong;219 luu shangyong;221 nguy wan|Hào tộc Thượng Dung, tụ mấy nghìn nhà dân, đi lại với Trương Lỗ rồi Tào Tháo. Hàng Lưu Bị năm 219, năm sau lại theo Ngụy.
+申仪|||200 lo shangyong;208 lo shangyong;219 luu shangyong;221 nguy shangyong;225 nguy shangyong;228 nguy shangyong|Em Thân Đam. Năm 220 đánh Lưu Phong để hàng Ngụy, giữ Ngụy Hưng. Có hiềm khích với Mạnh Đạt, chặn đường Mạnh Đạt liên lạc với Thục.
+羊衜|Dương Đạo|bachoc,andan|221 nguy shangdang;225 nguy shangdang;228 nguy shangdang|Người Thái Sơn, con rể Thái Ung, làm quan đến Thượng Đảng thái thú. Cha của Dương Hỗ.
+杨丑|||190 duong shangdang|Tướng của Trương Dương. Năm 198 giết Trương Dương để theo Tào Tháo, liền bị Tuy Cố giết.
+眭固||datap|190 duong shangdang|Tự Bạch Thố, vốn quân Hắc Sơn, về với Trương Dương. Giết Dương Sửu báo thù cho chủ, định theo Viên Thiệu, bị Sử Hoán chém ở Xạ Khuyển năm 199.
+穆顺||dondau|190 duong shangdang|Bộ tướng của Trương Dương trong Tam Quốc diễn nghĩa, ra đấu Lữ Bố ở Hổ Lao, bị đâm chết ngay.
+于夫罗||kybinh|190 duong shangdang|Thiền vu Nam Hung Nô, đem quân giúp nhà Hán rồi không về nước được. Từng bắt Trương Dương cùng làm phản, đánh cướp vùng Hà Nội, Lê Dương.
