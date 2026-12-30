@@ -25,36 +25,35 @@ rep('// ---------- random events ----------', rd('engine.js') + '// ---------- r
 rep("+ facFx(CUR_ST, CUR_ST?.officers?.[ids[0]]?.fac, key)) : 0);", "+ facFx(CUR_ST, CUR_ST?.officers?.[ids[0]]?.fac, key) + eliteTop(CUR_ST, ids, key)) : 0);")
 rep("  techMonth(D, st, say, rep, opts);   // v0.53\n", "  techMonth(D, st, say, rep, opts);   // v0.53\n  eliteMonth(D, st, say, opts);\n")
 rep("      const odds = Number.isFinite(res.r) ? ",
-    "      const elA = eliteFought(D, st, DA.ids, t.pos, res.atkLost / Math.max(1, troops)), elD = DA.defIds.length ? eliteFought(D, st, DA.defIds, null, res.win ? 0.6 : res.defLost / Math.max(1, res.defLost + tc.troops)) : [];\n"
-    "      st.lastBattle.el = [elA, elD];\n"
-    "      const elT = (elA.length ? ` · ${elA.join(', ')} xung trận` : '') + (elD.length ? ` · địch có ${elD.join(', ')}` : '');\n"
+    "      const elA = eliteFought(D, st, DA.ids, t.pos, res.atkLost / Math.max(1, troops), true), elD = DA.defIds.length ? eliteFought(D, st, DA.defIds, null, res.win ? 0.6 : res.defLost / Math.max(1, res.defLost + tc.troops)) : [], elN = L => L.map(k => ELITE[k].n).join(', ');\n"
+    "      const elT = (elA.length ? ` · ${elN(elA)} xung trận` : '') + (elD.length ? ` · địch có ${elN(elD)}` : '');\n"
     "      const odds = Number.isFinite(res.r) ? ")
+rep("        for (const x of army) x.city = tc.key;\n", "        for (const x of army) x.city = tc.key;\n        eliteEnter(st, o.fac, elA, tc.key);\n")
+rep("    if (!factionCities(st, loser).length) st.factions[loser].alive = false;", "    if (!factionCities(st, loser).length) { st.factions[loser].alive = false; if (fac) exodus += eliteSpoil(st, loser, fac); }")
 rep("địch mất ${res.defLost.toLocaleString('vi')}` + hero + conT : hero + conT;", "địch mất ${res.defLost.toLocaleString('vi')}` + elT + hero + conT : elT + hero + conT;")
 
 # ---- interface
 rep("// ---- v1.52 (Nam): Chiêu hiền page:", rd('ui.js') + "// ---- v1.52 (Nam): Chiêu hiền page:")
-rep("if (k === 'officers') return ntHead('TƯỚNG') + '<div class=\"nt-body\">' + officersPage() + '</div>';",
-    "if (k === 'officers') { const el = t === 'elite'; return ntHead(el ? 'ĐỘI TINH NHUỆ' : 'TƯỚNG') + ntTabs([['', 'Tướng'], ['elite', 'Tinh nhuệ']], el ? 'elite' : '') + '<div class=\"nt-body\">' + (el ? elitePage() : officersPage()) + '</div>'; }")
+rep("    if (k === 'equip') return ntHead(", "    if (k === 'elite') return ntHead('ĐỘI TINH NHUỆ', 'nt-back') + '<div class=\"nt-body\">' + elitePage(t) + '</div>';\n    if (k === 'equip') return ntHead(")
+rep("    h += `<div class=\"cheer1\">${cheerBtn(key)}</div>`;", "    h += eliteBox(key);\n    h += `<div class=\"cheer1\">${cheerBtn(key)}</div>`;")
 rep("    case 'ocard': openOff(v); break;",
     "    case 'ocard': openOff(v); break;\n"
     "    case 'el-info': eliteInfo(v); break;\n"
-    "    case 'el-ask': eliteAsk(v); break;\n"
-    "    case 'el-raise': { const r = eliteRaise(st, v); r.ok ? eliteDone(`Đã lập ${ELITE[r.k].n}, tháng sau ra trận`) : toast(r.reason); break; }\n"
+    "    case 'el-page': openPage('elite', v); A.sheetBack = { kind: 'city', key: v, tab: 'mil' }; break;\n"
+    "    case 'el-ask': eliteAsk(v, b.dataset.k); break;\n"
+    "    case 'el-raise': { const r = eliteRaise(st, st.player, v, b.dataset.k); r.ok ? eliteDone(`Đã lập ${ELITE[v].n}, tháng sau sẵn sàng`) : toast(r.reason); break; }\n"
     "    case 'el-up': { const r = eliteUp(st, st.player, v); r.ok ? eliteDone(`${ELITE[v].n} lên cấp ${ELV[st.elite[st.player][v].lv - 1]}`) : toast(r.reason); break; }\n"
-    "    case 'el-lead': eliteLeadPick(v); break;\n"
-    "    case 'el-lead-go': { const r = eliteLead(st, st.player, b.dataset.k, v); r.ok ? eliteDone(`${D.officers[v].n} nhận dẫn ${ELITE[b.dataset.k].n}`) : toast(r.reason); break; }\n"
+    "    case 'el-move': eliteMovePick(v); break;\n"
+    "    case 'el-move-go': { const r = eliteMove(st, st.player, b.dataset.k, v); r.ok ? eliteDone(`${ELITE[b.dataset.k].n} lên đường tới ${D.cities[v].name.vi}`) : toast(r.reason); break; }\n"
     "    case 'el-drop': modal(`<div class=\"ribbon\"><b>Giải tán ${esc(ELITE[v].n)}?</b></div><p class=\"tls\">Quân phí và mọi cấp đã nâng sẽ mất. Muốn có lại phải lập từ đầu.</p><div class=\"actions\"><button class=\"parch-btn\" data-a=\"close\">Giữ lại</button><button class=\"endturn\" data-a=\"el-drop-go\" data-v=\"${v}\">Giải tán</button></div>`); break;\n"
     "    case 'el-drop-go': eliteDrop(st, st.player, v); eliteDone(`Đã giải tán ${ELITE[v].n}`); break;")
 # money shown to the player
 rep("- u.gold - adminOf(B, D, cs) - salary, goldNet: market - u.gold - adminOf(B, D, cs), salary,", "- u.gold - adminOf(B, D, cs) - eliteKeep(st, st.player) - salary, goldNet: market - u.gold - adminOf(B, D, cs) - eliteKeep(st, st.player), salary,")
 rep(".gold - adminOf(B, D, cs);\n", ".gold - adminOf(B, D, cs) - eliteKeep(st, st.player);\n", 2)
 rep("${lr('castle', `Cai quản ${cs.length} thành`", "${eliteKeep(st, st.player) ? lr('troops', 'Quân phí đội tinh nhuệ', '−' + fmt(eliteKeep(st, st.player)), 'neg') : ''}${lr('castle', `Cai quản ${cs.length} thành`")
-# attack window: which units march, which ones wait there (only when their officer is known)
-rep("    <p class=\"posn\">${(p => ", "    ${(L => L.length ? `<p class=\"elm\">⚑ ${L.map(k => { const e = A.st.elite[A.st.player][k]; return `${esc(elTag(A.st, A.st.player, k))}: ${e.r > A.st.turn ? 'tháng sau mới ra trận' : esc(elWords(A.st, A.st.player, k, e))}`; }).join('<br>⚑ ')}</p>` : '')(elMine(A.st, posIds(g.pos)))}\n    <p class=\"posn\">${(p => ")
-rep("${row('🌾', 'Lương hành quân', `×${(1 +", "${(L => L.length ? row('⚑', 'Tinh nhuệ địch', L.map(([k]) => esc(elTag(st, c.owner, k))).join(', ')) : '')(c.owner ? elitesOf(st, c.owner).map(k => [k, st.elite[c.owner][k].c]).filter(([, id]) => defIds.includes(id) && knownOff(id)) : [])}${row('🌾', 'Lương hành quân', `×${(1 +")
-rep("<b>${esc(d.n)}${at ? `<small class=\"lead\">${at.n}</small>` : ''}", "<b>${esc(d.n)}${eliteBy(st, o.id) ? `<small class=\"lead\">⚑ ${esc(ELITE[eliteBy(st, o.id)].n)}</small>` : ''}${at ? `<small class=\"lead\">${at.n}</small>` : ''}")
-# officer card
-rep("  let h = `<div class=\"oc\"><div class=\"oc-art\">", "  { const k = o && eliteBy(st, oid); if (k) extra.push(`Dẫn ${elTag(st, o.fac, k)}${mine ? `: ${elWords(st, o.fac, k, st.elite[o.fac][k])}` : ''}`); else if (EL_BY[oid]) extra.push(`Có thể lập ${ELITE[EL_BY[oid]].n}`); }\n  let h = `<div class=\"oc\"><div class=\"oc-art\">")
+# attack window: which units march, which ones wait there (only when an officer there is known)
+rep("    <p class=\"posn\">${(p => ", "    ${(L => L.length ? `<p class=\"elm\">⚑ ${L.map(k => { const e = A.st.elite[A.st.player][k]; return `${esc(elTag(A.st, A.st.player, k))}: ${e.r > A.st.turn || e.f === A.st.turn ? elWhen(A.st, e) : esc(elWords(A.st, k, e))}`; }).join('<br>⚑ ')}</p>` : '')(elWith(A.st, posIds(g.pos)))}\n    <p class=\"posn\">${(p => ")
+rep("${row('🌾', 'Lương hành quân', `×${(1 +", "${(L => L.length ? row('⚑', 'Tinh nhuệ địch', L.map(k => esc(elTag(st, c.owner, k))).join(', ')) : '')(c.owner && defIds.some(knownOff) ? elHere(st, c.key) : [])}${row('🌾', 'Lương hành quân', `×${(1 +")
 i = s.rindex('</style>', 0, s.index('<script>window.__TQ_DATA__='))
 s = s[:i] + rd('style.css') + s[i:]
 
