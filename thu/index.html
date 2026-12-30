@@ -3438,6 +3438,17 @@ svg .tbord .frt { display: none; }
 .tlo { display: flex; flex-direction: column; gap: 8px; } .tlo button { text-align: left; padding: 10px 12px; border: 1.5px solid #b4893d; border-radius: 8px; background: linear-gradient(#fcf4de, #f1e0ba); color: #3d2a1b; } .tlo button b { display: block; font: 700 17px/1.25 var(--serif); color: #7a1408; } .tlo button small { font-size: 13.5px; line-height: 1.35; color: #5c4527; white-space: normal; } .tlo button:disabled { opacity: .5; }
 .orow.dpr.gon { background: #f3d99a; }
 .sk-s { margin: 8px 4px; font: italic 600 16px/1.4 var(--serif); color: #7a1408; text-align: center; }
+/* elite units */
+.elr { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-bottom: 1px solid #dcc596; } .elr:last-child { border-bottom: 0; }
+.elr > .p { flex: none; width: 70px; height: 70px; padding: 0; border: 2px solid #b4893d; border-radius: 8px; overflow: hidden; background: #3b1c10; } .elr > .p .pt { width: 100%; height: 100%; border: 0; border-radius: 0; display: block; } .elr > .p i { font: 700 30px var(--serif); color: #e6c98a; }
+.elr .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } .elr .t > b { font: 700 17px/1.2 var(--serif); color: #8c1e10; } .elr .t > b em { margin-left: 7px; padding: 1px 6px; border-radius: 4px; background: #8c2a1d; color: #fff0c9; font: 700 11.5px var(--ui); white-space: nowrap; }
+.elr small { font-size: 13px; line-height: 1.3; color: #5a3a1e; } .elr small.fx { color: #2f5f2f; font-weight: 600; } .elr .warn { color: #a3261a; font-weight: 700; }
+.elb { position: relative; height: 17px; border-radius: 4px; background: #7d6444; overflow: hidden; } .elb i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#5f9a48, #3d7030); } .elb u { position: relative; display: block; text-align: center; text-decoration: none; font: 700 12px/17px var(--ui); color: #fff; text-shadow: 0 1px 2px #000a; }
+.elr .bt { display: flex; gap: 6px; align-items: center; } .elr .mini { min-height: 40px; } .elr .bt .mini { flex: 1; } .elr .go { flex: none; min-width: 78px; } .elr .mini:disabled { opacity: .55; } .elr .mx2 { flex: 1; text-align: center; font: 700 12.5px var(--ui); color: #6b5338; }
+.elf { display: block; width: 100%; min-height: 44px; padding: 7px 0; border: 0; border-bottom: 1px solid #dcc596; background: none; text-align: left; color: #3d2a1b; } .elf:last-child { border-bottom: 0; } .elf b { display: block; font: 700 15.5px var(--serif); color: #8c1e10; } .elf small { font-size: 13px; color: #5a3a1e; }
+.elv { margin: 0; padding: 6px 2px; border-bottom: 1px solid #dcc596; font-size: 14px; line-height: 1.35; color: #2f5f2f; } .elv b { margin-right: 8px; color: #8c1e10; } .elv small { display: block; font-size: 12.5px; color: #6b5338; }
+.elm { margin: 2px 0 4px; font-size: 13px; line-height: 1.35; color: #2f5f2f; font-weight: 600; } .elo { color: #a3261a; }
+#modal .atkhead:not(.crow), #modal .atklist .orow { grid-template-columns: 20px 48px minmax(0, 1fr) repeat(4, 30px); }   /* faces covered the first letters of the names */
 </style>
 </head>
 <body>
@@ -3850,7 +3861,7 @@ const hasSk = (D, oid, k) => skKeys(D, oid).some(x => x === k || D.balance.skill
 const skFx = (D, oid, key) => oid ? skillsOf(D.balance, D, oid).reduce((a, x) => a + (x.fx?.[key] || 0), 0) + (GIFT_FX.has(key) ? giftPlus(D, oid, key) : 0) + (itemFx(CUR_ST, oid)[key] || 0) : 0;   // v1.81: worn items too
 // v1.81: what the women of his realm add to it, and her own gift for duels
 const giftPlus = (D, oid, key) => { const f = CUR_ST?.officers?.[oid]?.fac; return (f ? giftE(D, CUR_ST, f).E[key] || 0 : 0) + (key === 'duel' && D.officers[oid].f ? giftOf(D, oid)?.[2].solo || 0 : 0); };
-const skTop = (D, ids, key) => (ids?.length ? Math.min(key === 'sup' ? 90 : 1e9, ids.reduce((a, id) => Math.max(a, skFx(D, id, key)), 0) + facFx(CUR_ST, CUR_ST?.officers?.[ids[0]]?.fac, key)) : 0);
+const skTop = (D, ids, key) => (ids?.length ? Math.min(key === 'sup' ? 90 : 1e9, ids.reduce((a, id) => Math.max(a, skFx(D, id, key)), 0) + facFx(CUR_ST, CUR_ST?.officers?.[ids[0]]?.fac, key) + eliteTop(CUR_ST, ids, key)) : 0);
 function skillMult(B, D, oid, type) {
   let m = 1;
   for (const x of skillsOf(B, D, oid)) if (x.active) m += (x.eff[type] ?? 1) * (DEV_TASKS.has(type) ? (x.eff.dev ?? 1) : 1) - 1;
@@ -5439,6 +5450,160 @@ function seekGo(D, st, i, a) {
 }
 function seekNo(D, st, i) { const q = st.offers?.[i], o = q && st.officers[q.oid]; if (!q) return null; st.offers.splice(i, 1); if (o) o.cdJoin = { ...(o.cdJoin || {}), [st.player]: st.turn + SEEK.cd }; return { ...q, msg: `${D.officers[q.oid].n} từ biệt ra đi` }; }
 
+// ---------- elite units (Nam 2026-12-30: "chiêu mộ và nâng cấp", every realm has one or more, tied to certain officers:
+// only a realm that has the officer can raise the unit; dear to raise and to keep, so that nobody has many) ----------
+// k: { n name, m men, o officers who can raise and lead it, fx level I (same keys as skills), src h = history, n = novel, g = named by games, d }
+const ELITE = {
+  hobao: { n: 'Hổ Báo kỵ', m: 1000, o: ['O0039', 'O0054', 'O0058'], fx: { atkp: 6, catch: 12 }, src: 'h', d: 'Kỵ binh tinh nhuệ nhất của Tào Tháo, lính bù vào phải chọn trong trăm người. Tào Thuần, Tào Hưu, Tào Chân từng thống lĩnh.' },
+  hove: { n: 'Hổ Vệ quân', m: 800, o: ['O0863', 'O0132'], fx: { hold: 6, guard: 15 }, src: 'h', d: 'Hổ sĩ hộ vệ bên mình Tào Tháo, theo Hứa Chử; Điển Vi trước đó cũng dẫn mấy trăm thân binh canh trướng.' },
+  thanhchau: { n: 'Thanh Châu binh', m: 5000, o: ['O0037'], fx: { atkp: 4, save: 8 }, src: 'h', d: 'Năm 192 Tào Tháo thu hàng quân Khăn Vàng Thanh Châu, chọn người tinh nhuệ lập thành.' },
+  bachnhi: { n: 'Bạch Nhĩ binh', m: 800, o: ['O0071'], fx: { hold: 6, mor: 4 }, src: 'h', d: 'Quân hộ vệ của Lưu Bị do Trần Đáo thống lĩnh, Gia Cát Lượng khen là tinh binh bậc nhất phía tây.' },
+  hieudao: { n: 'Hiệu Đao thủ', m: 500, o: ['O0232'], fx: { atkp: 5, awe: 4 }, src: 'n', d: 'Năm trăm đao thủ theo Quan Vũ trong Tam Quốc diễn nghĩa.' },
+  liennu: { n: 'Liên Nỗ quân', m: 1000, o: ['O1117'], fx: { hold: 6, awe: 3 }, src: 'h', d: 'Quân dùng nỏ liên châu "Nguyên nhung" do Gia Cát Lượng cải tiến, một lần bắn mười mũi.' },
+  vodang: { n: 'Vô Đương phi quân', m: 3000, o: ['O0750'], fx: { hold: 4, siege: 10 }, src: 'h', d: 'Lính khỏe vùng Nam Trung dời về Thục sau năm 225, chia năm bộ; Vương Bình thống lĩnh năm bộ từ năm 228.' },
+  hobo: { n: 'Hổ Bộ quân', m: 5000, o: ['O0340'], fx: { atkp: 5, save: 5 }, src: 'h', d: 'Bộ binh tinh nhuệ của Thục Hán, Gia Cát Lượng giao cho Khương Duy huấn luyện năm, sáu nghìn người.' },
+  giaiphien: { n: 'Giải Phiền binh', m: 2000, o: ['O0257'], fx: { atkp: 5, mor: 3 }, src: 'h', d: 'Quân tinh nhuệ của Đông Ngô, Hàn Đương từng dẫn cùng quân cảm tử đi dẹp giặc Đan Dương.' },
+  camphaam: { n: 'Cẩm Phàm quân', m: 800, o: ['O0194'], fx: { atkp: 5, awe: 4 }, src: 'h', d: 'Đám thủ hạ đeo chuông, treo buồm gấm của Cam Ninh; ông từng dẫn trăm người cướp trại Tào Tháo.' },
+  camtu: { n: 'Cảm Tử quân', m: 200, o: ['O0152', 'O0409'], fx: { siege: 8, awe: 4 }, src: 'h', d: 'Năm 208 Đổng Tập và Lăng Thống mỗi người dẫn trăm lính cảm tử mặc hai lớp giáp phá cửa sông của Hoàng Tổ.' },
+  danduong: { n: 'Đan Dương binh', m: 4000, o: ['O0714', 'O0669', 'O0804'], fx: { atkp: 4, save: 6 }, src: 'h', d: 'Đất Đan Dương nổi tiếng nhiều lính giỏi, Đào Khiêm từng cấp cho Lưu Bị bốn nghìn người.' },
+  tiendang: { n: 'Tiên Đăng tử sĩ', m: 800, o: ['O0595'], fx: { atkp: 4, siege: 10 }, src: 'h', d: 'Tám trăm lính của Khúc Nghĩa nấp sau khiên, dùng nỏ phá kỵ binh Công Tôn Toản ở Giới Kiều.' },
+  daikich: { n: 'Đại Kích sĩ', m: 1000, o: ['O1027'], fx: { hold: 6, wall: 6 }, src: 'g', d: 'Lính cầm kích lớn hộ vệ Viên Thiệu ở Giới Kiều; việc giao cho Trương Cáp thống lĩnh là theo các game Tam Quốc.' },
+  bachma: { n: 'Bạch Mã Nghĩa Tòng', m: 3000, o: ['O0218', 'O1069'], fx: { atkp: 6, awe: 3 }, src: 'h', d: 'Kỵ binh cưỡi ngựa trắng, giỏi bắn cung của Công Tôn Toản. Triệu Vân từng làm kỵ tướng dưới quyền ông.' },
+  uchau: { n: 'U Châu đột kỵ', m: 3000, o: ['O0462'], fx: { atkp: 5, catch: 10 }, src: 'h', d: 'Kỵ binh xung trận đất U Châu, nổi danh từ thời Quang Vũ dựng nghiệp.' },
+  ohoan: { n: 'Ô Hoàn đột kỵ', m: 3000, o: ['O0706'], fx: { atkp: 6, save: 4 }, src: 'h', d: 'Kỵ binh ba quận Ô Hoàn, về sau theo Tào Tháo và được gọi là danh kỵ thiên hạ.' },
+  lieudong: { n: 'Liêu Đông thiết kỵ', m: 2000, o: ['O0206', 'O0211', 'O0208', 'O0215'], fx: { atkp: 4, hold: 4 }, src: 'g', d: 'Kỵ binh của họ Công Tôn ở Liêu Đông; tên gọi đặt cho game.' },
+  phihung: { n: 'Phi Hùng quân', m: 3000, o: ['O0383'], fx: { atkp: 5, mor: 4 }, src: 'n', d: 'Ba nghìn quân tâm phúc của Đổng Trác giữ My Ổ trong Tam Quốc diễn nghĩa, Lý Thôi là một tướng coi giữ.' },
+  tayluong: { n: 'Tây Lương thiết kỵ', m: 5000, o: ['O0156', 'O0523', 'O0512'], fx: { atkp: 7 }, src: 'h', d: 'Kỵ binh Lương Châu quen trận mạc, dùng trường mâu, khiến Tào Tháo khốn đốn ở Đồng Quan năm 211.' },
+  nghiatong: { n: 'Nghĩa Tòng Hồ kỵ', m: 3000, o: ['O0268'], fx: { atkp: 4, save: 7 }, src: 'h', d: 'Kỵ binh Hồ vùng Hoàng Trung ở Lương Châu, nổi dậy năm 184 rồi theo Hàn Toại.' },
+  hamtran: { n: 'Hãm Trận Doanh', m: 700, o: ['O0201'], fx: { siege: 12, atkp: 4 }, src: 'h', d: 'Hơn bảy trăm quân của Cao Thuận, giáp trụ tinh nhuệ chỉnh tề, đánh đâu cũng vỡ nên có tên này.' },
+  tinhchau: { n: 'Tịnh Châu lang kỵ', m: 2000, o: ['O0494', 'O1012', 'O0140'], fx: { atkp: 6, awe: 3 }, src: 'g', d: 'Kỵ binh Tịnh Châu của Đinh Nguyên, sau theo Lữ Bố; chữ "lang kỵ" do đời sau đặt.' },
+  hoainam: { n: 'Hoài Nam tinh giáp', m: 2000, o: ['O0331'], fx: { hold: 4, mor: 4 }, src: 'g', d: 'Bộ binh của Kỷ Linh, đại tướng dưới trướng Viên Thuật; tên gọi đặt cho game.' },
+  quytot: { n: 'Quỷ tốt', m: 2000, o: ['O1013', 'O1025'], fx: { hold: 4, dmor: 6 }, src: 'h', d: 'Tín đồ Ngũ Đấu Mễ đạo mới nhập môn được gọi là quỷ tốt, là lực lượng của Trương Lỗ ở Hán Trung.' },
+  dongchau: { n: 'Đông Châu binh', m: 3000, o: ['O0454', 'O0464'], fx: { hold: 5, save: 5 }, src: 'h', d: 'Dân Nam Dương, Tam Phụ chạy vào Ích Châu được Lưu Yên thu làm lính, về sau liều chết cứu Lưu Chương.' },
+  thuyquan: { n: 'Kinh Châu thủy quân', m: 5000, o: ['O0026'], fx: { hold: 5, awe: 3 }, src: 'h', d: 'Thủy quân của Lưu Biểu, đến năm 208 có hàng nghìn chiến thuyền, Thái Mạo coi giữ.' },
+  ngukhe: { n: 'Ngũ Khê Man binh', m: 3000, o: ['O0610'], fx: { atkp: 5, siege: 5 }, src: 'h', d: 'Quân Man ở năm khe đất Vũ Lăng, theo Sa Ma Kha giúp Lưu Bị đánh Ngô năm 222.' },
+  ngohieu: { n: 'Bắc quân Ngũ hiệu', m: 3500, o: ['O0279'], fx: { hold: 4, mor: 5 }, src: 'h', d: 'Năm doanh cấm quân giữ kinh thành Lạc Dương, dưới quyền Đại tướng quân Hà Tiến.' },
+  hoangcan: { n: 'Hoàng Cân lực sĩ', m: 3000, o: ['O1008', 'O0985', 'O1011'], fx: { atkp: 3, mor: 6 }, src: 'n', d: 'Lực sĩ khăn vàng của Trương Giác, tên gọi theo Diễn nghĩa.' },
+  danggiap: { n: 'Đằng Giáp binh', m: 3000, o: ['O0815'], fx: { hold: 8 }, src: 'n', d: 'Quân Ô Qua mặc giáp mây tẩm dầu, đao tên không thủng, trong Tam Quốc diễn nghĩa.' },
+  tuongbinh: { n: 'Tượng binh', m: 1000, o: ['O0547', 'O0537'], fx: { siege: 8, awe: 4 }, src: 'n', d: 'Voi trận và thú dữ của Mộc Lộc Đại Vương giúp Mạnh Hoạch, trong Tam Quốc diễn nghĩa.' },
+  // every other lord has at least his own guard
+  thanve: { n: 'Thân Vệ quân', m: 1000, o: [], lord: 1, fx: { hold: 4, mor: 3 }, src: 'h', d: 'Thân binh theo hộ vệ chúa công, thế lực nào cũng có.' },
+};
+// numbers Nam may tune
+const ELC = { raise: 2500, more: 0.8, up: [0, 3000, 6000], need: [0, 2, 5], keep: [150, 250, 400], keepMore: 0.35,
+  mul: [1, 1.5, 2], heal: 12, hungry: 25, other: 0.75, min: 10, aiShare: 0.1, aiKeep: 1500 };
+const EL_BY = {}; for (const [k, x] of Object.entries(ELITE)) for (const id of x.o) EL_BY[id] = k;
+const ELV = ['I', 'II', 'III'];
+// st.elite[realm][k] = { c officer leading it, lv 1-3, s strength 0-100, w battles, r first turn it can fight }
+const elAll = st => st.elite || (st.elite = {});
+const D_NAME = id => CUR_D?.officers[id]?.n || '';
+const elKind = (st, oid) => EL_BY[oid] || (st.factions[st.officers[oid]?.fac]?.ruler === oid ? 'thanve' : null);
+const elKeys = (st, fid) => Object.keys(st.elite?.[fid] || {});
+// Nam 2026-12-30: the officer is needed to raise the unit; then it belongs to the realm and stays when he leaves.
+// Anybody may lead it, but only its own officers bring out its full strength.
+const elOwn = (st, fid, k, oid) => ELITE[k].o.includes(oid) || (!!ELITE[k].lord && st.factions[fid]?.ruler === oid);
+const elLed = (st, fid, k) => { const e = st.elite?.[fid]?.[k], o = e && st.officers[e.c]; return !!o && o.st === 'active' && o.fac === fid; };
+const elitesOf = (st, fid) => elKeys(st, fid).filter(k => elLed(st, fid, k));   // those with a leader
+const eliteBy = (st, oid) => { const f = st.officers[oid]?.fac; return f && st.elite?.[f] ? elitesOf(st, f).find(k => st.elite[f][k].c === oid) || null : null; };
+const elitePct = (st, fid, k, e) => (e.r > st.turn ? 0 : ELC.mul[e.lv - 1] * (0.4 + 0.6 * e.s / 100) * (elOwn(st, fid, k, e.c) ? 1 : ELC.other));
+const eliteFx = (st, fid, k, e) => Object.fromEntries(Object.entries(ELITE[k].fx).map(([x, v]) => [x, Math.round(v * elitePct(st, fid, k, e))]).filter(x => x[1]));
+// what the units of the officers on the field add: two units with the same effect do not add up, the better one counts
+function eliteTop(st, ids, key) {
+  const fid = st?.officers?.[ids[0]]?.fac, E = fid && st.elite?.[fid];
+  let v = 0;
+  if (E) for (const k in E) if (ELITE[k].fx[key] && ids.includes(E[k].c) && elLed(st, fid, k)) v = Math.max(v, Math.round(ELITE[k].fx[key] * elitePct(st, fid, k, E[k])));
+  return v;
+}
+const eliteCost = (st, fid) => Math.round(ELC.raise * (1 + ELC.more * elKeys(st, fid).length) / 100) * 100;
+const eliteKeep1 = (lv, n) => Math.round(ELC.keep[lv - 1] * (1 + ELC.keepMore * Math.max(0, n - 1)) / 10) * 10;
+const eliteKeep = (st, fid) => { const L = elKeys(st, fid); return L.reduce((a, k) => a + eliteKeep1(st.elite[fid][k].lv, L.length), 0); };
+// monthly cost if one more is raised (no k) or unit k goes up a level
+function eliteKeepIf(st, fid, k) { const L = elKeys(st, fid), n = L.length + (k ? 0 : 1); return L.reduce((a, x) => a + eliteKeep1(st.elite[fid][x].lv + (x === k ? 1 : 0), n), k ? 0 : eliteKeep1(1, n)); }
+function eliteCan(st, oid) {
+  const o = st.officers[oid], f = st.factions[o?.fac], k = o && elKind(st, oid);
+  if (!f || o.st !== 'active' || !k) return fail('Tướng này không có đội tinh nhuệ');
+  const e = st.elite?.[o.fac]?.[k];
+  if (e) return fail('Ta đã có đội này');
+  const cost = eliteCost(st, o.fac);
+  return f.gold < cost ? fail(`Thiếu ngân lượng (cần ${cost.toLocaleString('vi')})`) : { ok: true, cost, k };
+}
+function eliteRaise(st, oid) {
+  const r = eliteCan(st, oid), fid = st.officers[oid]?.fac;
+  if (!r.ok) return r;
+  st.factions[fid].gold -= r.cost;
+  const E = elAll(st); const busy = eliteBy(st, oid);
+  (E[fid] = E[fid] || {})[r.k] = { c: busy ? null : oid, lv: 1, s: 100, w: 0, r: st.turn + 1 };
+  return r;
+}
+function eliteUpCan(st, fid, k) {
+  const e = st.elite?.[fid]?.[k];
+  if (!e) return fail('Chưa chiêu mộ');
+  if (e.lv >= 3) return fail('Đã cấp cao nhất');
+  if (e.w < ELC.need[e.lv]) return fail(`Cần dự ${ELC.need[e.lv]} trận (mới ${e.w})`);
+  const cost = ELC.up[e.lv];
+  return st.factions[fid].gold < cost ? fail(`Thiếu ngân lượng (cần ${cost.toLocaleString('vi')})`) : { ok: true, cost };
+}
+function eliteUp(st, fid, k) {
+  const r = eliteUpCan(st, fid, k);
+  if (r.ok) { st.factions[fid].gold -= r.cost; st.elite[fid][k].lv++; }
+  return r;
+}
+// give the unit to another officer: it needs a month to get used to him
+function eliteLead(st, fid, k, oid) {
+  const e = st.elite?.[fid]?.[k], o = st.officers[oid];
+  if (!e || !o || o.st !== 'active' || o.fac !== fid) return fail('Tướng không còn phục vụ');
+  if (e.c === oid) return fail('Tướng này đang dẫn đội');
+  if (eliteBy(st, oid)) return fail('Tướng này đang dẫn đội khác');
+  e.c = oid; e.r = Math.max(e.r, st.turn + 1);
+  return OK;
+}
+function eliteDrop(st, fid, k) { if (st.elite?.[fid]) delete st.elite[fid][k]; }
+// after a battle: the units on the field gain a battle and lose men like the army they fought in; returns their names
+function eliteFought(D, st, ids, pos, share) {
+  const fid = st.officers[ids[0]]?.fac, E = fid && st.elite?.[fid];
+  if (!E) return [];
+  const on = new Set(posIds(fieldPos(D, ids, pos))), L = elitesOf(st, fid).filter(k => on.has(E[k].c) && E[k].r <= st.turn);
+  for (const k of L) { const e = E[k]; e.w++; e.s = Math.max(ELC.min, Math.round(e.s * (1 - Math.min(0.9, share)))); }
+  return L.map(k => ELITE[k].n);
+}
+// each month: pay, fill up the ranks; computer realms (and the player on Tự chơi) raise and improve theirs
+function eliteMonth(D, st, say, opts = {}) {
+  const B = D.balance, all = elAll(st), vi = x => x.toLocaleString('vi');
+  for (const f of Object.values(st.factions)) {
+    if (!f.alive) { delete all[f.id]; continue; }
+    const E = all[f.id] || {}, own = elKeys(st, f.id), keep = eliteKeep(st, f.id);
+    if (own.length) {
+      const paid = f.gold >= keep;
+      f.gold = Math.max(0, f.gold - keep);
+      for (const k of own) {
+        const e = E[k];
+        if (paid) { e.s = Math.min(100, e.s + ELC.heal); continue; }
+        e.s -= ELC.hungry;
+        if (e.s <= 0) { delete E[k]; say(f.id, `${ELITE[k].n} tan rã vì không được cấp quân phí`); }
+      }
+      if (!paid) say(f.id, `Thiếu ${vi(keep)} lượng quân phí: các đội tinh nhuệ hao quân`);
+    }
+    const auto = f.id !== st.player || st.auto?.on || opts.autoPlayer;
+    for (const k of elKeys(st, f.id)) {
+      if (elLed(st, f.id, k)) continue;
+      const e = E[k], was = e.c;
+      e.c = null;
+      if (auto) {
+        const o = factionOfficers(st, f.id).filter(o => !eliteBy(st, o.id)).sort((a, b) => elOwn(st, f.id, k, b.id) - elOwn(st, f.id, k, a.id) || stat(D, b.id, 'CMD') - stat(D, a.id, 'CMD'))[0];
+        if (o) eliteLead(st, f.id, k, o.id);
+      } else if (was) say(f.id, `${ELITE[k].n} không còn ${D_NAME(was)} dẫn, cần giao cho tướng khác`);
+    }
+    if (!auto) continue;
+    const room = factionCities(st, f.id).reduce((a, c) => a + marketIncome(B, D, c), 0) * ELC.aiShare;
+    const up = elKeys(st, f.id).filter(k => eliteUpCan(st, f.id, k).ok && f.gold >= ELC.up[E[k].lv] + ELC.aiKeep && eliteKeepIf(st, f.id, k) <= room).sort((a, b) => E[a].lv - E[b].lv)[0];
+    if (up) { eliteUp(st, f.id, up); say(f.id, `${ELITE[up].n} lên cấp ${ELV[E[up].lv - 1]}`); continue; }
+    if (f.gold < eliteCost(st, f.id) + ELC.aiKeep || eliteKeepIf(st, f.id) > room) continue;
+    const c = factionOfficers(st, f.id).filter(o => eliteCan(st, o.id).ok)
+      .sort((a, b) => (elKind(st, a.id) === 'thanve') - (elKind(st, b.id) === 'thanve') || stat(D, b.id, 'CMD') - stat(D, a.id, 'CMD'))[0];
+    if (c) { const r = eliteRaise(st, c.id); say(f.id, `${D_NAME(c.id)} chiêu mộ ${ELITE[r.k].n}`); }
+  }
+}
+
 // ---------- random events ----------
 function randomEvents(D, st, say) {
   const B = D.balance, E = B.events;
@@ -5987,8 +6152,11 @@ function resolveTask(D, st, oid) {
       res.atkLost += wA; res.defLost += wD;
       if (st.duel?.target === tc.key && st.duel.fac === o.fac) st.duel.used = true;
       st.lastBattle = { fac: o.fac, win: res.win, p: res.p, atkLost: res.atkLost, defLost: res.defLost, wallLost: res.wallLost || 0, troops, defTroops: tc.troops, target: tc.key, from: t.from, ids, defIds, loser };
+      const elA = eliteFought(D, st, DA.ids, t.pos, res.atkLost / Math.max(1, troops)), elD = DA.defIds.length ? eliteFought(D, st, DA.defIds, null, res.win ? 0.6 : res.defLost / Math.max(1, res.defLost + tc.troops)) : [];
+      st.lastBattle.el = [elA, elD];
+      const elT = (elA.length ? ` · ${elA.join(', ')} xung trận` : '') + (elD.length ? ` · địch có ${elD.join(', ')}` : '');
       const odds = Number.isFinite(res.r) ? ` (cơ hội ${Math.round(res.p * 100)}%)` : '';
-      const tail = res.defLost || res.atkLost ? ` · ta mất ${res.atkLost.toLocaleString('vi')}, địch mất ${res.defLost.toLocaleString('vi')}` + hero + conT : hero + conT;
+      const tail = res.defLost || res.atkLost ? ` · ta mất ${res.atkLost.toLocaleString('vi')}, địch mất ${res.defLost.toLocaleString('vi')}` + elT + hero + conT : elT + hero + conT;
       if (res.win) {
         const K = B.combat.capture;
         const capNote = captureCity(D, st, tc, o.fac) || '';
@@ -6825,6 +6993,7 @@ function* endTurnG(D, st, opts = {}) {
     const keepF = Math.max(K.foodMin, K.foodMonths * r.upkeepFood); if (f.food > keepF) { const ex = f.food - keepF; if (auto && K.sellShare) { const amt = Math.floor(ex * K.sellShare / 100) * 100; if (amt > 0) exchange(B, st, f.id, 'sell', amt); } else f.food -= Math.round(ex * K.foodSpoil); }
     const keepG = Math.max(K.goldMin, K.goldMonths * r.market); if (f.gold > keepG) f.gold -= Math.round((f.gold - keepG) * K.goldDecay); } }
   techMonth(D, st, say, rep, opts);   // v0.53
+  eliteMonth(D, st, say, opts);
 
   // 4. stability, shortages, loyalty
   for (const c of Object.values(st.cities)) {
@@ -9086,7 +9255,7 @@ function forecast() {
   let n = 1, m = st.month;
   while (!hm.includes(m)) { m = m % 12 + 1; n++; }
   return {
-    goldNext: f.gold + market - u.gold - adminOf(B, D, cs) - salary, goldNet: market - u.gold - adminOf(B, D, cs), salary,
+    goldNext: f.gold + market - u.gold - adminOf(B, D, cs) - eliteKeep(st, st.player) - salary, goldNet: market - u.gold - adminOf(B, D, cs) - eliteKeep(st, st.player), salary,
     foodNext: f.food - u.food + (harvestNow ? harvest : 0), foodNet: -u.food, upkeepFood: u.food,
     harvest, harvestMonth: m, turnsToHarvest: n, foodBeforeHarvest: f.food - u.food * n, foodAfterHarvest: f.food - u.food * n + harvest,
   };
@@ -9210,7 +9379,7 @@ function showCaptList() {
 function drawTop() {
   const { D, st } = A, B = D.balance, f = st.factions[st.player];
   const cs = factionCities(st, st.player);
-  const net = cs.reduce((s, c) => s + marketIncome(B, D, c), 0) - upkeep(B, cs.reduce((s, c) => s + c.troops, 0)).gold - adminOf(B, D, cs);
+  const net = cs.reduce((s, c) => s + marketIncome(B, D, c), 0) - upkeep(B, cs.reduce((s, c) => s + c.troops, 0)).gold - adminOf(B, D, cs) - eliteKeep(st, st.player);
   const nOff = factionOfficers(st, st.player).length;
   const idleN = factionOfficers(st, st.player).filter(o => !o.task && st.cities[o.city].owner === st.player).length;
   const F = forecast();
@@ -9615,6 +9784,7 @@ function openOff(oid) {
   const kinHere = o?.fac ? [...(kinMap(D).get(oid) || new Map())].filter(([id, t]) => t !== 'spouse' && st.officers[id]?.st === 'active' && st.officers[id].fac === o.fac).map(([id, t]) => D.officers[id].n + (t === 'sworn' ? ' (kết nghĩa)' : '')) : [];
   if (kinHere.length) extra.push(`Người thân cùng phe: ${kinHere.join(', ')}`);
   const rc = o?.rec; if (rc && (rc.bw || rc.bl || rc.dw || rc.dl || rc.ww || rc.wl)) extra.push(`Chiến tích: thắng ${rc.bw || 0}, thua ${rc.bl || 0} trận; đấu tướng thắng ${rc.dw || 0}, thua ${rc.dl || 0}; đấu trí thắng ${rc.ww || 0}, thua ${rc.wl || 0}`);
+  { const k = o && eliteBy(st, oid); if (k) extra.push(`Dẫn ${elTag(st, o.fac, k)}${mine ? `: ${elWords(st, o.fac, k, st.elite[o.fac][k])}` : ''}`); else if (EL_BY[oid]) extra.push(`Có thể lập ${ELITE[EL_BY[oid]].n}`); }
   let h = `<div class="oc"><div class="oc-art">${portrait(oid, 'pt oc-pt')}${pic ? `<img src="${pic}" alt="" onerror="this.remove()">` : ''}</div><div class="oc-t">
     <b class="oc-n">${esc(d.n)}</b><small>${fac ? esc(fac.name) : o?.st === 'free' ? 'Tại dã' : o?.st === 'captive' ? 'Tù binh' : ''}${o?.loy != null && fac?.ruler !== oid ? ` · Trung thành ${Math.round(o.loy)}` : fac?.ruler === oid ? ' · Chúa công' : ''}</small>
     <div class="oc-st">${ITEM_STATN.map((l, i) => `<div><span>${l}</span><b>${seeIt ? sv(oid, i) : d.s[i]}</b></div>`).join('')}</div>
@@ -9973,7 +10143,7 @@ function ntPage(k) {
       }
       return h + '</div>';
     }
-    if (k === 'officers') return ntHead('TƯỚNG') + '<div class="nt-body">' + officersPage() + '</div>';
+    if (k === 'officers') { const el = t === 'elite'; return ntHead(el ? 'ĐỘI TINH NHUỆ' : 'TƯỚNG') + ntTabs([['', 'Tướng'], ['elite', 'Tinh nhuệ']], el ? 'elite' : '') + '<div class="nt-body">' + (el ? elitePage() : officersPage()) + '</div>'; }
     if (k === 'world') {
       const tab = t || 'faction';
       return ntHead('THIÊN HẠ') + ntTabs([['faction', 'Thế lực'], ['log', 'Sự kiện']], tab) + '<div class="nt-body old">'
@@ -10167,6 +10337,66 @@ function openSeek(i, done) {
   } else h += `<div class="du-res ${done.won ? 'won' : 'lost'}"><b>${done.won ? 'Thắng' : 'Thua'}</b><p>${n(a)} ${done.won ? 'thắng' : 'thua'} ${n(q.oid)} (${done.pa} – ${done.pd}). ${esc(done.more.join('. '))}.</p></div><div class="actions"><button class="endturn" data-a="scene-ok">Tiếp tục</button></div>`;
   modal(h); $('#modal').classList.add('dum');
 }
+// ---- elite units (Nam 2026-12-30): tab "Đội tinh nhuệ" of the officers page
+const EL_SRC = { h: 'Chính sử', n: 'Diễn nghĩa', g: 'Tên theo game' };
+const elWords = (st, fid, k, e) => fxWords(e ? eliteFx(st, fid, k, e) : ELITE[k].fx).join(' · ');
+const elTag = (st, fid, k) => `${ELITE[k].n} ${ELV[st.elite[fid][k].lv - 1]}`;
+// units of ours marching with these officers, for the attack window
+const elMine = (st, ids) => ids.map(id => eliteBy(st, id)).filter(Boolean);
+function elitePage() {
+  const { D, st } = A, me = st.player, f = st.factions[me], E = st.elite?.[me] || {}, own = elKeys(st, me), pay = eliteKeep(st, me);
+  const can = factionOfficers(st, me).map(o => ({ id: o.id, k: elKind(st, o.id) })).filter(x => x.k && !E[x.k]).sort((a, b) => (a.k === 'thanve') - (b.k === 'thanve') || stat(D, b.id, 'CMD') - stat(D, a.id, 'CMD'));
+  const cost = eliteCost(st, me);
+  let h = `<p class="nt-hint">Có đúng tướng mới lập được đội. Lập rồi thì đội thuộc về ta, tướng ấy đi thì giao cho tướng khác dẫn (hiệu quả còn ${ELC.other * 100}%). Đội tự ra trận cùng tướng dẫn. Càng nhiều đội thì lập và nuôi càng đắt.</p>`;
+  h += `<div class="sec2"><div class="rib2">Đội của ta <small>${own.length} đội${pay ? ` · quân phí ${fmt(pay)}/tháng` : ''}</small></div>`;
+  for (const k of own) {
+    const e = E[k], x = ELITE[k], led = elLed(st, me, k), full = led && elOwn(st, me, k, e.c), up = eliteUpCan(st, me, k);
+    h += `<div class="elr"><button class="p" data-a="${led ? 'ocard' : 'el-lead'}" data-v="${led ? e.c : k}">${led ? portrait(e.c) : '<i>?</i>'}</button><div class="t"><b data-a="el-info" data-v="${k}">${esc(x.n)}<em>Cấp ${ELV[e.lv - 1]}</em></b>
+      <small>${led ? `${esc(D.officers[e.c].n)} dẫn${full ? '' : ` · hiệu quả ${ELC.other * 100}%`} · ${esc(D.cities[st.officers[e.c].city].name.vi)}` : '<span class="warn">Chưa có tướng dẫn, không ra trận được</span>'}${led && e.r > st.turn ? ' · tháng sau mới ra trận' : ''}</small>
+      ${led ? `<small class="fx">${esc(elWords(st, me, k, { ...e, r: 0 }))}</small>` : ''}
+      <span class="elb"><i style="width:${e.s}%"></i><u>${fmt(Math.round(x.m * e.s / 100))}/${fmt(x.m)} quân</u></span>
+      <div class="bt"><button class="mini" data-a="el-lead" data-v="${k}">${led ? 'Đổi tướng' : 'Giao tướng'}</button>${e.lv < 3 ? `<button class="mini red" data-a="el-up" data-v="${k}" ${up.ok ? '' : 'disabled'}>${e.w < ELC.need[e.lv] ? `Lên cấp ${ELV[e.lv]}: ${e.w}/${ELC.need[e.lv]} trận` : `Lên cấp ${ELV[e.lv]} · ${fmt(ELC.up[e.lv])}`}</button>` : '<span class="mx2">Cấp cao nhất</span>'}</div></div></div>`;
+  }
+  if (!own.length) h += '<p class="nt-hint">Chưa có đội nào.</p>';
+  h += `</div><div class="sec2"><div class="rib2">Có thể chiêu mộ <small>${fmt(cost)} lượng · nuôi ${fmt(eliteKeepIf(st, me) - pay)}/tháng</small></div>`;
+  const seen = new Set();
+  for (const { id, k } of can) {
+    if (seen.has(k)) continue; seen.add(k);
+    const x = ELITE[k], r = eliteCan(st, id);
+    h += `<div class="elr"><button class="p" data-a="ocard" data-v="${id}">${portrait(id)}</button><div class="t"><b data-a="el-info" data-v="${k}">${esc(x.n)}</b><small>${esc(D.officers[id].n)} lập · ${fmt(x.m)} quân</small><small class="fx">${esc(elWords(st, me, k))}</small></div><button class="mini red go" data-a="el-ask" data-v="${id}" ${r.ok ? '' : 'disabled'}>Chiêu mộ</button></div>`;
+  }
+  if (!can.length) h += '<p class="nt-hint">Không còn tướng nào lập được đội mới.</p>';
+  h += `</div><div class="sec2"><div class="rib2">Muốn có phải thu phục tướng</div>`;
+  for (const [k, x] of Object.entries(ELITE)) {
+    if (E[k] || seen.has(k) || x.lord) continue;
+    const L = x.o.map(id => st.officers[id]).filter(o => o && o.st !== 'dead' && o.st !== 'future');
+    if (!L.length) continue;
+    h += `<button class="elf" data-a="el-info" data-v="${k}"><b>${esc(x.n)}</b><small>${L.map(o => `${esc(D.officers[o.id].n)} (${o.st === 'captive' ? 'tù binh' : o.fac && st.factions[o.fac] ? esc(st.factions[o.fac].name) : 'tại dã'})`).join(', ')}</small></button>`;
+  }
+  return h + '</div>';
+}
+function eliteInfo(k) {
+  const { D, st } = A, x = ELITE[k], names = x.lord ? 'Chúa công của mỗi thế lực' : x.o.filter(id => D.officers[id]).map(id => esc(D.officers[id].n)).join(', ');
+  modal(`<div class="ribbon"><b>${esc(x.n)}</b><span>${EL_SRC[x.src]}</span></div><p class="tls">${esc(x.d)}</p><div class="kvs">${row('', 'Tướng lập đội', names)}${row('', 'Quân số', fmt(x.m))}</div>
+    <div class="sec">Hiệu quả khi đủ quân</div>${ELV.map((l, i) => `<p class="elv"><b>Cấp ${l}</b>${esc(fxWords(Object.fromEntries(Object.entries(x.fx).map(([a, v]) => [a, Math.round(v * ELC.mul[i])]))).join(' · '))}<small>nuôi ${fmt(eliteKeep1(i + 1, 1))}/tháng trở lên${i ? ` · cần ${ELC.need[i]} trận và ${fmt(ELC.up[i])} lượng` : ''}</small></p>`).join('')}
+    <div class="actions">${st.elite?.[st.player]?.[k] ? `<button class="parch-btn" data-a="el-drop" data-v="${k}">Giải tán</button>` : ''}<button class="parch-btn" data-a="close">Đóng</button></div>`);
+}
+function eliteAsk(id) {
+  const { D, st } = A, r = eliteCan(st, id);
+  if (!r.ok) return toast(r.reason);
+  const x = ELITE[r.k], me = st.player;
+  modal(`<div class="ribbon"><b>Chiêu mộ ${esc(x.n)}</b></div><p class="tls">${esc(D.officers[id].n)} lập đội ${fmt(x.m)} quân. ${esc(elWords(st, me, r.k))}.</p><div class="kvs">${row('', 'Chi phí', `${fmt(r.cost)} lượng`)}${row('', 'Quân phí cả thảy', `${fmt(eliteKeep(st, me))} → ${fmt(eliteKeepIf(st, me))}/tháng`)}${row('', 'Ngân lượng hiện có', fmt(st.factions[me].gold))}</div>
+    <div class="actions"><button class="parch-btn" data-a="close">Để sau</button><button class="endturn" data-a="el-raise" data-v="${id}">Chiêu mộ</button></div>`);
+}
+function eliteLeadPick(k) {
+  const { D, st } = A, me = st.player, e = st.elite?.[me]?.[k];
+  if (!e) return;
+  const L = factionOfficers(st, me).filter(o => o.id !== e.c && !eliteBy(st, o.id)).sort((a, b) => elOwn(st, me, k, b.id) - elOwn(st, me, k, a.id) || stat(D, b.id, 'CMD') - stat(D, a.id, 'CMD'));
+  modal(`<div class="ribbon"><b>Giao ${esc(ELITE[k].n)}</b><span>tháng sau ra trận</span></div>${azBar('ellead', 'Thống', L.length, () => eliteLeadPick(k))}<div class="opts">${azSort('ellead', L).map(o => `<button class="opt pick" data-a="el-lead-go" data-v="${o.id}" data-k="${k}">${portrait(o.id)}<div><b>${esc(D.officers[o.id].n)}</b><span><i class="hl">Thống ${stat(D, o.id, 'CMD')}</i> <i>Võ ${stat(D, o.id, 'STR')}</i> <i>${esc(D.cities[o.city].name.vi)}</i></span></div><strong class="gain">${elOwn(st, me, k, o.id) ? '100%' : `${ELC.other * 100}%`}</strong></button>`).join('') || '<p class="muted">Không còn tướng nào rảnh đội.</p>'}</div>
+    <div class="actions"><button class="parch-btn" data-a="close">Đóng</button></div>`);
+}
+function eliteDone(msg) { closeModal(); if (A.sheet) A.sheet.keepScroll = true; saveGame(A.st, 'auto'); draw(); toast(msg, 3200); }
+
 // ---- v1.52 (Nam): Chiêu hiền page: everyone we can persuade now, each with our best idle officer for it
 function talentBest(t) {
   const { D, st } = A;
@@ -10290,7 +10520,7 @@ function officersPage() {
 function phoneTop2() {
   const { D, st } = A, B = D.balance, f = st.factions[st.player];
   const cs = factionCities(st, st.player);
-  const net = cs.reduce((s, c) => s + marketIncome(B, D, c), 0) - upkeep(B, cs.reduce((s, c) => s + c.troops, 0)).gold - adminOf(B, D, cs);
+  const net = cs.reduce((s, c) => s + marketIncome(B, D, c), 0) - upkeep(B, cs.reduce((s, c) => s + c.troops, 0)).gold - adminOf(B, D, cs) - eliteKeep(st, st.player);
   const F = forecast();
   const idleN = factionOfficers(st, st.player).filter(o => !o.task && st.cities[o.city].owner === st.player).length;
   const ruler = D.officers[f.ruler];
@@ -10951,7 +11181,7 @@ function factionSheet() {
   const idleN = offs.filter(o => !o.task).length;
   h += `<div class="stats4">${card('Thành', cs.length)}${card('Tướng rảnh', `${idleN}/${offs.length}`)}${card('Dân', short(cs.reduce((s, c) => s + c.pop, 0)))}${card('Quân', short(cs.reduce((s, c) => s + c.troops, 0)))}</div>`;
   const lr = (ic, l, v, cls) => `<div class="lg"><span class="l">${ntIco(ic)}${l}</span><b class="${cls}">${v}</b></div>`;
-  h += `<div class="sec">Thu chi mỗi tháng</div><div class="ledger">${lr('commerce', 'Thu nhập chợ', '+' + fmt(market), 'pos')}${lr('troops', 'Duy trì quân · ngân lượng', '−' + fmt(u.gold), 'neg')}${lr('food', 'Duy trì quân · lương thảo', '−' + fmt(u.food), 'neg')}${lr('castle', `Cai quản ${cs.length} thành`, adminOf(B, D, cs) ? '−' + fmt(adminOf(B, D, cs)) : '0', adminOf(B, D, cs) ? 'neg' : '')}</div>
+  h += `<div class="sec">Thu chi mỗi tháng</div><div class="ledger">${lr('commerce', 'Thu nhập chợ', '+' + fmt(market), 'pos')}${lr('troops', 'Duy trì quân · ngân lượng', '−' + fmt(u.gold), 'neg')}${lr('food', 'Duy trì quân · lương thảo', '−' + fmt(u.food), 'neg')}${eliteKeep(st, st.player) ? lr('troops', 'Quân phí đội tinh nhuệ', '−' + fmt(eliteKeep(st, st.player)), 'neg') : ''}${lr('castle', `Cai quản ${cs.length} thành`, adminOf(B, D, cs) ? '−' + fmt(adminOf(B, D, cs)) : '0', adminOf(B, D, cs) ? 'neg' : '')}</div>
     <div class="sec">Theo mùa</div><div class="ledger">${lr('gold', 'Bổng lộc tướng (tháng 1)', '−' + fmt(payroll(st.player)), 'neg')}${lr('harvest', 'Thu hoạch (tháng 6 và 12)', '+' + fmt(cs.reduce((s, c) => s + harvestIncome(B, D, c), 0)), 'pos')}</div>`;
   h += forecastHtml();
   if (!PHONE()) h += marketHtml() + diploHtml();
@@ -11512,7 +11742,7 @@ function openAttack(from, target) {
   h += `<div class="atkhead"><span></span><span></span><span></span><i>Thống</i><i>Võ</i><i>Trí</i><i>Chính</i></div><div class="atklist">`;
   for (const o of list) {
     const d = D.officers[o.id], on = g.ids.includes(o.id), at = posOf(g.pos, o.id), full = false;
-    h += `<label class="orow${on ? ' on' : ''}${full ? ' off' : ''}" data-n="${esc(fold(d.n))}"><input type="checkbox" data-a="atk-off" value="${o.id}" ${on ? 'checked' : ''} ${full ? 'disabled' : ''}>${portrait(o.id)}<b>${esc(d.n)}${at ? `<small class="lead">${at.n}</small>` : ''}${injLeft(st, o.id) ? ' <small class="warn">bị thương</small>' : ''}</b>${['CMD', 'STR', 'INT', 'GOV'].map(k => `<i class="${sk === k ? 'hl' : ''}">${stat(D, o.id, k)}</i>`).join('')}</label>`;
+    h += `<label class="orow${on ? ' on' : ''}${full ? ' off' : ''}" data-n="${esc(fold(d.n))}"><input type="checkbox" data-a="atk-off" value="${o.id}" ${on ? 'checked' : ''} ${full ? 'disabled' : ''}>${portrait(o.id)}<b>${esc(d.n)}${eliteBy(st, o.id) ? `<small class="lead">⚑ ${esc(ELITE[eliteBy(st, o.id)].n)}</small>` : ''}${at ? `<small class="lead">${at.n}</small>` : ''}${injLeft(st, o.id) ? ' <small class="warn">bị thương</small>' : ''}</b>${['CMD', 'STR', 'INT', 'GOV'].map(k => `<i class="${sk === k ? 'hl' : ''}">${stat(D, o.id, k)}</i>`).join('')}</label>`;
   }
   h += `</div>`;
   h += `<div>`;
@@ -11572,6 +11802,7 @@ function atkPut(g, id) {
 function atkBoard(g) {
   const { D } = A;
   return `<div class="posb">${POS.map(p => { const id = g.pos[p.k]; return `<button class="${id ? 'on' : ''}${g.slot === p.k ? ' cur' : ''}" data-a="atk-slot" data-v="${p.k}"><b>${p.n}</b>${id ? portrait(id, 'pt') : '<i>+</i>'}<span>${id ? esc(D.officers[id].n) : 'Trống'}</span><small>${STAT_OF[p.s]} ${id ? stat(D, id, p.s) : ''}</small></button>`; }).join('')}</div>
+    ${(L => L.length ? `<p class="elm">⚑ ${L.map(k => { const e = A.st.elite[A.st.player][k]; return `${esc(elTag(A.st, A.st.player, k))}: ${e.r > A.st.turn ? 'tháng sau mới ra trận' : esc(elWords(A.st, A.st.player, k, e))}`; }).join('<br>⚑ ')}</p>` : '')(elMine(A.st, posIds(g.pos)))}
     <p class="posn">${(p => `<b>${p.n}</b> (${STAT_OF[p.s]}): ${SLOT_EFF[p.k]}. ${g.pos[p.k] ? 'Bấm lại để bỏ.' : p.k === 'luong' ? 'Chọn tướng bên dưới.' : `Trống: tướng khác kiêm, còn ${Math.round(D.balance.combat.cover * 100)}%.`}`)(POS.find(x => x.k === g.slot) || POS[0])}</p>`;
 }
 // v1.24 (Nam): our cities (other than the one attacking) that have a road to the target, with their best idle commander
@@ -11613,7 +11844,7 @@ function forecastHtml2(g) {
     <div class="vsmark">VS</div>
     ${side(ld, fD ? fD.name : 'Thành trống', fD ? fD.color : '#8d8676', [['Quân số', fmt(c.troops)], ['Sĩ khí', g.mD + cheerOf(B, st, c)], ['Huấn luyện', c.training], ['Chỉ huy', ld ? (knownOff(ld) ? stat(D, ld, 'CMD') : '?') : B.combat.noLeaderCmd], ['Tường thành', `${fmt(c.wall)} (+${Math.round(c.wall / B.combat.wallDiv * 100)}%)`], ['Cấp thành', `${c.level}`]])}
     </div><div class="verdict ${pc >= 60 ? 'hi' : pc >= 40 ? 'mid' : 'lo'}">${verdict} (≈ ${pc}%)</div>
-    <div class="kvs">${row('🩸', 'Ta tổn thất', `${fmt(F.atkLoss[0])} – ${fmt(F.atkLoss[1])}`)}${row('🛡️', 'Địch tổn thất', c.troops ? `${fmt(F.defLossIfHold[0])} – ${fmt(F.defLossIfHold[1])} nếu giữ được; mất hết nếu thua` : '0')}${row('🌾', 'Lương hành quân', `×${(1 + (B.economy.attackFoodMult - 1) * (1 - foodCut(D, AR.pos)) * (1 - skTop(D, posIds(AR.pos), 'sup') / 100)).toFixed(1).replace('.', ',')} trong tháng`)}${keP(D, st, c) && defIds.length ? row('🧠', 'Kế sách của địch', `khoảng ${Math.round(keP(D, st, c) * 100)}% sẽ dùng`, 'chưa tính vào dự báo') : ''}${bondPairs(D, AR.ids) ? row('🤝', 'Thân tộc đồng lòng', `+${Math.round((bondMul(D, AR.ids) - 1) * 100)}% sức đánh`) : ''}</div></details>`;
+    <div class="kvs">${row('🩸', 'Ta tổn thất', `${fmt(F.atkLoss[0])} – ${fmt(F.atkLoss[1])}`)}${row('🛡️', 'Địch tổn thất', c.troops ? `${fmt(F.defLossIfHold[0])} – ${fmt(F.defLossIfHold[1])} nếu giữ được; mất hết nếu thua` : '0')}${(L => L.length ? row('⚑', 'Tinh nhuệ địch', L.map(([k]) => esc(elTag(st, c.owner, k))).join(', ')) : '')(c.owner ? elitesOf(st, c.owner).map(k => [k, st.elite[c.owner][k].c]).filter(([, id]) => defIds.includes(id) && knownOff(id)) : [])}${row('🌾', 'Lương hành quân', `×${(1 + (B.economy.attackFoodMult - 1) * (1 - foodCut(D, AR.pos)) * (1 - skTop(D, posIds(AR.pos), 'sup') / 100)).toFixed(1).replace('.', ',')} trong tháng`)}${keP(D, st, c) && defIds.length ? row('🧠', 'Kế sách của địch', `khoảng ${Math.round(keP(D, st, c) * 100)}% sẽ dùng`, 'chưa tính vào dự báo') : ''}${bondPairs(D, AR.ids) ? row('🤝', 'Thân tộc đồng lòng', `+${Math.round((bondMul(D, AR.ids) - 1) * 100)}% sức đánh`) : ''}</div></details>`;
 }
 function doAttackNow() {
   const { D, st } = A, g = A.atk;
@@ -12614,6 +12845,14 @@ function onClick(e) {
     case 'it-store': storeItem(v); break;
     case 'eq-slot': openSlot(v, b.dataset.t); break;
     case 'ocard': openOff(v); break;
+    case 'el-info': eliteInfo(v); break;
+    case 'el-ask': eliteAsk(v); break;
+    case 'el-raise': { const r = eliteRaise(st, v); r.ok ? eliteDone(`Đã lập ${ELITE[r.k].n}, tháng sau ra trận`) : toast(r.reason); break; }
+    case 'el-up': { const r = eliteUp(st, st.player, v); r.ok ? eliteDone(`${ELITE[v].n} lên cấp ${ELV[st.elite[st.player][v].lv - 1]}`) : toast(r.reason); break; }
+    case 'el-lead': eliteLeadPick(v); break;
+    case 'el-lead-go': { const r = eliteLead(st, st.player, b.dataset.k, v); r.ok ? eliteDone(`${D.officers[v].n} nhận dẫn ${ELITE[b.dataset.k].n}`) : toast(r.reason); break; }
+    case 'el-drop': modal(`<div class="ribbon"><b>Giải tán ${esc(ELITE[v].n)}?</b></div><p class="tls">Quân phí và mọi cấp đã nâng sẽ mất. Muốn có lại phải lập từ đầu.</p><div class="actions"><button class="parch-btn" data-a="close">Giữ lại</button><button class="endturn" data-a="el-drop-go" data-v="${v}">Giải tán</button></div>`); break;
+    case 'el-drop-go': eliteDrop(st, st.player, v); eliteDone(`Đã giải tán ${ELITE[v].n}`); break;
     case 'wed-pick': openWedPick(v); break;
     case 'wed-ask': openWedAsk(v, b.dataset.w); break;
     case 'wed-go': wedGo(v, b.dataset.w); break;
@@ -12744,7 +12983,7 @@ function closeModal() { ntfHide(); $('#modal').hidden = true; $('#modal').innerH
 let toastT;
 function toast(s, ms = 2200) { const t = $('#toast'); t.classList.remove('hint'); t.classList.toggle('pg', PHONE() && !$('#sheet').hidden); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms); }
 
-const GAME_VER = '2.01';
+const GAME_VER = '2.02';
 boot().catch(err => { document.body.innerHTML = `<pre style="padding:20px;color:#fff">Lỗi khởi động: ${esc(err.stack || err)}</pre>`; });
 // v0.41: pick up new versions on phones (home-screen app): check on open / return to app, then reload after saving
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
