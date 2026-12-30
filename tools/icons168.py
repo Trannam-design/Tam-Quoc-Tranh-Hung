@@ -14,6 +14,12 @@ i = s.index('window.__TQ_DATA__=') + 19; D, _ = json.JSONDecoder().raw_decode(s[
 g = lambda n: json.loads(re.search(r'const %s = (\{.*?\});' % n, s).group(1))
 IC, HAS, FULL = g('ART_IC'), g('ART_HAS'), g('ART_FULL'); IC2 = {}
 PICK = {'O0029': 'art/fp/O0029_6.webp', 'O0323': 'art/fp/O0323_6.webp'}   # Nam 2026-12-26: Hoàng Nguyệt Anh icon from portrait 6
+# v1.96 (Nam 2026-12-30 "rà soát lại các ảnh nữ nhân vật tôi muốn từ phần ngực dưới trở lên"): default portrait seen from behind / lying / face only
+# -> icon from a front-facing portrait (or the battle picture when every portrait is from behind). Defaults Nam picked as "chính" (Cam PN) kept.
+PICK.update({'O0374': 'art/fp/O0374_2.webp', 'O0818': 'art/fb/O0818.webp', 'O0145': 'art/fp/O0145_10.webp', 'O9706': 'art/fp/O9706_6.webp',
+             'O0044': 'art/fb/O0044.webp', 'O0831': 'art/fp/O0831_2.webp', 'O1364': 'art/fp/O1364_2.webp', 'O0826': 'art/fp/O0826_5.webp',
+             'O9709': 'art/fp/O9709_13.webp', 'O0014': 'art/fp/O0014_12.webp', 'O0027': 'art/fb/O0027.webp', 'O0136': 'art/fp/O0136_2.webp',
+             'O0983': 'art/fp/O0983_9.webp', 'O0579': 'art/fp/O0579_5.webp'})
 def top_sq(frac):   # close-up portrait where the usual chest framing stops at the collarbone: full-width square from frac x height down
     def f(path):
         import io, base64

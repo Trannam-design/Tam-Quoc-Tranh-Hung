@@ -38,6 +38,8 @@ def bust(path, k='chest'):   # icon cut from a portrait: square = a x face heigh
     x1, y1, x2, y2 = f if f is not None else (W * .35, H * .08, W * .65, H * .25)
     h = y2 - y1; S = min(W, H, h * a); cx = (x1 + x2) / 2
     l = min(max(0, cx - S / 2), W - S); t = min(max(0, y1 - h * c), H - S)
+    if k == 'chest' and S < h * a - 1:   # v1.96 (Nam "từ phần ngực dưới trở lên"): close-up, square capped by width -> move it down so it still reaches below the chest, keeping the face
+        t = min(max(0, max(y1 - h * c, min(y1 - h * .15, y1 + h * (a - c) - S))), H - S)
     b = io.BytesIO(); im.crop((int(l), int(t), int(l + S), int(t + S))).resize((112, 112), Image.LANCZOS).save(b, 'WEBP', quality=82)
     return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
 args = sys.argv[1:]; opt = {}
