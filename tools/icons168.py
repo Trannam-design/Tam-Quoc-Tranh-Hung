@@ -24,6 +24,14 @@ PICK.update({'O0374': 'art/fp/O0374_2.webp', 'O0818': 'art/fb/O0818.webp', 'O014
 PICK.update({'O0145': 'art/fp/O0145_3.webp', 'O1071': 'art/fp/O1071_2.webp', 'O0850': 'art/fb/O0850.webp', 'O9709': 'art/fp/O9709_4.webp',
              'O9715': 'art/fp/O9715_3.webp', 'O0441': 'art/fb/O0441_6.webp', 'O0489': 'art/fb/O0489_12.webp', 'O0555': 'art/fb/O0555.webp',
              'O0607': 'art/fp/O0607_27.webp', 'O0983': 'art/fp/O0983_2.webp'})
+# v1.99 (Nam 2026-12-30, his own list "Thay ảnh khác của icon ..."): number = portrait, "cđ n" = battle picture n. Hoàng Nguyệt Anh kept (Nam: "Icon hna hiện tại ok r").
+# Tân Hiến Anh 9 = portrait 9 after her portrait 5 became the default (slots 6+ unchanged). Lưu Mạn 1 / Tiểu Kiều 1 = default portrait.
+def _f(o, k, n): return f"art/f{k}/{o}{'' if n == 1 else '_%d' % n}.webp"
+PICK.update({'O0006': _f('O0006', 'p', 3), 'O0692': _f('O0692', 'b', 1), 'O9716': _f('O9716', 'p', 2),
+             'O1113': _f('O1113', 'p', 2), 'O1129': _f('O1129', 'p', 15), 'O0528': _f('O0528', 'b', 1), 'O0231': _f('O0231', 'b', 1),
+             'O0021': _f('O0021', 'p', 15), 'O0193': _f('O0193', 'p', 7), 'O0578': _f('O0578', 'p', 6), 'O1364': _f('O1364', 'b', 22),
+             'O0983': _f('O0983', 'p', 14), 'O0278': _f('O0278', 'p', 3), 'O0828': _f('O0828', 'p', 10), 'O0441': _f('O0441', 'p', 1),
+             'O0847': _f('O0847', 'p', 9), 'O0029': _f('O0029', 'p', 6), 'O0579': _f('O0579', 'p', 1), 'O1049': _f('O1049', 'p', 5)})
 def top_sq(frac):   # close-up portrait where the usual chest framing stops at the collarbone: full-width square from frac x height down
     def f(path):
         import io, base64
