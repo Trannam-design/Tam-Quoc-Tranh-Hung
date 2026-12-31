@@ -36,10 +36,11 @@ PICK.update({'O0006': _f('O0006', 'p', 3), 'O0692': _f('O0692', 'b', 1), 'O9716'
 PICK.pop('O0136', None); PICK['O0897'] = _f('O0897', 'p', 3)
 # v2.06 (Nam 2026-12-31 "thay các icon cắt ra từ các ảnh chân dung"): icons from portraits. Vương Dị "Chân dung chính và icon" = portrait 6;
 # Tập Thị / Ngô Hiện default seen from behind -> front portrait 4 (Ngô Hiện with glasses); Thái Uyển "cd và icon chính" is her default now.
-# Từ Phu Nhân, Lục Úc Sinh (glasses), Phan Thục (glasses) back from battle pictures to portraits. Tào Tiết keeps her battle picture (both portraits from behind).
+# Từ Phu Nhân, Lục Úc Sinh (glasses), Phan Thục (glasses) back from battle pictures to portraits. Tào Tiết keeps a battle picture (both portraits from behind).
 PICK.pop('O0027', None)
 PICK.update({'O0765': _f('O0765', 'p', 6), 'O0818': _f('O0818', 'p', 4), 'O0808': _f('O0808', 'p', 4), 'O0850': _f('O0850', 'p', 1),
              'O0489': _f('O0489', 'p', 25), 'O0555': _f('O0555', 'p', 22)})
+PICK['O0044'] = _f('O0044', 'b', 2)   # v2.08 Nam "lấy icon tào tiết từ ảnh cđ 2"
 def top_sq(frac):   # close-up portrait where the usual chest framing stops at the collarbone: full-width square from frac x height down
     def f(path):
         import io, base64
