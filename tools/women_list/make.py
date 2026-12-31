@@ -50,4 +50,13 @@ t.append(['','']); t.append([f'Số liệu lấy từ dữ liệu game v{ver}. N
 for row in t.iter_rows():
     for c in row: c.font=F
 t['A1'].font=Font(name='Arial',size=13,bold=True,color='8B1A1A'); t.column_dimensions['A'].width=38; t.column_dimensions['B'].width=22
+u=wb.create_sheet('Cần bổ sung ảnh'); u.append(['Tên','Số chân dung','Số chiến đấu','Cần thêm'])
+for o in W:
+    p_,b_=V.get(o['id'],[1,1])
+    if p_<=2 or b_<=2: u.append([o['n'],p_,b_,', '.join(x for x,c in (('chân dung',p_),('chiến đấu',b_)) if c<=2)])
+for row in u.iter_rows():
+    for c in row: c.font=F; c.border=Border(top=thin,bottom=thin,left=thin,right=thin)
+for c in u[1]: c.font=HF; c.fill=fill
+for k,w in enumerate([22,12,12,24],1): u.column_dimensions[get_column_letter(k)].width=w
+u.freeze_panes='A2'
 wb.save(out); print(len(W),'women; no gift:',[o['n'] for o in W if o['id'] not in G])
