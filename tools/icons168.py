@@ -32,6 +32,8 @@ PICK.update({'O0006': _f('O0006', 'p', 3), 'O0692': _f('O0692', 'b', 1), 'O9716'
              'O0021': _f('O0021', 'p', 15), 'O0193': _f('O0193', 'p', 7), 'O0578': _f('O0578', 'p', 6), 'O1364': _f('O1364', 'b', 22),
              'O0983': _f('O0983', 'p', 14), 'O0278': _f('O0278', 'p', 3), 'O0828': _f('O0828', 'p', 10), 'O0441': _f('O0441', 'p', 1),
              'O0847': _f('O0847', 'p', 9), 'O0029': _f('O0029', 'p', 6), 'O0579': _f('O0579', 'p', 1), 'O1049': _f('O1049', 'p', 5)})
+# v2.05: Nam's files "Icon và chân dung" (Đinh Phu Nhân, now her default portrait) and "chân dung và icon" (Nghiêm Thị, now portrait 3)
+PICK.pop('O0136', None); PICK['O0897'] = _f('O0897', 'p', 3)
 def top_sq(frac):   # close-up portrait where the usual chest framing stops at the collarbone: full-width square from frac x height down
     def f(path):
         import io, base64

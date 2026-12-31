@@ -1,0 +1,2 @@
+# v2.05 (2026-12-31)
+Nam "Rà soát và bổ sung các ảnh nữ tướng": Đinh Phu Nhân O0136 ("Icon và chân dung" = default + icon; 8p/2b), Nghiêm Thị O0897 ("cd chinh hon" = default portrait, "cdd chinhs" = default battle, "chân dung và icon" = portrait 3 + icon; 7 sheets of 6 cut with gsplit; 52p/14b). Duplicate de16560b = cd chinh hon (not used). map.json has [folder, raw file, new name, crop box or null].
